@@ -61,7 +61,7 @@ describe('App Integration Render & 5-Step Navigation', () => {
     expect(container.textContent).toContain('Bước 5: Trợ Lý "AI Ứng Biến Nóng"');
   });
 
-  it('chuyển mượt sang Bài 10 và Bài 14 với đầy đủ học cụ phần nghìn, bức tường và luyện tập', () => {
+  it('chuyển mượt qua cả 3 tiết Bài 10 và Bài 14 với học cụ phần nghìn, bức tường và luyện tập', () => {
     act(() => {
       root.render(<App />);
     });
@@ -71,30 +71,41 @@ describe('App Integration Render & 5-Step Navigation', () => {
     );
     expect(lessonSelect).not.toBeNull();
 
-    // Chọn Bài 10: Khái niệm số thập phân
-    act(() => {
-      const setter = Object.getOwnPropertyDescriptor(
-        HTMLSelectElement.prototype,
-        'value',
-      )?.set;
-      setter?.call(lessonSelect, 'bai-10-khai-niem-so-thap-phan');
-      lessonSelect!.dispatchEvent(new Event('change', { bubbles: true }));
-    });
+    const selectLessonById = (id: string) => {
+      act(() => {
+        const setter = Object.getOwnPropertyDescriptor(
+          HTMLSelectElement.prototype,
+          'value',
+        )?.set;
+        setter?.call(lessonSelect, id);
+        lessonSelect!.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    };
 
-    expect(container.textContent).toContain('Bài 10: Khái niệm số thập phân');
+    // Bài 10 (Tiết 1): Khái niệm số thập phân
+    selectLessonById('bai-10-tiet-1-khai-niem-so-thap-phan');
+    expect(container.textContent).toContain('Bài 10 (Tiết 1): Khái niệm số thập phân');
     expect(container.textContent).toContain('0,172 m');
     expect(container.textContent).toContain('Phần nghìn');
 
-    // Chọn Bài 14: Luyện tập chung
-    act(() => {
-      const setter = Object.getOwnPropertyDescriptor(
-        HTMLSelectElement.prototype,
-        'value',
-      )?.set;
-      setter?.call(lessonSelect, 'bai-14-luyen-tap-chung-so-thap-phan');
-      lessonSelect!.dispatchEvent(new Event('change', { bubbles: true }));
-    });
+    // Bài 10 (Tiết 2): Hàng của số thập phân. Đọc, viết số thập phân
+    selectLessonById('bai-10-tiet-2-hang-doc-viet-so-thap-phan');
+    expect(container.textContent).toContain(
+      'Bài 10 (Tiết 2): Hàng của số thập phân. Đọc, viết số thập phân',
+    );
+    expect(container.textContent).toContain('1,675 đơn vị');
+    expect(container.textContent).toContain('Phần nghìn');
 
+    // Bài 10 (Tiết 3): Luyện tập (Góc vườn xanh)
+    selectLessonById('bai-10-tiet-3-luyen-tap');
+    expect(container.textContent).toContain(
+      'Bài 10 (Tiết 3): Khái niệm số thập phân (Luyện tập)',
+    );
+    expect(container.textContent).toContain('0,935 m');
+    expect(container.textContent).toContain('4,8 m');
+
+    // Bài 14: Luyện tập chung
+    selectLessonById('bai-14-luyen-tap-chung-so-thap-phan');
     expect(container.textContent).toContain('Bài 14: Luyện tập chung (Số thập phân)');
     expect(container.textContent).toContain('1,026 kg');
     expect(container.textContent).toContain('Mật ong (1 lít)');

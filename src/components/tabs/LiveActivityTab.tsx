@@ -170,6 +170,8 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
       case 'l':
       case 'lít':
         return 'ml';
+      case 'đơn vị':
+        return 'phần nghìn';
       default:
         return 'đơn vị nhỏ';
     }

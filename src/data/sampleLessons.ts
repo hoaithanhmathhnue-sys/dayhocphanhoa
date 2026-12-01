@@ -594,28 +594,28 @@ export const LESSON_22_ADDING_DECIMALS: DifferentiatedLesson = {
 };
 
 /**
- * Kịch bản mẫu Bài 10: “Khái niệm số thập phân” — Toán 5, bộ Kết nối tri thức với cuộc sống
- * Tổng hợp chuẩn xác từ Kế hoạch bài dạy Bài 10 (Tiết 1, 2, 3), SGK Toán 5 KNTT trang 32–37
- * và ví dụ kiểm tra đánh giá Biện pháp 4.
+ * Kịch bản mẫu Bài 10 (Tiết 1): “Khái niệm số thập phân” — Toán 5, bộ Kết nối tri thức với cuộc sống
+ * Bám sát Kế hoạch bài dạy Bài 10 Tiết 1 (Tiết 20/175) và SGK Toán 5 KNTT trang 32–34:
+ * Video Rô-bốt đo đồ vật (60 cm; 125 cm; 172 mm), thông số Cầu Nhật Tân, tia số 0–1 và đổi đơn vị đo.
  */
-export const LESSON_10_DECIMAL_CONCEPT: DifferentiatedLesson = {
-  id: 'bai-10-khai-niem-so-thap-phan',
-  lessonCode: 'Bài 10',
+export const LESSON_10_T1_DECIMAL_CONCEPT: DifferentiatedLesson = {
+  id: 'bai-10-tiet-1-khai-niem-so-thap-phan',
+  lessonCode: 'Bài 10 (Tiết 1)',
   title: 'Khái niệm số thập phân',
   textbook: 'Toán 5 — Kết nối tri thức với cuộc sống',
   topic: 'Chủ đề 2: Số thập phân',
   objectives: [
-    'Nhận biết được số thập phân thông qua việc chuyển đổi phân số thập phân, hỗn số có chứa phân số thập phân và số đo đại lượng (độ dài, khối lượng, dung tích).',
-    'Xác định đúng phần nguyên, phần thập phân, hàng và giá trị của từng chữ số trong số thập phân (đến hàng phần nghìn); đọc và viết đúng số thập phân.',
-    'Vận dụng chuyển đổi phân số thành phân số thập phân, viết số thập phân và lập đủ các số thập phân thỏa mãn điều kiện trong tình huống thực tế.',
+    'Nhận biết được số thập phân thông qua việc chuyển đổi các số đo đại lượng biểu diễn dưới dạng phân số thập phân hoặc hỗn số có phần phân số là phân số thập phân.',
+    'Xác định được phần nguyên, phần thập phân ngăn cách bởi dấu phẩy; đọc, viết được các số thập phân đơn giản và biểu diễn trên tia số.',
+    'Vận dụng chuyển đổi số đo độ dài, khối lượng, dung tích sang số thập phân và ngược lại trong các tình huống thực tế (đo đồ vật, Cầu Nhật Tân).',
   ],
   centralQuestion:
-    'Từ các số đo 60 cm (6/10 m), 125 cm (1 25/100 m) và 172 mm (172/1 000 m), ta viết chúng thành số thập phân 0,6 m; 1,25 m; 0,172 m như thế nào? Phần nguyên, phần thập phân và giá trị từng chữ số của mỗi số là gì?',
+    'Từ các số đo Rô-bốt cùng các bạn đo được: 60 cm (6/10 m), 125 cm (1 25/100 m) và 172 mm (172/1 000 m), ta viết thành số thập phân 0,6 m; 1,25 m; 0,172 m như thế nào? Mỗi số thập phân gồm mấy phần?',
   contextStory:
-    'Trong giờ trải nghiệm Toán 5, Rô-bốt nhờ các bạn về nhà đo độ dài một số đồ vật quen thuộc: Việt đo chiều rộng mặt bàn được 60 cm, Mi đo chiều dài chiếc bàn được 125 cm, còn Nam đo chiều dài quyển sổ nhật kí được 172 mm. Rô-bốt muốn cả lớp đổi các số đo trên về đơn vị mét và viết dưới dạng số thập phân.',
+    'Khởi động Tiết 1: Rô-bốt nhờ các bạn về nhà đo độ dài đồ vật. Việt đo chiều rộng mặt bàn được 60 cm, Mi đo chiều dài chiếc bàn được 125 cm, Nam đo chiều dài quyển sổ nhật kí được 172 mm. Rô-bốt muốn cả lớp đổi các số đo này sang mét và viết dưới dạng số thập phân.',
   situationItems: [
     {
-      id: 'b10-mat-ban',
+      id: 'b10t1-mat-ban',
       title: 'Chiều rộng mặt bàn (Việt đo)',
       location: '60 cm = 6/10 m',
       valueLabel: '0,6 m',
@@ -625,7 +625,7 @@ export const LESSON_10_DECIMAL_CONCEPT: DifferentiatedLesson = {
       accentColor: 'teal',
     },
     {
-      id: 'b10-chiec-ban',
+      id: 'b10t1-chiec-ban',
       title: 'Chiều dài chiếc bàn (Mi đo)',
       location: '125 cm = 1 25/100 m',
       valueLabel: '1,25 m',
@@ -635,7 +635,7 @@ export const LESSON_10_DECIMAL_CONCEPT: DifferentiatedLesson = {
       accentColor: 'amber',
     },
     {
-      id: 'b10-so-nhat-ki',
+      id: 'b10t1-so-nhat-ki',
       title: 'Chiều dài sổ nhật kí (Nam đo)',
       location: '172 mm = 172/1 000 m',
       valueLabel: '0,172 m',
@@ -649,131 +649,131 @@ export const LESSON_10_DECIMAL_CONCEPT: DifferentiatedLesson = {
     'khoi-hanh': {
       station: 'khoi-hanh',
       stationName: 'Trạm Khởi Hành',
-      subtitle: 'Nhận biết dấu phẩy, tách phần nguyên & các hàng phần thập phân trực quan',
+      subtitle: 'Nhận biết dấu phẩy, tách phần nguyên & phần thập phân trực quan',
       corePrompt:
-        'Em hãy quan sát ba số thập phân 0,6 m; 1,25 m; 0,172 m trên Bảng Tách Hàng, xác định phần nguyên (trước dấu phẩy) và từng hàng phần thập phân (sau dấu phẩy), sau đó luyện đọc to cả ba số thập phân đó.',
+        'Em hãy mở Bảng Tách Hàng của ba số 0,6 m; 1,25 m; 0,172 m để nhận biết dấu phẩy chia mỗi số thành phần nguyên và phần thập phân, rồi đọc lại các số thập phân tìm thấy trong video Cầu Nhật Tân (9,17; 3,9; 1,5; 5,27).',
       progressiveHints: [
-        'Gợi ý bước 1: Dấu phẩy chia mỗi số thập phân thành hai phần. Những chữ số bên TRÁI dấu phẩy thuộc phần nguyên, những chữ số bên PHẢI dấu phẩy thuộc phần thập phân.',
-        'Gợi ý bước 2: Từ dấu phẩy đi sang phải, các hàng lần lượt là: hàng phần mười (chữ số thứ nhất), hàng phần trăm (chữ số thứ hai), hàng phần nghìn (chữ số thứ ba).',
-        'Gợi ý bước 3: Muốn đọc số thập phân, ta đọc phần nguyên trước, đọc "phẩy", rồi đọc phần thập phân từ trái sang phải (đọc đầy đủ cả chữ số 0 nếu có).',
+        'Gợi ý bước 1: Dấu phẩy chia số thập phân làm hai phần: những chữ số bên TRÁI dấu phẩy thuộc phần nguyên, những chữ số bên PHẢI dấu phẩy thuộc phần thập phân.',
+        'Gợi ý bước 2: Quan sát 6/10 m → 0,6 m (mẫu số 10 có 1 chữ số 0 nên sau dấu phẩy có 1 chữ số). Tương tự với 1 25/100 m và 172/1 000 m.',
+        'Gợi ý bước 3: Khi đọc số thập phân, em đọc phần nguyên trước, đọc "phẩy", rồi đọc phần thập phân (ví dụ 9,17 đọc là chín phẩy mười bảy).',
       ],
       expectedProduct:
-        'Tách đúng phần nguyên và từng hàng phần thập phân của 0,6; 1,25; 0,172; đọc đúng: không phẩy sáu; một phẩy hai mươi lăm; không phẩy một trăm bảy mươi hai.',
+        'Xác định đúng phần nguyên, phần thập phân của 0,6; 1,25; 0,172 và đọc đúng các số đo Cầu Nhật Tân.',
       teacherGuidance:
-        'Mời HS chạm tách từng số trên Bảng Tách Hàng để quan sát đủ 4 cột Phần nguyên – Phần mười – Phần trăm – Phần nghìn; nhấn mạnh vai trò phân cách của dấu phẩy.',
+        'Cho HS chạm tách từng dòng trên Bảng Tách Hàng; nhấn mạnh vai trò phân cách của dấu phẩy và chưa đòi hỏi thuật ngữ chuyên sâu ngay ở bước đầu.',
       interactiveWidget: 'place-value-table',
     },
     'tang-toc': {
       station: 'tang-toc',
       stationName: 'Trạm Tăng Tốc',
-      subtitle: 'Liên hệ phân số thập phân ↔ số thập phân, nêu giá trị chữ số & sắp xếp số đo',
+      subtitle: 'Liên hệ phân số thập phân ↔ số thập phân & sắp xếp độ dài 3 đồ vật',
       corePrompt:
-        'Nhóm hãy giải thích mối liên hệ giữa mẫu số của phân số thập phân (10; 100; 1 000) với số chữ số ở phần thập phân của 0,6; 1,25; 0,172; nêu giá trị chữ số 2 trong 1,25 và 0,172, rồi sắp xếp 3 đồ vật từ dài nhất đến ngắn nhất.',
+        'Nhóm hãy đối chiếu số chữ số 0 ở mẫu số của 6/10; 25/100; 172/1 000 với số chữ số ở phần thập phân của 0,6; 1,25; 0,172; phân biệt cách đọc 0,4 với 0,04 rồi sắp xếp độ dài 3 đồ vật từ dài nhất đến ngắn nhất.',
       progressiveHints: [
-        'Gợi ý bước 1: Hãy đếm số chữ số 0 ở mẫu số của 6/10; 25/100; 172/1 000 rồi đối chiếu với số chữ số đứng sau dấu phẩy của 0,6; 1,25; 0,172.',
-        'Gợi ý bước 2: Chữ số 2 trong 1,25 đứng ngay sau dấu phẩy (hàng phần mười), còn chữ số 2 trong 0,172 đứng ở vị trí thứ ba sau dấu phẩy — mỗi vị trí có giá trị khác nhau như thế nào?',
-        'Gợi ý bước 3: Khi sắp xếp độ dài 3 đồ vật từ dài nhất đến ngắn nhất, hãy so sánh kỹ 0,6 m (= 60 cm) với 0,172 m (= 17,2 cm) nhé!',
+        'Gợi ý bước 1: Đếm số chữ số 0 ở mẫu số 10, 100, 1 000 rồi so với số chữ số đứng sau dấu phẩy của 0,6; 1,25; 0,172.',
+        'Gợi ý bước 2: Số 0,4 ứng với 4/10 còn 0,04 ứng với 4/100 — khi đọc 0,04 cần đọc đủ chữ số 0 sau dấu phẩy như thế nào?',
+        'Gợi ý bước 3: Nhớ 0,6 m = 60 cm còn 0,172 m = 17,2 cm khi sắp xếp độ dài 3 đồ vật nhé!',
       ],
       expectedProduct:
-        'Nhận ra mẫu số 10, 100, 1 000 ứng với 1, 2, 3 chữ số ở phần thập phân; giá trị chữ số 2 lần lượt là 2/10 (0,2) và 2/1 000 (0,002); thứ tự: 1,25 m > 0,6 m > 0,172 m.',
+        'Rút ra quy luật mẫu số 10, 100, 1 000 ứng với 1, 2, 3 chữ số thập phân; đọc đúng 0,04 (không phẩy không bốn); sắp xếp 1,25 m > 0,6 m > 0,172 m.',
       teacherGuidance:
-        'Khuyến khích HS giải thích bằng lời quy luật số chữ số 0 ở mẫu số và bảo vệ lập luận vì sao 0,6 m dài hơn 0,172 m.',
+        'Khuyến khích HS giải thích bằng lời mối liên hệ giữa phân số thập phân và số thập phân khi đổi ở Bài 2 SGK trang 34.',
       interactiveWidget: 'symbol-compare',
     },
     'but-pha': {
       station: 'but-pha',
       stationName: 'Trạm Bứt Phá',
-      subtitle: 'Biểu diễn trên tia số, kiểm chứng đổi đơn vị & lập số từ thẻ chữ số',
+      subtitle: 'Biểu diễn trên tia số, kiểm chứng đổi đơn vị & mở rộng vô số số thập phân',
       corePrompt:
-        'Nhóm hãy đặt ba số 0,172; 0,6; 1,25 lên trục số, kiểm chứng bằng cách đổi sang mi-li-mét, sau đó giải thử thách SGK (Bài 4): từ bốn thẻ [7], [0], [2], [,] lập TẤT CẢ các số thập phân có phần nguyên 1 chữ số và phần thập phân 2 chữ số (nêu cách lập không bỏ sót).',
+        'Nhóm đặt ba số 0,172; 0,6; 1,25 lên trục số, kiểm chứng bằng cách đổi sang mi-li-mét, sau đó thảo luận câu hỏi mở rộng Tiết 1: vị trí của 0,04 nằm ở đâu trên tia số từ 0 đến 1 và giữa hai số tự nhiên 0 và 1 có bao nhiêu số thập phân?',
       progressiveHints: [
-        'Gợi ý mở rộng 1: Trên tia số từ 0 đến 2, số nào bé hơn 0,5? Số nào nằm giữa 0,5 và 1? Số nào lớn hơn 1?',
-        'Gợi ý mở rộng 2: Để không bỏ sót khi lập số từ thẻ 7, 0, 2 và dấu phẩy, nhóm hãy cố định lần lượt từng chữ số (0; 2; 7) ở phần nguyên rồi hoán đổi hai chữ số còn lại ở phần thập phân.',
+        'Gợi ý mở rộng 1: Chia đoạn từ 0 đến 0,1 thành 10 phần bằng nhau thì mỗi vạch nhỏ ứng với 1/100 = 0,01. Vậy 0,04 nằm giữa hai mốc nào?',
+        'Gợi ý mở rộng 2: Nếu tiếp tục chia nhỏ thành phần trăm, phần nghìn, phần chục nghìn... ta có đếm hết được các số thập phân nằm giữa 0 và 1 không?',
       ],
       expectedProduct:
-        'Đặt đúng 3 điểm trên tia số, đổi được 600 mm, 1 250 mm, 172 mm và lập đủ 6 số có hệ thống: 0,27; 0,72; 2,07; 2,70; 7,02; 7,20.',
+        'Đặt đúng 3 điểm trên tia số, đổi được 600 mm, 1 250 mm, 172 mm; chỉ ra 0,04 nằm giữa 0 và 0,1 và kết luận giữa hai số tự nhiên có vô số số thập phân.',
       teacherGuidance:
-        'Mời đại diện nhóm đăng chiến lược liệt kê có hệ thống lên Bức tường Đa Cách Giải để cả lớp học cách suy luận không bỏ sót trường hợp.',
+        'Mời đại diện Trạm Bứt Phá chia sẻ phát hiện trên tia số để dẫn dắt chốt kiến thức mở rộng cuối Bài 1 Tiết 1.',
       interactiveWidget: 'number-line',
     },
   },
   coreRules: [
     {
       stepNumber: 1,
-      title: 'Cấu tạo của số thập phân',
+      title: 'Nhận biết số thập phân từ phân số thập phân và hỗn số',
       content:
-        'Mỗi số thập phân gồm hai phần: phần nguyên và phần thập phân, chúng được phân cách bởi dấu phẩy. Những chữ số bên trái dấu phẩy thuộc phần nguyên, những chữ số bên phải dấu phẩy thuộc phần thập phân.',
-      example: 'Cầu Nhật Tân dài 9,17 km → phần nguyên là 9, phần thập phân là 17 (đọc là: Chín phẩy mười bảy).',
+        'Mỗi phân số thập phân hoặc hỗn số có chứa phân số thập phân đều viết được thành số thập phân. Mẫu số 10, 100, 1 000 có bao nhiêu chữ số 0 thì phần thập phân có bấy nhiêu chữ số.',
+      example: '9 dm = 9/10 m = 0,9 m; 118 cm = 1 18/100 m = 1,18 m; 172 mm = 172/1 000 m = 0,172 m.',
     },
     {
       stepNumber: 2,
-      title: 'Hàng của số thập phân & Cách đọc, viết',
+      title: 'Cấu tạo hai phần của số thập phân',
       content:
-        'Bên trái dấu phẩy gồm hàng đơn vị, chục, trăm... Bên phải dấu phẩy lần lượt là hàng phần mười (1/10), hàng phần trăm (1/100), hàng phần nghìn (1/1 000)... Muốn đọc (hoặc viết) số thập phân, ta đọc (viết) phần nguyên, đến dấu phẩy, rồi đến phần thập phân.',
-      example: '325,431 gồm 3 trăm, 2 chục, 5 đơn vị, 4 phần mười, 3 phần trăm, 1 phần nghìn.',
+        'Mỗi số thập phân gồm hai phần: phần nguyên và phần thập phân, chúng được phân cách bởi dấu phẩy. Những chữ số bên trái dấu phẩy thuộc phần nguyên, những chữ số bên phải dấu phẩy thuộc phần thập phân.',
+      example: 'Cầu Nhật Tân dài 9,17 km có phần nguyên là 9, phần thập phân là 17; đọc là chín phẩy mười bảy.',
     },
     {
       stepNumber: 3,
-      title: 'Chuyển phân số thập phân thành số thập phân',
+      title: 'Đổi đơn vị đo đại lượng hai chiều & Tia số thập phân',
       content:
-        'Mẫu số 10, 100, 1 000 có bao nhiêu chữ số 0 thì phần thập phân có bấy nhiêu chữ số. Nếu một hàng ở giữa không có đơn vị nào thì BẮT BUỘC viết chữ số 0 ở hàng đó để giữ đúng giá trị các chữ số khác.',
-      example: '9/10 = 0,9; 118/100 = 1,18; 39/1 000 = 0,039; 7/20 = 35/100 = 0,35.',
+        'Khi đổi đơn vị đo đại lượng sang số thập phân (và ngược lại), cần xác định đúng mối quan hệ giữa hai đơn vị đo. Trên tia số, giữa hai số tự nhiên bất kì có vô số các số thập phân.',
+      example: '1 g = 0,001 kg; 2,3 km = 2 3/10 km = 2 300 m; 0,04 nằm giữa 0 và 0,1.',
     },
   ],
   initialBoardPosts: [
     {
-      id: 'post-b10-1',
+      id: 'post-b10t1-1',
       authorName: 'Đại diện Trạm Khởi Hành',
       station: 'khoi-hanh',
-      methodTitle: 'Cách 1: Dùng Bảng Tách Hàng để đọc, viết và nêu giá trị chữ số',
+      methodTitle: 'Cách 1: Dùng dấu phẩy tách phần nguyên và phần thập phân (Cầu Nhật Tân)',
       content:
-        'Đưa số đo vào bảng hàng (Trăm – Chục – Đơn vị | Phần mười – Phần trăm – Phần nghìn): 0,6 gồm 0 đơn vị, 6 phần mười; 1,25 gồm 1 đơn vị, 2 phần mười, 5 phần trăm; 0,172 gồm 0 đơn vị, 1 phần mười, 7 phần trăm, 2 phần nghìn.',
+        'Ghi lại 4 số đo Cầu Nhật Tân từ video: 9,17 km (phần nguyên 9, phần thập phân 17); 3,9 km (phần nguyên 3, phần thập phân 9); 1,5 km (phần nguyên 1, phần thập phân 5); 5,27 km (phần nguyên 5, phần thập phân 27).',
       stars: 6,
       isMisconception: false,
-      teacherComment: 'Trực quan, giúp nhìn rõ ngay vị trí và giá trị của từng chữ số!',
+      teacherComment: 'Nhận diện rất chính xác số thập phân gắn với số liệu thực tế!',
       createdAt: 'Hoạt động Khám phá',
     },
     {
-      id: 'post-b10-2',
+      id: 'post-b10t1-2',
       authorName: 'Nhóm 1 — Trạm Tăng Tốc',
       station: 'tang-toc',
-      methodTitle: 'Cách 2: Dựa vào mẫu số 10, 100, 1 000 để đặt dấu phẩy chuẩn xác',
+      methodTitle: 'Cách 2: Dựa vào phân số thập phân và hỗn số để đổi đơn vị đo độ dài',
       content:
-        'Ta có 60 cm = 6/10 m = 0,6 m (1 chữ số thập phân); 125 cm = 1 25/100 m = 1,25 m (2 chữ số thập phân); 172 mm = 172/1 000 m = 0,172 m (3 chữ số thập phân). Giá trị chữ số 2 trong 1,25 là 2/10 (0,2), còn trong 0,172 chỉ là 2/1 000 (0,002).',
+        '60 cm = 6/10 m = 0,6 m (1 chữ số thập phân); 125 cm = 1 25/100 m = 1,25 m (2 chữ số thập phân); 172 mm = 172/1 000 m = 0,172 m (3 chữ số thập phân). Ngược lại: 3,2 m = 3 2/10 m = 3 m 200 mm = 3 200 mm.',
       stars: 8,
       isMisconception: false,
-      teacherComment: 'Nắm chắc bản chất mối liên hệ giữa phân số thập phân và số thập phân!',
-      createdAt: 'Hoạt động Khám phá',
+      teacherComment: 'Hiểu rõ bản chất đổi hai chiều giữa phân số thập phân/hỗn số và số thập phân!',
+      createdAt: 'Hoạt động Luyện tập',
     },
     {
-      id: 'post-b10-3',
+      id: 'post-b10t1-3',
       authorName: 'Nhóm 2 — Trạm Bứt Phá',
       station: 'but-pha',
-      methodTitle: 'Cách 3: Liệt kê có hệ thống theo phần nguyên với bộ thẻ [7], [0], [2], [,]',
+      methodTitle: 'Cách 3: Xác định vị trí 0,04 trên tia số và phát hiện vô số số thập phân',
       content:
-        'Cố định lần lượt từng thẻ làm phần nguyên rồi đổi chỗ hai thẻ còn lại ở phần thập phân: phần nguyên 0 → 0,27 và 0,72; phần nguyên 2 → 2,07 và 2,70; phần nguyên 7 → 7,02 và 7,20. Được đủ 6 số, không trùng và không bỏ sót!',
+        'Trên tia số từ 0 đến 1, các vạch phần mười là 0,1; 0,2; ...; 0,9. Chia nhỏ đoạn từ 0 đến 0,1 thành 10 phần bằng nhau thì 0,04 ở vạch thứ 4 (nhỏ hơn 0,1). Tiếp tục chia nhỏ mãi nên giữa 0 và 1 có vô số số thập phân!',
       stars: 7,
       isMisconception: false,
-      teacherComment: 'Tư duy tổ hợp rất khoa học — cả lớp có thể áp dụng cho mọi bài lập số!',
-      createdAt: 'Hoạt động Vận dụng',
+      teacherComment: 'Lập luận trực quan xuất sắc giúp cả lớp hình dung rõ vị trí của phần trăm trên tia số!',
+      createdAt: 'Hoạt động Mở rộng',
     },
     {
-      id: 'post-b10-misconception',
+      id: 'post-b10t1-misconception',
       authorName: 'Tình huống gợi mở thảo luận',
       station: 'khoi-hanh',
-      methodTitle: '🤔 Thử tài bắt bệnh lỗi sai: Có thể bỏ chữ số 0 trong 0,035 hay 4,305 không?',
+      methodTitle: '🤔 Bắt bệnh lỗi sai: 0,04 đọc giống 0,4 hay 564 m = 5,64 km (!?)',
       content:
-        'Bạn An viết 0,035 thành 0,35 và cho rằng 4,305 bằng 4,35 vì nghĩ "chữ số 0 không có giá trị nên bỏ đi được". Theo các em, bạn An đúng hay sai? Nếu bỏ chữ số 0 ở giữa phần thập phân thì giá trị của các chữ số phía sau thay đổi thế nào?',
+        'Có bạn đọc cả 0,4 và 0,04 đều là "không phẩy bốn", và đổi 564 m = 5,64 km. Theo em, bạn đã nhầm ở đâu khi đọc số thập phân và khi xác định mối quan hệ giữa mét (m) với ki-lô-mét (km)?',
       stars: 5,
       isMisconception: true,
       teacherComment:
-        'Không được bỏ chữ số 0 nằm ở giữa phần thập phân! Trong 0,035 chữ số 3 thuộc hàng phần trăm (3/100); bỏ số 0 thành 0,35 thì 3 nhảy sang hàng phần mười (3/10), sai lệch gấp 10 lần!',
+        '0,4 đọc là "không phẩy bốn" (= 4/10), còn 0,04 đọc là "không phẩy không bốn" (= 4/100). Vì 1 km = 1 000 m nên 564 m = 564/1 000 km = 0,564 km!',
       createdAt: 'Câu hỏi thảo luận GV',
     },
   ],
   practiceQuestions: [
     {
-      id: 'b10-kh-1',
+      id: 'b10t1-kh-1',
       station: 'khoi-hanh',
       text: 'Chiều cao của bạn Mi là 118 cm và của Rô-bốt là 9 dm. Viết hai số đo này dưới dạng số thập phân theo đơn vị mét là:',
       type: 'multiple-choice',
@@ -785,7 +785,7 @@ export const LESSON_10_DECIMAL_CONCEPT: DifferentiatedLesson = {
       difficulty: 1,
     },
     {
-      id: 'b10-kh-2',
+      id: 'b10t1-kh-2',
       station: 'khoi-hanh',
       text: 'Cầu Nhật Tân (Hà Nội) có tổng chiều dài 9,17 km. Phần nguyên và phần thập phân của số 9,17 lần lượt là:',
       type: 'multiple-choice',
@@ -802,36 +802,369 @@ export const LESSON_10_DECIMAL_CONCEPT: DifferentiatedLesson = {
       difficulty: 1,
     },
     {
-      id: 'b10-kh-3',
+      id: 'b10t1-kh-3',
       station: 'khoi-hanh',
-      text: 'Số thập phân gồm "3 chục, 5 đơn vị, 6 phần mười, 2 phần trăm, 4 phần nghìn" được viết là:',
+      text: 'Trên tia số từ 0 đến 1 chia làm 10 phần bằng nhau, hai vạch ứng với phân số 4/10 và 7/10 viết dưới dạng số thập phân là:',
       type: 'multiple-choice',
-      options: ['35,624', '356,24', '3,5624', '35,426'],
-      correctAnswer: '35,624',
+      options: ['0,4 và 0,7', '0,04 và 0,07', '4,0 và 7,0', '0,4 và 7,1'],
+      correctAnswer: '0,4 và 0,7',
       explanation:
-        'Phần nguyên gồm 3 chục, 5 đơn vị nên viết 35; đặt dấu phẩy; phần thập phân gồm 6 phần mười, 2 phần trăm, 4 phần nghìn nên viết 624. Ta được 35,624.',
-      hint: 'Viết phần nguyên trước, đặt dấu phẩy, rồi viết lần lượt hàng phần mười → phần trăm → phần nghìn.',
+        'Phân số thập phân có mẫu số 10 ứng với một chữ số ở phần thập phân: 4/10 = 0,4 và 7/10 = 0,7.',
+      hint: 'Các vạch liên tiếp trên tia số là 0,1; 0,2; 0,3; ... Em đếm tiếp đến vạch thứ 4 và vạch thứ 7 nhé!',
       difficulty: 1,
     },
     {
-      id: 'b10-tt-1',
+      id: 'b10t1-tt-1',
       station: 'tang-toc',
-      text: 'Số thập phân gồm "26 đơn vị và 408 phần nghìn" viết đúng là số nào, và số 12,004 đọc như thế nào?',
+      text: 'Cách đọc đúng của hai số thập phân 0,04 và 0,05 là:',
       type: 'multiple-choice',
       options: [
-        '26,408 — Mười hai phẩy không không bốn',
-        '26,048 — Mười hai phẩy không bốn',
-        '26,408 — Mười hai phẩy bốn',
-        '264,08 — Mười hai phẩy không trăm linh bốn',
+        'Không phẩy không bốn và Không phẩy không năm',
+        'Không phẩy bốn và Không phẩy năm',
+        'Không phẩy bốn mươi và Không phẩy năm mươi',
+        'Bốn phần mười và Năm phần mười',
       ],
-      correctAnswer: '26,408 — Mười hai phẩy không không bốn',
+      correctAnswer: 'Không phẩy không bốn và Không phẩy không năm',
       explanation:
-        '408 phần nghìn gồm 4 phần mười, 0 phần trăm, 8 phần nghìn nên viết là 26,408. Khi đọc 12,004 phải đọc đầy đủ các chữ số 0 ở phần thập phân: "Mười hai phẩy không không bốn".',
-      hint: 'Phần nghìn ứng với 3 chữ số ở phần thập phân, và khi đọc không được bỏ qua các chữ số 0 sau dấu phẩy.',
+        'Khi đọc số thập phân có chữ số 0 ở phần thập phân, phải đọc đầy đủ từng chữ số sau dấu phẩy: 0,04 đọc là "không phẩy không bốn"; 0,05 đọc là "không phẩy không năm".',
+      hint: 'Chú ý đừng bỏ qua chữ số 0 đứng ngay sau dấu phẩy để không nhầm với 0,4 và 0,5!',
       difficulty: 2,
     },
     {
-      id: 'b10-tt-2',
+      id: 'b10t1-tt-2',
+      station: 'tang-toc',
+      text: 'Đổi các số đo sau sang số thập phân (Bài 2a SGK): 1 kg = ? tấn và 564 m = ? km',
+      type: 'multiple-choice',
+      options: [
+        '0,001 tấn và 0,564 km',
+        '0,01 tấn và 0,564 km',
+        '0,001 tấn và 5,64 km',
+        '0,1 tấn và 0,0564 km',
+      ],
+      correctAnswer: '0,001 tấn và 0,564 km',
+      explanation:
+        'Vì 1 tấn = 1 000 kg nên 1 kg = 1/1 000 tấn = 0,001 tấn. Vì 1 km = 1 000 m nên 564 m = 564/1 000 km = 0,564 km.',
+      hint: 'Cả hai cặp đơn vị (tấn – kg và km – m) đều hơn kém nhau 1 000 lần (mẫu số 1 000 → 3 chữ số phần thập phân).',
+      difficulty: 2,
+    },
+    {
+      id: 'b10t1-tt-3',
+      station: 'tang-toc',
+      text: 'Đổi các số đo sau ra đơn vị nhỏ hơn (Bài 2b SGK): 3,2 m = ? mm và 4,5 kg = ? g',
+      type: 'multiple-choice',
+      options: [
+        '3 200 mm và 4 500 g',
+        '320 mm và 450 g',
+        '3 020 mm và 4 050 g',
+        '32 mm và 45 g',
+      ],
+      correctAnswer: '3 200 mm và 4 500 g',
+      explanation:
+        'Ta có 3,2 m = 3 2/10 m = 3 m 200 mm = 3 200 mm (vì 1 m = 1 000 mm). Tương tự 4,5 kg = 4 5/10 kg = 4 kg 500 g = 4 500 g (vì 1 kg = 1 000 g).',
+      hint: 'Dùng cách mẫu 2,3 km = 2 3/10 km = 2 km 300 m = 2 300 m để đổi nhé!',
+      difficulty: 2,
+    },
+    {
+      id: 'b10t1-bp-1',
+      station: 'but-pha',
+      text: 'Chiếc bút máy dài 132 mm và chiếc xà đơn cao 165 cm (Bài 3 SGK). Đổi lần lượt ra xăng-ti-mét (cm) và mét (m) dưới dạng số thập phân ta được:',
+      type: 'multiple-choice',
+      options: ['13,2 cm và 1,65 m', '1,32 cm và 1,65 m', '13,2 cm và 16,5 m', '132,0 cm và 0,165 m'],
+      correctAnswer: '13,2 cm và 1,65 m',
+      explanation:
+        'Vì 1 cm = 10 mm nên 132 mm = 132/10 cm = 13 2/10 cm = 13,2 cm. Vì 1 m = 100 cm nên 165 cm = 165/100 m = 1 65/100 m = 1,65 m.',
+      hint: 'Xác định mối quan hệ: 1 cm = 10 mm và 1 m = 100 cm.',
+      difficulty: 3,
+    },
+    {
+      id: 'b10t1-bp-2',
+      station: 'but-pha',
+      text: 'Giữa hai số tự nhiên 0 và 1 có bao nhiêu số thập phân, và số thập phân 0,04 nằm ở vị trí nào trên tia số?',
+      type: 'multiple-choice',
+      options: [
+        'Có vô số số thập phân; 0,04 nằm giữa 0 và 0,1',
+        'Có đúng 9 số thập phân; 0,04 trùng với vạch 0,4',
+        'Có đúng 10 số thập phân; 0,04 nằm giữa 0,4 và 0,5',
+        'Có 99 số thập phân; 0,04 nằm giữa 0,1 và 0,2',
+      ],
+      correctAnswer: 'Có vô số số thập phân; 0,04 nằm giữa 0 và 0,1',
+      explanation:
+        'Giữa hai số tự nhiên 0 và 1 có vô số số thập phân (phần mười, phần trăm, phần nghìn...). Vì 0,04 = 4/100 < 10/100 = 0,1 nên 0,04 nằm trong khoảng từ 0 đến 0,1.',
+      hint: 'So sánh 4/100 với 1/10 (= 10/100) để xác định vị trí của 0,04 trên tia số.',
+      difficulty: 3,
+    },
+    {
+      id: 'b10t1-bp-3',
+      station: 'but-pha',
+      text: 'Cầu Nhật Tân có phần cầu chính dài 3,9 km và phần cầu dẫn dài 5,27 km. Đổi cả hai độ dài này ra mét (m) ta được:',
+      type: 'multiple-choice',
+      options: ['3 900 m và 5 270 m', '390 m và 527 m', '3 090 m và 5 027 m', '3 900 m và 527 m'],
+      correctAnswer: '3 900 m và 5 270 m',
+      explanation:
+        'Vì 1 km = 1 000 m nên 3,9 km = 3 km 900 m = 3 900 m; 5,27 km = 5 km 270 m = 5 270 m.',
+      hint: 'Chú ý 0,9 km = 900 m và 0,27 km = 270 m (không phải 27 m)!',
+      difficulty: 3,
+    },
+  ],
+  passingScore: 75,
+  isApprovedByTeacher: true,
+};
+
+/**
+ * Kịch bản mẫu Bài 10 (Tiết 2): “Hàng của số thập phân. Đọc, viết số thập phân” — Toán 5, bộ Kết nối tri thức
+ * Bám sát Kế hoạch bài dạy Bài 10 Tiết 2 (Tiết 21/175) và SGK Toán 5 KNTT trang 35–36:
+ * Mô hình ô vuông 2,38, bảng hàng 325,431, quy tắc đọc/viết số có chữ số 0 và Bài 3 chú hải cẩu.
+ */
+export const LESSON_10_T2_PLACE_VALUE_READ_WRITE: DifferentiatedLesson = {
+  id: 'bai-10-tiet-2-hang-doc-viet-so-thap-phan',
+  lessonCode: 'Bài 10 (Tiết 2)',
+  title: 'Hàng của số thập phân. Đọc, viết số thập phân',
+  textbook: 'Toán 5 — Kết nối tri thức với cuộc sống',
+  topic: 'Chủ đề 2: Số thập phân',
+  objectives: [
+    'Xác định được hàng của từng chữ số và nêu được giá trị của mỗi chữ số trong số thập phân có không quá ba chữ số ở phần thập phân (hàng trăm, chục, đơn vị, phần mười, phần trăm, phần nghìn).',
+    'Đọc và viết được các số thập phân theo cấu tạo hàng, đặc biệt các số có chữ số 0 ở phần thập phân.',
+    'Chuyển đổi được các phân số thập phân có mẫu số 10, 100, 1 000 thành số thập phân tương ứng (Bài 3 chú hải cẩu) và phát hiện lỗi sai khi bỏ nhầm chữ số 0.',
+  ],
+  centralQuestion:
+    'Quan sát ba số thập phân tiêu biểu của Tiết 2: 0,35 (35/100), 1,675 (1 675/1 000) và mô hình 2,38. Mỗi chữ số đứng ở hàng nào, có giá trị là bao nhiêu và ta đọc, viết số thập phân theo trình tự nào?',
+  contextStory:
+    'Sau trò chơi khởi động “Câu cá cùng Doraemon”, lớp 5A cùng khám phá cấu tạo hàng của số thập phân qua mô hình ô vuông (2,38), bảng hàng (325,431) và thử thách ghép bóng số thập phân cho các chú hải cẩu (0,35; 1,675; 2,36; 14,9).',
+  situationItems: [
+    {
+      id: 'b10t2-bong-035',
+      title: 'Quả bóng hải cẩu (35/100)',
+      location: '0 đơn vị, 3 phần mười, 5 phần trăm',
+      valueLabel: '0,35 đơn vị',
+      numericValue: 0.35,
+      unit: 'đơn vị',
+      imageUrl: '/images/b10t2-hai-cau.jpg',
+      accentColor: 'sky',
+    },
+    {
+      id: 'b10t2-bang-1675',
+      title: 'Mẫu bảng hàng (1 675/1 000)',
+      location: '1 đơn vị, 6 phần mười, 7 phần trăm, 5 phần nghìn',
+      valueLabel: '1,675 đơn vị',
+      numericValue: 1.675,
+      unit: 'đơn vị',
+      imageUrl: '/images/b10t2-bang-hang.jpg',
+      accentColor: 'indigo',
+    },
+    {
+      id: 'b10t2-mohinh-238',
+      title: 'Mô hình ô vuông khám phá',
+      location: '2 đơn vị, 3 phần mười, 8 phần trăm',
+      valueLabel: '2,38 đơn vị',
+      numericValue: 2.38,
+      unit: 'đơn vị',
+      imageUrl: '/images/b10t2-mo-hinh-238.jpg',
+      accentColor: 'teal',
+    },
+  ],
+  stationTasks: {
+    'khoi-hanh': {
+      station: 'khoi-hanh',
+      stationName: 'Trạm Khởi Hành',
+      subtitle: 'Tách từng hàng trên bảng trực quan & Tập đọc, viết đúng thứ tự',
+      corePrompt:
+        'Em hãy chạm tách ba số 0,35; 1,675; 2,38 trên Bảng Tách Hàng để nêu rõ từng hàng (đơn vị, phần mười, phần trăm, phần nghìn), rồi đọc to lần lượt từng số thập phân (và luyện viết 325,431 từ bảng hàng SGK).',
+      progressiveHints: [
+        'Gợi ý bước 1: Ngay sau dấu phẩy từ trái sang phải là các hàng: phần mười (chữ số 1), phần trăm (chữ số 2), phần nghìn (chữ số 3).',
+        'Gợi ý bước 2: Muốn đọc số thập phân, em đọc phần nguyên trước, đọc "phẩy", rồi đọc phần thập phân.',
+        'Gợi ý bước 3: Muốn viết số thập phân, em viết phần nguyên, viết dấu phẩy, rồi viết từng hàng của phần thập phân theo đúng thứ tự.',
+      ],
+      expectedProduct:
+        'Tách đúng từng hàng của 0,35; 1,675; 2,38; viết được 325,431 và đọc chuẩn: không phẩy ba mươi lăm; một phẩy sáu trăm bảy mươi lăm; hai phẩy ba mươi tám.',
+      teacherGuidance:
+        'Phát thẻ số (3, 2, 5, 4, 3, 1) cho nhóm xếp trực tiếp vào bảng hàng để củng cố vị trí từng hàng.',
+      interactiveWidget: 'place-value-table',
+    },
+    'tang-toc': {
+      station: 'tang-toc',
+      stationName: 'Trạm Tăng Tốc',
+      subtitle: 'Nêu giá trị từng chữ số, viết số khi khuyết hàng & sắp xếp giá trị',
+      corePrompt:
+        'Nhóm hãy nêu giá trị chữ số 3 trong 0,35 và 2,38, nêu giá trị hai chữ số 3 trong 325,431; sắp xếp ba số 0,35; 1,675; 2,38 từ lớn đến bé, và đọc chính xác các số có chữ số 0: 4,05; 12,004; 25,009.',
+      progressiveHints: [
+        'Gợi ý bước 1: Mỗi chữ số có giá trị phụ thuộc vào hàng mà nó đứng — chữ số 3 ở hàng trăm có giá trị 300, còn chữ số 3 ở hàng phần trăm có giá trị là bao nhiêu?',
+        'Gợi ý bước 2: Khi đọc số có nhiều chữ số 0 sau dấu phẩy như 12,004, ta đọc lần lượt từng chữ số 0 ở phần thập phân nhé!',
+      ],
+      expectedProduct:
+        'Xác định đúng giá trị từng chữ số theo hàng; sắp xếp 2,38 > 1,675 > 0,35; đọc đúng 4,05 (bốn phẩy không năm), 12,004 (mười hai phẩy không không bốn).',
+      teacherGuidance:
+        'Chú ý nhấn mạnh quy tắc: hàng nào không có đơn vị nào thì phải viết chữ số 0 để đảm bảo giá trị của số.',
+      interactiveWidget: 'symbol-compare',
+    },
+    'but-pha': {
+      station: 'but-pha',
+      stationName: 'Trạm Bứt Phá',
+      subtitle: 'Đặt điểm trên tia số, kiểm chứng phần nghìn & thử thách đảo thứ tự hàng',
+      corePrompt:
+        'Nhóm đặt 0,35; 1,675; 2,38 lên tia số và kiểm chứng đổi ra phần nghìn, sau đó giải hai thử thách mở rộng Tiết 2: (1) Viết số thập phân gồm "2 phần trăm, 5 chục, 3 phần mười"; (2) Giải thích vì sao không thể bỏ chữ số 0 trong 327,106 thành 327,16.',
+      progressiveHints: [
+        'Gợi ý mở rộng 1: Khi đề bài đảo thứ tự các hàng ("2 phần trăm, 5 chục, 3 phần mười"), nhóm hãy sắp lại đúng bảng hàng: Chục → Đơn vị → , → Phần mười → Phần trăm. Hàng nào bị khuyết thì điền số mấy?',
+        'Gợi ý mở rộng 2: So sánh hàng và giá trị của chữ số 6 trong 327,106 với chữ số 6 trong 327,16!',
+      ],
+      expectedProduct:
+        'Đặt đúng 3 điểm trên tia số (350; 1 675; 2 380 phần nghìn); viết đúng 50,32 (hàng đơn vị khuyết ghi 0); chứng minh 327,106 ≠ 327,16 vì chữ số 6 đổi từ 6/1 000 sang 6/100.',
+      teacherGuidance:
+        'Mời đại diện Trạm Bứt Phá đăng cách giải "đảo thứ tự hàng" và "bắt bệnh bỏ số 0" lên Bức tường Đa Cách Giải ở Bước 4.',
+      interactiveWidget: 'number-line',
+    },
+  },
+  coreRules: [
+    {
+      stepNumber: 1,
+      title: 'Các hàng của số thập phân & Giá trị chữ số',
+      content:
+        'Từ dấu phẩy sang trái là hàng đơn vị, chục, trăm... Từ dấu phẩy sang phải là hàng phần mười (1/10), hàng phần trăm (1/100), hàng phần nghìn (1/1 000)... Giá trị của mỗi chữ số phụ thuộc vào hàng mà nó đứng.',
+      example: 'Trong 325,431: chữ số 3 bên trái là 3 trăm (300); chữ số 3 bên phải là 3 phần trăm (3/100).',
+    },
+    {
+      stepNumber: 2,
+      title: 'Quy tắc đọc và viết số thập phân',
+      content:
+        'Muốn viết một số thập phân, trước hết viết phần nguyên, viết dấu phẩy, sau đó viết phần thập phân. Muốn đọc một số thập phân, trước hết đọc phần nguyên, đọc dấu phẩy, sau đó đọc phần thập phân.',
+      example: '2,38 đọc là: Hai phẩy ba mươi tám; 12,004 đọc là: Mười hai phẩy không không bốn.',
+    },
+    {
+      stepNumber: 3,
+      title: 'Chữ số 0 giữ chỗ ở các hàng khuyết',
+      content:
+        'Khi viết số thập phân từ cấu tạo hàng, nếu một hàng không có đơn vị nào thì BẮT BUỘC viết chữ số 0 ở vị trí hàng đó; khi đọc phải đọc đầy đủ các chữ số 0 ở phần thập phân.',
+      example: '26 đơn vị và 408 phần nghìn → 26,408; 5 chục, 3 phần mười, 2 phần trăm → 50,32.',
+    },
+  ],
+  initialBoardPosts: [
+    {
+      id: 'post-b10t2-1',
+      authorName: 'Đại diện Trạm Khởi Hành',
+      station: 'khoi-hanh',
+      methodTitle: 'Cách 1: Xếp thẻ số vào bảng hàng để viết đúng 325,431 và 2,38',
+      content:
+        'Điền lần lượt từng hàng từ trái sang phải: phần nguyên gồm 3 trăm, 2 chục, 5 đơn vị viết 325; đặt dấu phẩy; phần thập phân gồm 4 phần mười, 3 phần trăm, 1 phần nghìn viết 431 → được 325,431.',
+      stars: 6,
+      isMisconception: false,
+      teacherComment: 'Thao tác xếp thẻ số trực quan giúp cả lớp nắm rất chắc thứ tự từng hàng!',
+      createdAt: 'Hoạt động Khám phá',
+    },
+    {
+      id: 'post-b10t2-2',
+      authorName: 'Nhóm 1 — Trạm Tăng Tốc',
+      station: 'tang-toc',
+      methodTitle: 'Cách 2: Tách hỗn số để ghép bóng cho các chú hải cẩu (Bài 3)',
+      content:
+        'Mẫu: 1 675/1 000 = 1 675/1 000 = 1,675. Tương tự: 236/100 = 2 36/100 = 2,36; 149/10 = 14 9/10 = 14,9; 35/100 = 0,35. Cứ căn cứ mẫu số 10, 100, 1 000 để đặt dấu phẩy chuẩn xác!',
+      stars: 8,
+      isMisconception: false,
+      teacherComment: 'Giải thích rất mạch lạc cách tách phần nguyên từ phân số thập phân lớn hơn 1!',
+      createdAt: 'Hoạt động Luyện tập',
+    },
+    {
+      id: 'post-b10t2-3',
+      authorName: 'Nhóm 2 — Trạm Bứt Phá',
+      station: 'but-pha',
+      methodTitle: 'Cách 3: Mẹo xử lí bài đảo thứ tự hàng ("2 phần trăm, 5 chục, 3 phần mười")',
+      content:
+        'Không viết nối đuôi 253 hay 5,32! Hãy vẽ nhanh khung [Chục | Đơn vị , Phần mười | Phần trăm] rồi điền đúng ô: 5 chục, 0 đơn vị (khuyết nên ghi 0), 3 phần mười, 2 phần trăm → kết quả là 50,32!',
+      stars: 7,
+      isMisconception: false,
+      teacherComment: 'Chiến lược cực hay giúp không bao giờ viết sót chữ số 0 ở hàng đơn vị!',
+      createdAt: 'Hoạt động Mở rộng',
+    },
+    {
+      id: 'post-b10t2-misconception',
+      authorName: 'Tình huống mở rộng Bài 2 (GA Tiết 2)',
+      station: 'khoi-hanh',
+      methodTitle: '🤔 Bắt bệnh lỗi sai: Bỏ chữ số 0 trong 327,106 thành 327,16 có bằng nhau không?',
+      content:
+        'Có bạn nghĩ chữ số 0 trong 327,106 không có giá trị nên bỏ đi thành 327,16 vẫn không đổi. Theo các em, nếu bỏ chữ số 0 đó thì giá trị của chữ số 6 đã thay đổi như thế nào?',
+      stars: 5,
+      isMisconception: true,
+      teacherComment:
+        'Không giữ nguyên giá trị! Trong 327,106 chữ số 6 ở hàng phần nghìn (6/1 000); bỏ chữ số 0 thành 327,16 thì chữ số 6 nhảy sang hàng phần trăm (6/100), tăng gấp 10 lần!',
+      createdAt: 'Câu hỏi thảo luận GV',
+    },
+  ],
+  practiceQuestions: [
+    {
+      id: 'b10t2-kh-1',
+      station: 'khoi-hanh',
+      text: 'Số thập phân gồm "2 đơn vị, 3 phần mười, 8 phần trăm" được viết và đọc là:',
+      type: 'multiple-choice',
+      options: [
+        '2,38 — Hai phẩy ba mươi tám',
+        '23,8 — Hai mươi ba phẩy tám',
+        '2,038 — Hai phẩy không trăm ba mươi tám',
+        '2,83 — Hai phẩy tám mươi ba',
+      ],
+      correctAnswer: '2,38 — Hai phẩy ba mươi tám',
+      explanation:
+        'Phần nguyên là 2 đơn vị (viết 2), đặt dấu phẩy, phần thập phân gồm 3 phần mười và 8 phần trăm (viết 38) → 2,38, đọc là "Hai phẩy ba mươi tám".',
+      hint: 'Viết phần nguyên trước, dấu phẩy, rồi lần lượt hàng phần mười và hàng phần trăm.',
+      difficulty: 1,
+    },
+    {
+      id: 'b10t2-kh-2',
+      station: 'khoi-hanh',
+      text: 'Số thập phân gồm "3 trăm, 2 chục, 5 đơn vị, 4 phần mười, 3 phần trăm, 1 phần nghìn" viết là:',
+      type: 'multiple-choice',
+      options: ['325,431', '32,5431', '325,134', '352,431'],
+      correctAnswer: '325,431',
+      explanation:
+        'Phần nguyên gồm 3 trăm, 2 chục, 5 đơn vị nên viết 325; phần thập phân gồm 4 phần mười, 3 phần trăm, 1 phần nghìn nên viết 431 → 325,431.',
+      hint: 'Ghép 3 hàng của phần nguyên trước dấu phẩy rồi ghép 3 hàng của phần thập phân sau dấu phẩy.',
+      difficulty: 1,
+    },
+    {
+      id: 'b10t2-kh-3',
+      station: 'khoi-hanh',
+      text: 'Số thập phân gồm "0 đơn vị, 7 phần mười, 3 phần trăm" (Bài 1 SGK) viết và đọc là:',
+      type: 'multiple-choice',
+      options: [
+        '0,73 — Không phẩy bảy mươi ba',
+        '0,073 — Không phẩy không trăm bảy mươi ba',
+        '7,3 — Bảy phẩy ba',
+        '0,37 — Không phẩy ba mươi bảy',
+      ],
+      correctAnswer: '0,73 — Không phẩy bảy mươi ba',
+      explanation:
+        'Phần nguyên là 0, phần thập phân gồm 7 phần mười và 3 phần trăm nên viết 0,73; đọc là "Không phẩy bảy mươi ba".',
+      hint: 'Phần nguyên bằng 0, sau dấu phẩy lần lượt là chữ số 7 (phần mười) và chữ số 3 (phần trăm).',
+      difficulty: 1,
+    },
+    {
+      id: 'b10t2-tt-1',
+      station: 'tang-toc',
+      text: 'Viết hai số thập phân (Bài 1 SGK): "116 đơn vị, 7 phần mười, 1 phần trăm, 5 phần nghìn" và "26 đơn vị và 408 phần nghìn":',
+      type: 'multiple-choice',
+      options: ['116,715 và 26,408', '116,715 và 26,048', '116,751 và 26,408', '11,6715 và 26,48'],
+      correctAnswer: '116,715 và 26,408',
+      explanation:
+        'Số thứ nhất có phần nguyên 116 và phần thập phân 715 → 116,715. Số thứ hai có phần nguyên 26 và 408 phần nghìn (= 4 phần mười, 0 phần trăm, 8 phần nghìn) → 26,408.',
+      hint: '408 phần nghìn gồm 4 phần mười, 0 phần trăm và 8 phần nghìn.',
+      difficulty: 2,
+    },
+    {
+      id: 'b10t2-tt-2',
+      station: 'tang-toc',
+      text: 'Cách đọc đúng của hai số thập phân 4,05 và 12,004 (Bài 2b SGK) là:',
+      type: 'multiple-choice',
+      options: [
+        'Bốn phẩy không năm và Mười hai phẩy không không bốn',
+        'Bốn phẩy năm và Mười hai phẩy bốn',
+        'Bốn phẩy không năm và Mười hai phẩy không bốn',
+        'Bốn phẩy năm mươi và Mười hai phẩy không trăm bốn',
+      ],
+      correctAnswer: 'Bốn phẩy không năm và Mười hai phẩy không không bốn',
+      explanation:
+        'Khi đọc số thập phân phải đọc đầy đủ các chữ số 0 ở phần thập phân: 4,05 đọc là "Bốn phẩy không năm"; 12,004 đọc là "Mười hai phẩy không không bốn".',
+      hint: 'Đếm kĩ số lượng chữ số 0 ngay sau dấu phẩy của 4,05 (một số 0) và 12,004 (hai số 0).',
+      difficulty: 2,
+    },
+    {
+      id: 'b10t2-tt-3',
       station: 'tang-toc',
       text: 'Trong số thập phân 327,106, chữ số 6 thuộc hàng nào và có giá trị là bao nhiêu?',
       type: 'multiple-choice',
@@ -844,47 +1177,341 @@ export const LESSON_10_DECIMAL_CONCEPT: DifferentiatedLesson = {
       correctAnswer: 'Hàng phần nghìn, giá trị là 6/1 000 (hay 0,006)',
       explanation:
         'Sau dấu phẩy của 327,106: chữ số 1 ở hàng phần mười, chữ số 0 ở hàng phần trăm, chữ số 6 đứng thứ ba nên thuộc hàng phần nghìn và có giá trị là 6/1 000 (tức 0,006).',
-      hint: 'Đếm vị trí các hàng từ trái sang phải ngay sau dấu phẩy: phần mười (1), phần trăm (0), phần nghìn (6).',
+      hint: 'Đếm từ trái sang phải ngay sau dấu phẩy: phần mười (1), phần trăm (0), phần nghìn (6).',
       difficulty: 2,
     },
     {
-      id: 'b10-tt-3',
-      station: 'tang-toc',
-      text: 'Chuyển các phân số 7/20 và 39/1 000 thành số thập phân ta lần lượt được:',
-      type: 'multiple-choice',
-      options: ['0,35 và 0,039', '0,7 và 0,39', '0,35 và 0,39', '3,5 và 0,039'],
-      correctAnswer: '0,35 và 0,039',
-      explanation:
-        'Nhân cả tử và mẫu của 7/20 với 5 ta được 35/100 = 0,35. Phân số 39/1 000 có mẫu số 1 000 (3 chữ số 0) nên phần thập phân phải có 3 chữ số: 0,039.',
-      hint: 'Đưa 7/20 về phân số thập phân có mẫu số 100; với 39/1 000 hãy kiểm tra đủ 3 chữ số ở phần thập phân nhé!',
-      difficulty: 2,
-    },
-    {
-      id: 'b10-bp-1',
+      id: 'b10t2-bp-1',
       station: 'but-pha',
-      text: 'Chiếc bút máy dài 132 mm và chiếc xà đơn cao 165 cm. Đổi lần lượt ra xăng-ti-mét (cm) và mét (m) dưới dạng số thập phân ta được:',
+      text: 'Giúp các chú hải cẩu chọn đúng bóng số thập phân (Bài 3 SGK): các phân số 236/100 ; 149/10 ; 35/100 lần lượt tương ứng với:',
       type: 'multiple-choice',
-      options: ['13,2 cm và 1,65 m', '1,32 cm và 1,65 m', '13,2 cm và 16,5 m', '132,0 cm và 0,165 m'],
-      correctAnswer: '13,2 cm và 1,65 m',
+      options: ['2,36 ; 14,9 ; 0,35', '23,6 ; 1,49 ; 0,35', '2,36 ; 1,49 ; 3,5', '0,236 ; 14,9 ; 0,35'],
+      correctAnswer: '2,36 ; 14,9 ; 0,35',
       explanation:
-        'Vì 1 cm = 10 mm nên 132 mm = 132/10 cm = 13 2/10 cm = 13,2 cm. Vì 1 m = 100 cm nên 165 cm = 165/100 m = 1 65/100 m = 1,65 m.',
-      hint: 'Xác định mối quan hệ: 1 cm = 10 mm và 1 m = 100 cm.',
+        'Ta có 236/100 = 2 36/100 = 2,36 (mẫu 100 → 2 chữ số thập phân); 149/10 = 14 9/10 = 14,9 (mẫu 10 → 1 chữ số thập phân); 35/100 = 0,35.',
+      hint: 'Đếm số chữ số 0 ở mẫu số (100 → tách 2 chữ số; 10 → tách 1 chữ số từ phải sang trái).',
       difficulty: 3,
     },
     {
-      id: 'b10-bp-2',
+      id: 'b10t2-bp-2',
       station: 'but-pha',
-      text: 'Từ bốn thẻ [7], [0], [2] và dấu phẩy [,], lập được TẤT CẢ bao nhiêu số thập phân có phần nguyên gồm một chữ số và phần thập phân gồm hai chữ số?',
+      text: 'Thử thách đảo thứ tự hàng (Mở rộng Bài 1): Số thập phân gồm "2 phần trăm, 5 chục, 3 phần mười" được viết là:',
+      type: 'multiple-choice',
+      options: ['50,32', '5,32', '50,23', '25,3'],
+      correctAnswer: '50,32',
+      explanation:
+        'Xếp đúng thứ tự các hàng: 5 chục, 0 đơn vị (hàng đơn vị khuyết nên ghi 0), dấu phẩy, 3 phần mười, 2 phần trăm → ta được số 50,32.',
+      hint: 'Đặt từng chữ số vào đúng ô Chục – Đơn vị – Phần mười – Phần trăm; đừng quên hàng đơn vị không có đơn vị nào nhé!',
+      difficulty: 3,
+    },
+    {
+      id: 'b10t2-bp-3',
+      station: 'but-pha',
+      text: 'Nếu bỏ chữ số 0 trong số 327,106 để viết thành 327,16 thì giá trị của chữ số 6 thay đổi như thế nào?',
+      type: 'multiple-choice',
+      options: [
+        'Tăng gấp 10 lần (từ 6/1 000 ở hàng phần nghìn lên 6/100 ở hàng phần trăm)',
+        'Không thay đổi vì chữ số 0 không có giá trị',
+        'Giảm đi 10 lần (từ 6/100 xuống 6/1 000)',
+        'Tăng thêm 10 đơn vị',
+      ],
+      correctAnswer: 'Tăng gấp 10 lần (từ 6/1 000 ở hàng phần nghìn lên 6/100 ở hàng phần trăm)',
+      explanation:
+        'Trong 327,106, chữ số 6 thuộc hàng phần nghìn (6/1 000). Khi bỏ chữ số 0 ở hàng phần trăm thành 327,16, chữ số 6 chuyển sang hàng phần trăm (6/100), lớn gấp 10 lần 6/1 000.',
+      hint: 'So sánh vị trí và giá trị chữ số 6 trong 327,106 với 327,16.',
+      difficulty: 3,
+    },
+  ],
+  passingScore: 75,
+  isApprovedByTeacher: true,
+};
+
+/**
+ * Kịch bản mẫu Bài 10 (Tiết 3): “Luyện tập” — Toán 5, bộ Kết nối tri thức với cuộc sống
+ * Bám sát Kế hoạch bài dạy Bài 10 Tiết 3 (Tiết 23/175), SGK Toán 5 KNTT trang 37 và Biện pháp 4:
+ * Khởi động “Mật mã bí ẩn” thiết kế góc vườn xanh (4,8 m; 1,25 m; 0,935 m), Bài 1–4 trang 37.
+ */
+export const LESSON_10_T3_DECIMAL_PRACTICE: DifferentiatedLesson = {
+  id: 'bai-10-tiet-3-luyen-tap',
+  lessonCode: 'Bài 10 (Tiết 3)',
+  title: 'Khái niệm số thập phân (Luyện tập)',
+  textbook: 'Toán 5 — Kết nối tri thức với cuộc sống',
+  topic: 'Chủ đề 2: Số thập phân',
+  objectives: [
+    'Đọc và viết thành thạo các số thập phân theo cách đọc cho trước và ngược lại; phát hiện, sửa lỗi khi bỏ nhầm chữ số 0 ở phần thập phân.',
+    'Chuyển đổi được các phân số (7/20; 12/25; 4/125; 2/5) thành phân số thập phân có mẫu số 10, 100 hoặc 1 000 rồi viết thành số thập phân và đọc đúng.',
+    'Tìm và liệt kê được đầy đủ, có hệ thống tất cả các số thập phân thỏa mãn điều kiện từ các thẻ chữ số đã cho (Bài 4 SGK trang 37).',
+  ],
+  centralQuestion:
+    'Trong dự án thiết kế Góc vườn xanh, lớp 5A có ba số đo: luống hoa dài "Bốn phẩy tám mét" (4,8 m), dây trang trí dài 125/100 m (1,25 m) và khoảng cách giữa hai luống là 0,935 m. Ta đọc, viết, chuyển đổi và so sánh ba số đo này như thế nào?',
+  contextStory:
+    'Khởi động Tiết 3 (“Mật mã bí ẩn”): Lớp 5A đang thiết kế Góc vườn xanh của trường nhưng phiếu đo đạc còn 3 thử thách cần giải mã: viết số đo "Bốn phẩy tám mét", đổi đoạn dây trang trí 125/100 m sang số thập phân và đọc khoảng cách 0,935 m giữa hai luống hoa.',
+  situationItems: [
+    {
+      id: 'b10t3-luong-hoa',
+      title: 'Chiều dài luống hoa',
+      location: 'Thử thách 1: "Bốn phẩy tám mét"',
+      valueLabel: '4,8 m',
+      numericValue: 4.8,
+      unit: 'm',
+      imageUrl: '/images/b10t3-luong-hoa.jpg',
+      accentColor: 'teal',
+    },
+    {
+      id: 'b10t3-day-trang-tri',
+      title: 'Đoạn dây trang trí',
+      location: 'Thử thách 2: 125/100 m',
+      valueLabel: '1,25 m',
+      numericValue: 1.25,
+      unit: 'm',
+      imageUrl: '/images/b10t3-day-trang-tri.jpg',
+      accentColor: 'amber',
+    },
+    {
+      id: 'b10t3-khoang-cach',
+      title: 'Khoảng cách hai luống hoa',
+      location: 'Thử thách 3: Đọc số đo 0,935 m',
+      valueLabel: '0,935 m',
+      numericValue: 0.935,
+      unit: 'm',
+      imageUrl: '/images/b10t3-khoang-cach.jpg',
+      accentColor: 'indigo',
+    },
+  ],
+  stationTasks: {
+    'khoi-hanh': {
+      station: 'khoi-hanh',
+      stationName: 'Trạm Khởi Hành',
+      subtitle: 'Tách hàng trực quan, ghép đúng đọc – viết & chuyển đổi cơ bản',
+      corePrompt:
+        'Em hãy mở Bảng Tách Hàng của ba số đo góc vườn xanh (4,8 m; 1,25 m; 0,935 m), luyện đọc chuẩn 0,935 m và hoàn thành nối số thập phân với cách đọc (415,2; 71,84; 0,935; 3,1416) cùng chuyển 48/10; 125/100 sang số thập phân.',
+      progressiveHints: [
+        'Gợi ý bước 1: Số 0,935 có 3 chữ số ở phần thập phân nên đọc phần nguyên trước ("Không"), đọc "phẩy", rồi đọc "chín trăm ba mươi lăm".',
+        'Gợi ý bước 2: Khi chuyển 48/10 và 125/100 thành số thập phân, đếm số chữ số 0 ở mẫu số để tách phần thập phân từ phải sang trái.',
+        'Gợi ý bước 3: Nhớ kiểm tra kĩ chữ số 0 ở phần thập phân để không viết thiếu hàng nhé!',
+      ],
+      expectedProduct:
+        'Tách đúng hàng của 4,8; 1,25; 0,935; ghép đúng cả 4 cặp đọc – viết ở Bài 1 và chuyển được 48/10 = 4,8; 125/100 = 1,25.',
+      teacherGuidance:
+        'Hỗ trợ HS dùng bảng gợi ý thừa số phụ (20 × 5 = 100; 25 × 4 = 100) khi sang Bài 2.',
+      interactiveWidget: 'place-value-table',
+    },
+    'tang-toc': {
+      station: 'tang-toc',
+      stationName: 'Trạm Tăng Tốc',
+      subtitle: 'Sắp xếp số đo, đưa phân số về mẫu 100/1 000 & xử lí chữ số 0 giữ chỗ',
+      corePrompt:
+        'Nhóm sắp xếp ba số đo góc vườn xanh từ lớn đến bé, sau đó chuyển các phân số 7/20; 12/25; 4/125 thành phân số thập phân rồi chuyển 39/1 000 thành số thập phân (giải thích vì sao phải viết chữ số 0 sau dấu phẩy).',
+      progressiveHints: [
+        'Gợi ý bước 1: Nhân cả tử và mẫu của 7/20 với 5, của 12/25 với 4, của 4/125 với 8 để được mẫu số 100 hoặc 1 000.',
+        'Gợi ý bước 2: Phân số 39/1 000 có mẫu số 1 000 (3 chữ số 0) trong khi tử số 39 chỉ có 2 chữ số — ta cần bổ sung chữ số 0 ở hàng nào?',
+      ],
+      expectedProduct:
+        'Sắp xếp đúng 4,8 m > 1,25 m > 0,935 m; đổi đúng 7/20 = 35/100; 12/25 = 48/100; 4/125 = 32/1 000 và 39/1 000 = 0,039.',
+      teacherGuidance:
+        'Yêu cầu HS đổi phiếu chữa bài theo cặp và giải thích vì sao 39/1 000 = 0,039 chứ không phải 0,39.',
+      interactiveWidget: 'symbol-compare',
+    },
+    'but-pha': {
+      station: 'but-pha',
+      stationName: 'Trạm Bứt Phá',
+      subtitle: 'Đặt điểm tia số, đổi đơn vị & lập số có hệ thống từ 4 thẻ [7], [0], [2], [,]',
+      corePrompt:
+        'Nhóm đặt 0,935; 1,25; 4,8 lên tia số và kiểm chứng đổi sang mi-li-mét, sau đó giải Bài 4 SGK trang 37: từ bốn thẻ [7], [0], [2], [,] lập TẤT CẢ các số thập phân có phần nguyên 1 chữ số, phần thập phân 2 chữ số (và mở rộng: phần nguyên 2 chữ số, phần thập phân 1 chữ số).',
+      progressiveHints: [
+        'Gợi ý mở rộng 1: Với yêu cầu phần nguyên 1 chữ số, cố định lần lượt 0; 2; 7 ở phần nguyên rồi hoán đổi 2 thẻ còn lại ở phần thập phân để không bỏ sót.',
+        'Gợi ý mở rộng 2: Với yêu cầu mở rộng phần nguyên 2 chữ số (ab,c), chữ số hàng chục (a) có thể là chữ số 0 được không?',
+      ],
+      expectedProduct:
+        'Đặt đúng 3 điểm trên tia số (935 mm; 1 250 mm; 4 800 mm); lập đủ 6 số (0,27; 0,72; 2,07; 2,70; 7,02; 7,20) và 4 số mở rộng (20,7; 27,0; 70,2; 72,0).',
+      teacherGuidance:
+        'Mời nhóm trình bày chiến lược liệt kê có hệ thống và mở rộng thảo luận chuyển 2/5 thành 0,4 hay 0,40 để dẫn sang bài sau.',
+      interactiveWidget: 'number-line',
+    },
+  },
+  coreRules: [
+    {
+      stepNumber: 1,
+      title: 'Chuyển phân số thành phân số thập phân',
+      content:
+        'Muốn chuyển một phân số thành phân số thập phân, ta nhân (hoặc chia) cả tử số và mẫu số với cùng một số tự nhiên thích hợp để được mẫu số là 10, 100 hoặc 1 000.',
+      example: '7/20 = 35/100 (× 5); 12/25 = 48/100 (× 4); 4/125 = 32/1 000 (× 8).',
+    },
+    {
+      stepNumber: 2,
+      title: 'Viết đủ các chữ số 0 ở phần thập phân',
+      content:
+        'Khi chuyển phân số thập phân sang số thập phân hoặc viết theo cách đọc, cần đếm đủ số chữ số ở phần thập phân theo mẫu số 10, 100, 1 000; tuyệt đối không bỏ chữ số 0 đứng ở giữa phần thập phân.',
+      example: '39/1 000 = 0,039 (đủ 3 chữ số thập phân); 0,035 ≠ 0,35 và 4,305 ≠ 4,35.',
+    },
+    {
+      stepNumber: 3,
+      title: 'Lập số có hệ thống để không bỏ sót',
+      content:
+        'Khi lập tất cả các số thập phân từ các thẻ chữ số theo điều kiện cho trước, cần xét lần lượt từng khả năng ở phần nguyên rồi sắp xếp các chữ số còn lại theo thứ tự để đảm bảo không trùng và không bỏ sót.',
+      example: 'Từ [7], [0], [2], [,] lập được đủ 6 số dạng a,bc: 0,27; 0,72; 2,07; 2,70; 7,02; 7,20.',
+    },
+  ],
+  initialBoardPosts: [
+    {
+      id: 'post-b10t3-1',
+      authorName: 'Đại diện Trạm Khởi Hành & Tăng Tốc',
+      station: 'tang-toc',
+      methodTitle: 'Cách 1: Cặp số nhân nhanh đưa phân số về mẫu 100 hoặc 1 000 (Bài 2 & 3)',
+      content:
+        'Ghi nhớ 3 cặp nhân quen thuộc: 20 × 5 = 100 nên 7/20 = 35/100 = 0,35; 25 × 4 = 100 nên 12/25 = 48/100 = 0,48; 125 × 8 = 1 000 nên 4/125 = 32/1 000 = 0,032.',
+      stars: 7,
+      isMisconception: false,
+      teacherComment: 'Mẹo ghi nhớ 3 cặp thừa số phụ giúp làm cực nhanh dạng bài đổi phân số!',
+      createdAt: 'Hoạt động Luyện tập',
+    },
+    {
+      id: 'post-b10t3-2',
+      authorName: 'Nhóm 1 — Trạm Bứt Phá',
+      station: 'but-pha',
+      methodTitle: 'Cách 2: Hai cách chuyển phân số 2/5 thành số thập phân (Mở rộng Bài 3)',
+      content:
+        'Cách A: nhân cả tử và mẫu với 2 được 4/10 = 0,4. Cách B: nhân cả tử và mẫu với 20 được 40/100 = 0,40. Cả hai đều biểu diễn cùng một phân số 2/5 — gợi mở tìm hiểu hai số thập phân bằng nhau ở bài sau!',
+      stars: 8,
+      isMisconception: false,
+      teacherComment: 'Kết nối tuyệt vời sang kiến thức "Số thập phân bằng nhau"!',
+      createdAt: 'Hoạt động Mở rộng',
+    },
+    {
+      id: 'post-b10t3-3',
+      authorName: 'Nhóm 2 — Trạm Bứt Phá',
+      station: 'but-pha',
+      methodTitle: 'Cách 3: Liệt kê có hệ thống 6 số (và 4 số mở rộng) từ bộ thẻ [7], [0], [2], [,]',
+      content:
+        'Phần nguyên 1 chữ số (a,bc): cố định a = 0 → 0,27; 0,72; cố định a = 2 → 2,07; 2,70; cố định a = 7 → 7,02; 7,20 (6 số). Mở rộng phần nguyên 2 chữ số (ab,c): vì hàng chục a ≠ 0 nên chỉ có 20,7; 27,0; 70,2; 72,0 (4 số)!',
+      stars: 9,
+      isMisconception: false,
+      teacherComment: 'Rất tỉnh táo khi loại trường hợp hàng chục bằng 0 ở câu mở rộng!',
+      createdAt: 'Hoạt động Vận dụng',
+    },
+    {
+      id: 'post-b10t3-misconception',
+      authorName: 'Tình huống phát hiện lỗi sai (GA Tiết 3 & Biện pháp 4)',
+      station: 'khoi-hanh',
+      methodTitle: '🤔 Bắt bệnh lỗi sai: Bạn An viết 0,035 thành 0,35 (và 4,305 thành 4,35)',
+      content:
+        'Bạn An cho rằng "chữ số 0 ở phần thập phân không quan trọng nên có thể bỏ đi", vì vậy bạn viết 0,035 thành 0,35 và nói 4,305 = 4,35. Theo em, bạn An đúng hay sai? Hãy chứng minh bằng cấu tạo hàng!',
+      stars: 6,
+      isMisconception: true,
+      teacherComment:
+        'Bạn An sai! Chữ số 0 nằm giữa phần thập phân có vai trò giữ chỗ hàng (0,035 = 3/100 + 5/1 000 khác hẳn 0,35 = 3/10 + 5/100). Chỉ bỏ được chữ số 0 tận cùng bên phải!',
+      createdAt: 'Câu hỏi thảo luận GV',
+    },
+  ],
+  practiceQuestions: [
+    {
+      id: 'b10t3-kh-1',
+      station: 'khoi-hanh',
+      text: 'Hai cách đọc "Bốn trăm mười lăm phẩy hai" và "Không phẩy chín trăm ba mươi lăm" (Bài 1 SGK) tương ứng với cặp số thập phân nào?',
+      type: 'multiple-choice',
+      options: ['415,2 và 0,935', '41,52 và 0,935', '415,2 và 9,35', '415,02 và 0,935'],
+      correctAnswer: '415,2 và 0,935',
+      explanation:
+        '"Bốn trăm mười lăm phẩy hai" có phần nguyên 415, phần thập phân 2 → 415,2. "Không phẩy chín trăm ba mươi lăm" có phần nguyên 0, phần thập phân 935 → 0,935.',
+      hint: 'Tách rõ phần đọc trước chữ "phẩy" (phần nguyên) và phần đọc sau chữ "phẩy" (phần thập phân).',
+      difficulty: 1,
+    },
+    {
+      id: 'b10t3-kh-2',
+      station: 'khoi-hanh',
+      text: 'Chuyển các phân số 7/20 và 12/25 thành phân số thập phân có mẫu số 100 (Bài 2 SGK) ta lần lượt được:',
+      type: 'multiple-choice',
+      options: ['35/100 và 48/100', '14/100 và 24/100', '35/100 và 36/100', '70/100 và 48/100'],
+      correctAnswer: '35/100 và 48/100',
+      explanation:
+        'Nhân cả tử và mẫu của 7/20 với 5 được 35/100. Nhân cả tử và mẫu của 12/25 với 4 được 48/100.',
+      hint: 'Tìm số nhân với 20 được 100 (là 5) và số nhân với 25 được 100 (là 4).',
+      difficulty: 1,
+    },
+    {
+      id: 'b10t3-kh-3',
+      station: 'khoi-hanh',
+      text: 'Chuyển các phân số thập phân 48/10 và 125/100 thành số thập phân (Bài 3 SGK) ta lần lượt được:',
+      type: 'multiple-choice',
+      options: ['4,8 và 1,25', '0,48 và 1,25', '4,8 và 12,5', '48,0 và 1,25'],
+      correctAnswer: '4,8 và 1,25',
+      explanation:
+        'Ta có 48/10 = 4 8/10 = 4,8 (1 chữ số thập phân) và 125/100 = 1 25/100 = 1,25 (2 chữ số thập phân).',
+      hint: 'Mẫu số 10 ứng với 1 chữ số thập phân, mẫu số 100 ứng với 2 chữ số thập phân.',
+      difficulty: 1,
+    },
+    {
+      id: 'b10t3-tt-1',
+      station: 'tang-toc',
+      text: 'Số thập phân 3,1416 (Bài 1 SGK) được đọc đúng là:',
+      type: 'multiple-choice',
+      options: [
+        'Ba phẩy một nghìn bốn trăm mười sáu',
+        'Ba phẩy mười bốn nghìn mười sáu',
+        'Ba trăm mười bốn phẩy mười sáu',
+        'Ba mươi mốt phẩy bốn trăm mười sáu',
+      ],
+      correctAnswer: 'Ba phẩy một nghìn bốn trăm mười sáu',
+      explanation:
+        'Phần nguyên là 3 (đọc là "Ba"), đến dấu phẩy, rồi đọc phần thập phân 1 416 ("một nghìn bốn trăm mười sáu").',
+      hint: 'Đọc phần nguyên là "Ba", đọc "phẩy", rồi đọc cả cụm 1416 như số tự nhiên.',
+      difficulty: 2,
+    },
+    {
+      id: 'b10t3-tt-2',
+      station: 'tang-toc',
+      text: 'Chuyển phân số 4/125 thành phân số thập phân (Bài 2) và chuyển 39/1 000 thành số thập phân (Bài 3) ta lần lượt được:',
+      type: 'multiple-choice',
+      options: ['32/1 000 và 0,039', '32/100 và 0,039', '32/1 000 và 0,39', '16/1 000 và 0,039'],
+      correctAnswer: '32/1 000 và 0,039',
+      explanation:
+        'Nhân cả tử và mẫu của 4/125 với 8 ta được 32/1 000. Phân số 39/1 000 có mẫu 1 000 (3 chữ số 0) nên viết thành số thập phân có 3 chữ số ở phần thập phân là 0,039.',
+      hint: 'Kiểm tra 125 × 8 = 1 000, và với 39/1 000 đừng quên chữ số 0 ở hàng phần mười!',
+      difficulty: 2,
+    },
+    {
+      id: 'b10t3-tt-3',
+      station: 'tang-toc',
+      text: 'Viết phân số 7/20 thành một phân số thập phân có mẫu số 1 000 (Mở rộng Bài 2) và chuyển phân số 2/5 thành số thập phân (Mở rộng Bài 3):',
+      type: 'multiple-choice',
+      options: ['350/1 000 và 0,4', '35/1 000 và 0,4', '350/1 000 và 0,25', '700/1 000 và 0,4'],
+      correctAnswer: '350/1 000 và 0,4',
+      explanation:
+        'Ta có 7/20 = 35/100 = 350/1 000 (nhân cả tử và mẫu của 7/20 với 50). Phân số 2/5 = 4/10 = 0,4.',
+      hint: 'Từ 7/20 = 35/100, nhân thêm cả tử và mẫu với 10 để được mẫu 1 000; còn 2/5 nhân cả tử và mẫu với 2.',
+      difficulty: 2,
+    },
+    {
+      id: 'b10t3-bp-1',
+      station: 'but-pha',
+      text: 'Từ bốn thẻ [7], [0], [2] và dấu phẩy [,] (Bài 4 SGK), lập được TẤT CẢ bao nhiêu số thập phân có phần nguyên gồm một chữ số và phần thập phân gồm hai chữ số?',
       type: 'multiple-choice',
       options: ['6 số', '4 số', '8 số', '9 số'],
       correctAnswer: '6 số',
       explanation:
         'Cố định lần lượt từng chữ số làm phần nguyên: với 0 ta có 0,27 và 0,72; với 2 ta có 2,07 và 2,70; với 7 ta có 7,02 và 7,20. Có tất cả 2 + 2 + 2 = 6 số thỏa mãn.',
-      hint: 'Chữ số 0 hoàn toàn có thể đứng ở phần nguyên (0,27) hoặc cuối phần thập phân (2,70)!',
+      hint: 'Chữ số 0 hoàn toàn có thể đứng ở phần nguyên (0,27) hoặc tận cùng phần thập phân (2,70)!',
       difficulty: 3,
     },
     {
-      id: 'b10-bp-3',
+      id: 'b10t3-bp-2',
+      station: 'but-pha',
+      text: 'Mở rộng Bài 4 (GA Tiết 3): Từ bốn thẻ [7], [0], [2] và dấu phẩy [,], lập được bao nhiêu số thập phân có phần nguyên gồm HAI chữ số và phần thập phân gồm MỘT chữ số?',
+      type: 'multiple-choice',
+      options: [
+        '4 số (20,7 ; 27,0 ; 70,2 ; 72,0)',
+        '6 số (gồm cả 02,7 và 07,2)',
+        '3 số (27,0 ; 72,0 ; 70,2)',
+        '2 số (20,7 và 70,2)',
+      ],
+      correctAnswer: '4 số (20,7 ; 27,0 ; 70,2 ; 72,0)',
+      explanation:
+        'Phần nguyên có hai chữ số thì chữ số hàng chục phải khác 0 (chỉ có thể chọn 2 hoặc 7). Với hàng chục là 2 ta lập được 20,7 và 27,0; với hàng chục là 7 ta lập được 70,2 và 72,0 — có tất cả 4 số.',
+      hint: 'Chú ý quy tắc viết số tự nhiên ở phần nguyên: chữ số hàng chục có được là 0 không nhỉ?',
+      difficulty: 3,
+    },
+    {
+      id: 'b10t3-bp-3',
       station: 'but-pha',
       text: 'Bạn An nói: "Trong số 4,305, chữ số 0 ở phần thập phân không có giá trị nên bỏ đi thành 4,35 vẫn bằng nhau". Nhận định nào sau đây ĐÚNG?',
       type: 'multiple-choice',
@@ -896,7 +1523,7 @@ export const LESSON_10_DECIMAL_CONCEPT: DifferentiatedLesson = {
       ],
       correctAnswer: 'An sai, vì 4,305 = 4 + 3/10 + 5/1 000 khác 4,35 = 4 + 3/10 + 5/100',
       explanation:
-        'Chỉ có thể bỏ chữ số 0 tận cùng bên phải phần thập phân. Ở số 4,305, chữ số 0 giữ chỗ hàng phần trăm để chữ số 5 ở hàng phần nghìn (0,005); nếu bỏ đi thành 4,35 thì 5 trở thành hàng phần trăm (0,05) làm giá trị bị sai lệch.',
+        'Chỉ có thể bỏ chữ số 0 tận cùng bên phải phần thập phân. Ở số 4,305, chữ số 0 giữ chỗ hàng phần trăm để chữ số 5 ở hàng phần nghìn (0,005); nếu bỏ đi thành 4,35 thì 5 nhảy sang hàng phần trăm (0,05) làm giá trị bị sai lệch.',
       hint: 'Hãy phân tích cấu tạo theo hàng của 4,305 và 4,35 để so sánh giá trị chữ số 5 trong hai số.',
       difficulty: 3,
     },
@@ -1219,7 +1846,9 @@ export const LESSON_14_DECIMAL_REVIEW: DifferentiatedLesson = {
 
 export const SAMPLE_LESSONS: DifferentiatedLesson[] = [
   LESSON_21_DECIMAL_COMPARE,
-  LESSON_10_DECIMAL_CONCEPT,
+  LESSON_10_T1_DECIMAL_CONCEPT,
+  LESSON_10_T2_PLACE_VALUE_READ_WRITE,
+  LESSON_10_T3_DECIMAL_PRACTICE,
   LESSON_14_DECIMAL_REVIEW,
   LESSON_19_ROUNDING_DECIMALS,
   LESSON_22_ADDING_DECIMALS,

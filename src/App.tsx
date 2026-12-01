@@ -71,7 +71,7 @@ export const App: React.FC = () => {
     return t === 'step-1' || t === 'step-2' || t === 'step-3' || t === 'step-4' || t === 'step-5' ? t : 'step-3';
   });
 
-  // Danh sách bài học (5 bài mẫu chuẩn SGK + các bài GV tạo thêm bằng AI)
+  // Danh sách bài học (7 bài/tiết mẫu chuẩn SGK + các bài GV tạo thêm bằng AI)
   const [lessons, setLessons] = useState<DifferentiatedLesson[]>(() => [
     ...SAMPLE_LESSONS,
     ...loadCustomLessons(),

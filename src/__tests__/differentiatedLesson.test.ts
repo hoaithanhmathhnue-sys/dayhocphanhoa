@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  LESSON_10_DECIMAL_CONCEPT,
+  LESSON_10_T1_DECIMAL_CONCEPT,
+  LESSON_10_T2_PLACE_VALUE_READ_WRITE,
+  LESSON_10_T3_DECIMAL_PRACTICE,
   LESSON_14_DECIMAL_REVIEW,
   LESSON_21_DECIMAL_COMPARE,
   SAMPLE_LESSONS,
@@ -68,26 +70,42 @@ describe('Kịch bản Bài 21 So sánh số thập phân & Logic chấm điểm
     expect(xpWithHints).toBeGreaterThan(0);
   });
 
-  it('nạp đầy đủ kịch bản mẫu Bài 10 (Khái niệm số thập phân) chuẩn SGK & GA', () => {
-    expect(LESSON_10_DECIMAL_CONCEPT.lessonCode).toBe('Bài 10');
-    expect(LESSON_10_DECIMAL_CONCEPT.topic).toContain('Chủ đề 2');
-    expect(LESSON_10_DECIMAL_CONCEPT.situationItems).toHaveLength(3);
-    expect(LESSON_10_DECIMAL_CONCEPT.situationItems.map((i) => i.numericValue)).toEqual([
-      0.6, 1.25, 0.172,
-    ]);
-    expect(LESSON_10_DECIMAL_CONCEPT.coreRules).toHaveLength(3);
-    expect(
-      LESSON_10_DECIMAL_CONCEPT.initialBoardPosts.some((p) => p.isMisconception),
-    ).toBe(true);
+  it('nạp đầy đủ 3 tiết độc lập của Bài 10 (Tiết 1, Tiết 2, Tiết 3) chuẩn SGK & GA', () => {
+    const bai10Lessons = [
+      {
+        lesson: LESSON_10_T1_DECIMAL_CONCEPT,
+        code: 'Bài 10 (Tiết 1)',
+        values: [0.6, 1.25, 0.172],
+      },
+      {
+        lesson: LESSON_10_T2_PLACE_VALUE_READ_WRITE,
+        code: 'Bài 10 (Tiết 2)',
+        values: [0.35, 1.675, 2.38],
+      },
+      {
+        lesson: LESSON_10_T3_DECIMAL_PRACTICE,
+        code: 'Bài 10 (Tiết 3)',
+        values: [4.8, 1.25, 0.935],
+      },
+    ];
 
-    const check = checkLesson(LESSON_10_DECIMAL_CONCEPT);
-    expect(check.errors).toEqual([]);
-    expect(check.warnings).toEqual([]);
+    for (const { lesson, code, values } of bai10Lessons) {
+      expect(lesson.lessonCode).toBe(code);
+      expect(lesson.topic).toContain('Chủ đề 2');
+      expect(lesson.situationItems).toHaveLength(3);
+      expect(lesson.situationItems.map((i) => i.numericValue)).toEqual(values);
+      expect(lesson.coreRules).toHaveLength(3);
+      expect(lesson.initialBoardPosts.some((p) => p.isMisconception)).toBe(true);
 
-    const stations = stationsFromLesson(LESSON_10_DECIMAL_CONCEPT);
-    expect(stations['khoi-hanh']).toHaveLength(3);
-    expect(stations['tang-toc']).toHaveLength(3);
-    expect(stations['but-pha']).toHaveLength(3);
+      const check = checkLesson(lesson);
+      expect(check.errors).toEqual([]);
+      expect(check.warnings).toEqual([]);
+
+      const stations = stationsFromLesson(lesson);
+      expect(stations['khoi-hanh']).toHaveLength(3);
+      expect(stations['tang-toc']).toHaveLength(3);
+      expect(stations['but-pha']).toHaveLength(3);
+    }
   });
 
   it('nạp đầy đủ kịch bản mẫu Bài 14 (Luyện tập chung) chuẩn SGK trang 51 & GA', () => {
@@ -111,8 +129,11 @@ describe('Kịch bản Bài 21 So sánh số thập phân & Logic chấm điểm
     expect(stations['tang-toc']).toHaveLength(3);
     expect(stations['but-pha']).toHaveLength(3);
 
-    expect(SAMPLE_LESSONS.map((l) => l.lessonCode)).toContain('Bài 10');
-    expect(SAMPLE_LESSONS.map((l) => l.lessonCode)).toContain('Bài 14');
-    expect(SAMPLE_LESSONS).toHaveLength(5);
+    const codes = SAMPLE_LESSONS.map((l) => l.lessonCode);
+    expect(codes).toContain('Bài 10 (Tiết 1)');
+    expect(codes).toContain('Bài 10 (Tiết 2)');
+    expect(codes).toContain('Bài 10 (Tiết 3)');
+    expect(codes).toContain('Bài 14');
+    expect(SAMPLE_LESSONS).toHaveLength(7);
   });
 });
