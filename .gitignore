@@ -1,3 +1,6 @@
 
-# Văn bản luận văn (chỉ giữ trên máy)
+# Văn bản luận văn & tài liệu gốc (chỉ giữ trên máy)
 *.docx
+tailieu/
+node_modules/
+

@@ -60,4 +60,59 @@ describe('App Integration Render & 5-Step Navigation', () => {
     });
     expect(container.textContent).toContain('Bước 5: Trợ Lý "AI Ứng Biến Nóng"');
   });
+
+  it('chuyển mượt sang Bài 10 và Bài 14 với đầy đủ học cụ phần nghìn, bức tường và luyện tập', () => {
+    act(() => {
+      root.render(<App />);
+    });
+
+    const lessonSelect = container.querySelector<HTMLSelectElement>(
+      'select[aria-label="Chọn bài học Toán 5"]',
+    );
+    expect(lessonSelect).not.toBeNull();
+
+    // Chọn Bài 10: Khái niệm số thập phân
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(
+        HTMLSelectElement.prototype,
+        'value',
+      )?.set;
+      setter?.call(lessonSelect, 'bai-10-khai-niem-so-thap-phan');
+      lessonSelect!.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+
+    expect(container.textContent).toContain('Bài 10: Khái niệm số thập phân');
+    expect(container.textContent).toContain('0,172 m');
+    expect(container.textContent).toContain('Phần nghìn');
+
+    // Chọn Bài 14: Luyện tập chung
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(
+        HTMLSelectElement.prototype,
+        'value',
+      )?.set;
+      setter?.call(lessonSelect, 'bai-14-luyen-tap-chung-so-thap-phan');
+      lessonSelect!.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+
+    expect(container.textContent).toContain('Bài 14: Luyện tập chung (Số thập phân)');
+    expect(container.textContent).toContain('1,026 kg');
+    expect(container.textContent).toContain('Mật ong (1 lít)');
+    expect(container.textContent).toContain('Phần nghìn');
+
+    // Chuyển sang Bước 4 kiểm tra Bức tường Đa Cách Giải của Bài 14
+    const navButtons = Array.from(
+      container.querySelectorAll<HTMLButtonElement>('nav button'),
+    );
+    act(() => {
+      navButtons[3].click();
+    });
+    expect(container.textContent).toContain('4,75 kg = 4 kg 75 g');
+
+    // Chuyển sang Bước 5 kiểm tra Quy tắc và Câu luyện tập của Bài 14
+    act(() => {
+      navButtons[4].click();
+    });
+    expect(container.textContent).toContain('37,364');
+  });
 });

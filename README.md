@@ -13,8 +13,8 @@
    - Tích hợp `gemini-3.8-flash` (kèm cơ chế tự động fallback chống lỗi quá tải `503`) và hỗ trợ cả **Gemini API** lẫn **Agent Platform API**.
    - Có bước **Giáo viên kiểm duyệt & chỉnh sửa** trước khi chiếu nhiệm vụ lên màn hình lớp.
 3. **Bước 3 — Sân khấu Tình huống, Học cụ Cảm ứng & Live Dashboard *(Nearpod + Quizizz)***:
-   - Nạp sẵn kịch bản **Bài 21: So sánh các số thập phân** cùng hình ảnh thực tế 3 cây cầu (*Cầu Long Biên 2,29 km; Cầu An Đông 3,5 km; Cầu Cần Thơ 2,75 km*).
-   - Tích hợp học cụ cảm ứng theo từng Trạm: **Bảng tách hàng số thập phân**, **Sắp xếp thứ tự**, **Trục số tương tác**, **Hộp gợi ý mở khóa từng bước (không lộ đáp án)** và **Live Dashboard** theo dõi tiến độ real-time.
+   - Nạp sẵn bộ kịch bản demo chuẩn SGK Toán 5 KNTT: **Bài 21: So sánh các số thập phân** (3 cây cầu *Cầu Long Biên 2,29 km; Cầu An Đông 3,5 km; Cầu Cần Thơ 2,75 km*), **Bài 10: Khái niệm số thập phân** (đo độ dài đồ vật *0,6 m; 1,25 m; 0,172 m* & thông số Cầu Nhật Tân), **Bài 14: Luyện tập chung** (cân nặng 1 lít các chất lỏng *Rượu 0,79 kg; Nước biển 1,026 kg; Mật ong 1,36 kg*), cùng Bài 19 và Bài 22.
+   - Tích hợp học cụ cảm ứng theo từng Trạm: **Bảng tách hàng số thập phân** (hỗ trợ tới hàng phần nghìn), **Sắp xếp thứ tự**, **Trục số tương tác & kiểm chứng đổi đơn vị**, **Hộp gợi ý mở khóa từng bước (không lộ đáp án)** và **Live Dashboard** theo dõi tiến độ real-time.
 4. **Bước 4 — Bức Tường Đa Cách Giải *(Padlet)***:
    - Ghi nhận các hướng giải khác nhau (so sánh phần nguyên, đổi sang mét, trục số, phân tích nhầm lẫn thường gặp) và nhờ AI gợi ý câu hỏi thảo luận sâu.
 5. **Bước 5 — Trợ lý "AI Ứng Biến Nóng" & Đấu trường Luyện tập 3 Trạm**:

@@ -151,6 +151,30 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
   const maxLine = Math.ceil(Math.max(...(numericVals.length ? numericVals : [4])));
   const safeSpan = Math.max(1, maxLine - minLine);
 
+  // Tự động hiển thị thêm cột Phần nghìn nếu tình huống có số có 3 chữ số thập phân (VD: Bài 10, Bài 14)
+  const hasThousandths = lesson.situationItems.some((item) => {
+    const dec = decomposeDecimal(String(item.numericValue));
+    return Boolean(dec && dec.thousandths !== '0');
+  });
+
+  const getSmallerUnit = (unit: string) => {
+    switch (unit.trim().toLowerCase()) {
+      case 'km':
+        return 'm';
+      case 'm':
+        return 'mm';
+      case 'kg':
+        return 'g';
+      case 'tấn':
+        return 'kg';
+      case 'l':
+      case 'lít':
+        return 'ml';
+      default:
+        return 'đơn vị nhỏ';
+    }
+  };
+
   const stations: StationTier[] = ['khoi-hanh', 'tang-toc', 'but-pha'];
   const visibleStations =
     focusedStation === 'all' ? stations : [focusedStation];
@@ -423,6 +447,11 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                                 <th className="border border-emerald-200 px-2 py-1.5">
                                   Phần trăm
                                 </th>
+                                {hasThousandths && (
+                                  <th className="border border-emerald-200 px-2 py-1.5">
+                                    Phần nghìn
+                                  </th>
+                                )}
                               </tr>
                             </thead>
                             <tbody>
@@ -448,10 +477,15 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                                         <td className="border border-emerald-200 px-2 py-2 font-bold text-slate-700">
                                           {dec.hundredths}
                                         </td>
+                                        {hasThousandths && (
+                                          <td className="border border-emerald-200 px-2 py-2 font-bold text-indigo-800">
+                                            {dec.thousandths}
+                                          </td>
+                                        )}
                                       </>
                                     ) : (
                                       <td
-                                        colSpan={4}
+                                        colSpan={hasThousandths ? 5 : 4}
                                         className="border border-emerald-200 px-2 py-1.5"
                                       >
                                         <button
@@ -587,48 +621,80 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                           })}
                         </div>
 
-                        {/* Hình vẽ Trục số SVG/CSS trực quan */}
-                        <div className="relative mt-4 pt-7 pb-5">
-                          <div className="h-2 w-full rounded-full bg-slate-300" />
-                          {/* Các vạch chia từ minLine đến maxLine */}
-                          {[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
-                            const val = +(minLine + ratio * safeSpan).toFixed(2);
-                            return (
-                              <div
-                                key={ratio}
-                                style={{ left: `${ratio * 100}%` }}
-                                className="absolute top-6 -translate-x-1/2 text-center"
-                              >
-                                <div className="mx-auto h-3.5 w-0.5 bg-slate-600" />
-                                <span className="mt-1 block text-[11px] font-bold text-slate-700">
-                                  {String(val).replace('.', ',')}
-                                </span>
-                              </div>
-                            );
-                          })}
-
-                          {/* Các cờ đã ghim */}
-                          {lesson.situationItems
+                        {/* Hình vẽ Trục số SVG/CSS trực quan (tự xếp so le khi các cờ gần nhau) */}
+                        {(() => {
+                          const pinnedWithPct = lesson.situationItems
                             .filter((i) => pinnedOnLineIds.includes(i.id))
-                            .map((item) => {
-                              const pct = Math.min(
-                                98,
-                                Math.max(2, ((item.numericValue - minLine) / safeSpan) * 100),
-                              );
-                              return (
-                                <div
-                                  key={item.id}
-                                  style={{ left: `${pct}%` }}
-                                  className="absolute top-0 -translate-x-1/2 animate-fade-slide"
-                                >
-                                  <span className="block whitespace-nowrap rounded-md bg-orange-600 px-2 py-0.5 text-[11px] font-extrabold text-white shadow-sm">
-                                    {item.valueLabel}
-                                  </span>
-                                  <div className="mx-auto h-3 w-0.5 bg-orange-600" />
-                                </div>
-                              );
-                            })}
-                        </div>
+                            .map((item) => ({
+                              item,
+                              pct: Math.min(
+                                96,
+                                Math.max(4, ((item.numericValue - minLine) / safeSpan) * 100),
+                              ),
+                            }))
+                            .sort((a, b) => a.pct - b.pct);
+
+                          const lastLanePct = [-Infinity, -Infinity];
+                          const placedPins = pinnedWithPct.map((entry) => {
+                            let lane = 0;
+                            if (entry.pct - lastLanePct[0] < 26) {
+                              lane = entry.pct - lastLanePct[1] >= 26 ? 1 : 1;
+                            }
+                            lastLanePct[lane] = entry.pct;
+                            return { ...entry, lane };
+                          });
+                          const hasUpperLane = placedPins.some((p) => p.lane === 1);
+
+                          return (
+                            <div
+                              className={`relative mt-4 pb-6 ${
+                                hasUpperLane ? 'pt-14' : 'pt-8'
+                              }`}
+                            >
+                              <div className="h-2 w-full rounded-full bg-slate-300" />
+                              {/* Các vạch chia từ minLine đến maxLine */}
+                              {[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
+                                const val = +(minLine + ratio * safeSpan).toFixed(2);
+                                return (
+                                  <div
+                                    key={ratio}
+                                    style={{ left: `${ratio * 100}%` }}
+                                    className={`absolute -translate-x-1/2 text-center ${
+                                      hasUpperLane ? 'top-[52px]' : 'top-[28px]'
+                                    }`}
+                                  >
+                                    <div className="mx-auto h-3.5 w-0.5 bg-slate-600" />
+                                    <span className="mt-1 block text-[11px] font-bold text-slate-700">
+                                      {String(val).replace('.', ',')}
+                                    </span>
+                                  </div>
+                                );
+                              })}
+
+                              {/* Các cờ đã ghim */}
+                              {placedPins.map(({ item, pct, lane }) => {
+                                const topClass = hasUpperLane
+                                  ? lane === 1
+                                    ? 'top-0'
+                                    : 'top-[26px]'
+                                  : 'top-[2px]';
+                                const stemClass = hasUpperLane && lane === 1 ? 'h-9' : 'h-3';
+                                return (
+                                  <div
+                                    key={item.id}
+                                    style={{ left: `${pct}%` }}
+                                    className={`absolute ${topClass} -translate-x-1/2 animate-fade-slide`}
+                                  >
+                                    <span className="relative z-10 block whitespace-nowrap rounded-md bg-orange-600 px-2 py-0.5 text-[11px] font-extrabold text-white shadow-sm">
+                                      {item.valueLabel}
+                                    </span>
+                                    <div className={`mx-auto w-0.5 bg-orange-600 ${stemClass}`} />
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          );
+                        })()}
 
                         {showUnitConversion && (
                           <div className="rounded-lg border border-amber-300 bg-white p-2.5 text-xs text-slate-800 animate-fade-slide">
@@ -640,7 +706,7 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                                   <span className="font-extrabold text-orange-700">
                                     {Math.round(i.numericValue * 1000).toLocaleString('vi-VN')}
                                   </span>{' '}
-                                  {i.unit === 'km' ? 'm' : i.unit === 'kg' ? 'g' : 'đơn vị nhỏ'}
+                                  {getSmallerUnit(i.unit)}
                                 </li>
                               ))}
                             </ul>
@@ -751,9 +817,9 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                 onJumpToCopilotWithIssue(
                   `Một số học sinh (${strugglingStudents
                     .map((s) => s.name)
-                    .join(', ')}) đang lúng túng khi thực hiện nhiệm vụ bài "${
+                    .join(', ')}) đang lúng túng khi thực hiện nhiệm vụ bài "${lesson.lessonCode}: ${
                     lesson.title
-                  }", đặc biệt dễ nhầm giữa phần nguyên và độ dài chữ số phần thập phân.`,
+                  }", cần một câu hỏi dẫn dắt từng bước để tự nhận ra quy tắc và sửa nhầm lẫn (không lộ đáp án).`,
                 )
               }
               className="min-h-[40px] rounded-xl bg-rose-600 px-3.5 py-1.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-rose-700"

@@ -51,11 +51,14 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
   onRewardPracticeStudent,
 }) => {
   // Khối 1: AI Ứng Biến Nóng (Live Classroom AI Co-pilot)
+  const buildDefaultSituation = (l: DifferentiatedLesson) =>
+    `Trong bài "${l.lessonCode}: ${l.title}", một số học sinh đang nhầm lẫn khi xác định các hàng của số thập phân hoặc áp dụng quy tắc. Hãy tạo 1 câu hỏi dẫn dắt từng bước giúp các em tự phát hiện lỗi sai (không cho sẵn đáp án).`;
+
   const [scenarioType, setScenarioType] = useState<
     'misconception' | 'fast-finisher' | 'real-world'
   >('misconception');
-  const [situationText, setSituationText] = useState(
-    'Một số học sinh còn nhầm lẫn giữa phần nguyên và phần thập phân (so sánh hai số có cùng phần nguyên như 2,29 và 2,75 hoặc nghĩ 2,29 > 3,5 vì nhiều chữ số hơn).',
+  const [situationText, setSituationText] = useState(() =>
+    buildDefaultSituation(lesson),
   );
   const [copilotResult, setCopilotResult] = useState<LiveAiCopilotResponse | null>(null);
   const [isCopilotLoading, setIsCopilotLoading] = useState(false);
@@ -79,6 +82,16 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
       onClearPrefilledIssue();
     }
   }, [prefilledIssue, onClearPrefilledIssue]);
+
+  // Reset ngữ cảnh khi đổi bài học
+  useEffect(() => {
+    setRevealedRulesCount(1);
+    setCopilotResult(null);
+    setCopilotError(null);
+    if (!prefilledIssue) {
+      setSituationText(buildDefaultSituation(lesson));
+    }
+  }, [lesson.id]);
 
   // Reset khi đổi bài hoặc đổi trạm luyện tập
   useEffect(() => {
@@ -187,7 +200,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
             onClick={() =>
               handleRunCopilot(
                 'fast-finisher',
-                `Nhóm học sinh Trạm Bứt Phá đã hoàn thành sớm nhiệm vụ bài "${lesson.title}". Hãy tạo câu hỏi mở "Nếu thay đổi dữ kiện..." hoặc tìm số thập phân nằm giữa hai số đã cho.`,
+                `Nhóm học sinh Trạm Bứt Phá đã hoàn thành sớm nhiệm vụ bài "${lesson.lessonCode}: ${lesson.title}". Hãy tạo câu hỏi mở "Nếu thay đổi dữ kiện..." hoặc thử thách mở rộng tư duy sát yêu cầu cần đạt của bài.`,
               )
             }
             className="flex min-h-[48px] items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-left text-xs font-extrabold text-amber-950 transition hover:bg-amber-100"

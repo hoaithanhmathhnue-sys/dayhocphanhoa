@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Lightbulb, Maximize2, X } from 'lucide-react';
 
 interface SpotlightModalProps {
@@ -22,6 +22,10 @@ export const SpotlightModal: React.FC<SpotlightModalProps> = ({
   hints = [],
 }) => {
   const [revealedCount, setRevealedCount] = useState(0);
+
+  useEffect(() => {
+    setRevealedCount(0);
+  }, [isOpen, title, mainContent]);
 
   if (!isOpen) return null;
 

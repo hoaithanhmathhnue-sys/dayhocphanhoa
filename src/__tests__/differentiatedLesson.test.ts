@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { LESSON_21_DECIMAL_COMPARE, SAMPLE_LESSONS } from '../data/sampleLessons';
+import {
+  LESSON_10_DECIMAL_CONCEPT,
+  LESSON_14_DECIMAL_REVIEW,
+  LESSON_21_DECIMAL_COMPARE,
+  SAMPLE_LESSONS,
+} from '../data/sampleLessons';
+import { checkLesson } from '../services/lessonStore';
+import { stationsFromLesson } from '../online/model';
 import { calculateQuizXP, decomposeDecimal } from '../utils/scoring';
 
 describe('Kịch bản Bài 21 So sánh số thập phân & Logic chấm điểm phân hóa', () => {
@@ -59,5 +66,53 @@ describe('Kịch bản Bài 21 So sánh số thập phân & Logic chấm điểm
     });
     expect(xpPerfect).toBeGreaterThan(xpWithHints);
     expect(xpWithHints).toBeGreaterThan(0);
+  });
+
+  it('nạp đầy đủ kịch bản mẫu Bài 10 (Khái niệm số thập phân) chuẩn SGK & GA', () => {
+    expect(LESSON_10_DECIMAL_CONCEPT.lessonCode).toBe('Bài 10');
+    expect(LESSON_10_DECIMAL_CONCEPT.topic).toContain('Chủ đề 2');
+    expect(LESSON_10_DECIMAL_CONCEPT.situationItems).toHaveLength(3);
+    expect(LESSON_10_DECIMAL_CONCEPT.situationItems.map((i) => i.numericValue)).toEqual([
+      0.6, 1.25, 0.172,
+    ]);
+    expect(LESSON_10_DECIMAL_CONCEPT.coreRules).toHaveLength(3);
+    expect(
+      LESSON_10_DECIMAL_CONCEPT.initialBoardPosts.some((p) => p.isMisconception),
+    ).toBe(true);
+
+    const check = checkLesson(LESSON_10_DECIMAL_CONCEPT);
+    expect(check.errors).toEqual([]);
+    expect(check.warnings).toEqual([]);
+
+    const stations = stationsFromLesson(LESSON_10_DECIMAL_CONCEPT);
+    expect(stations['khoi-hanh']).toHaveLength(3);
+    expect(stations['tang-toc']).toHaveLength(3);
+    expect(stations['but-pha']).toHaveLength(3);
+  });
+
+  it('nạp đầy đủ kịch bản mẫu Bài 14 (Luyện tập chung) chuẩn SGK trang 51 & GA', () => {
+    expect(LESSON_14_DECIMAL_REVIEW.lessonCode).toBe('Bài 14');
+    expect(LESSON_14_DECIMAL_REVIEW.topic).toContain('Chủ đề 2');
+    expect(LESSON_14_DECIMAL_REVIEW.situationItems).toHaveLength(3);
+    expect(LESSON_14_DECIMAL_REVIEW.situationItems.map((i) => i.numericValue)).toEqual([
+      0.79, 1.026, 1.36,
+    ]);
+    expect(LESSON_14_DECIMAL_REVIEW.coreRules).toHaveLength(3);
+    expect(
+      LESSON_14_DECIMAL_REVIEW.initialBoardPosts.some((p) => p.isMisconception),
+    ).toBe(true);
+
+    const check = checkLesson(LESSON_14_DECIMAL_REVIEW);
+    expect(check.errors).toEqual([]);
+    expect(check.warnings).toEqual([]);
+
+    const stations = stationsFromLesson(LESSON_14_DECIMAL_REVIEW);
+    expect(stations['khoi-hanh']).toHaveLength(3);
+    expect(stations['tang-toc']).toHaveLength(3);
+    expect(stations['but-pha']).toHaveLength(3);
+
+    expect(SAMPLE_LESSONS.map((l) => l.lessonCode)).toContain('Bài 10');
+    expect(SAMPLE_LESSONS.map((l) => l.lessonCode)).toContain('Bài 14');
+    expect(SAMPLE_LESSONS).toHaveLength(5);
   });
 });

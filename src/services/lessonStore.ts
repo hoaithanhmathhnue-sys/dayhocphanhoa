@@ -1,4 +1,4 @@
-// Kho bài học của giáo viên (ngoài 3 bài mẫu): lưu trên trình duyệt, kiểm tra hợp lệ, xuất/nhập tệp.
+// Kho bài học của giáo viên (ngoài các bài mẫu): lưu trên trình duyệt, kiểm tra hợp lệ, xuất/nhập tệp.
 import type {
   CoreRuleStep,
   DifferentiatedLesson,

@@ -339,7 +339,8 @@ export const SolutionBoardTab: React.FC<SolutionBoardTabProps> = ({
         hints={
           spotlightPost?.isMisconception
             ? [
-                'Em hãy đối chiếu phần nguyên của hai số thập phân trước khi nhìn số lượng chữ số ở phần thập phân nhé!',
+                spotlightPost.teacherComment ||
+                  'Em hãy kiểm tra lại từng hàng của số thập phân và mối quan hệ giữa các đơn vị đo để tự phát hiện chỗ sai nhé!',
               ]
             : []
         }
