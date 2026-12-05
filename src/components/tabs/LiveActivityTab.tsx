@@ -315,9 +315,10 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
         </div>
 
         <div className="space-y-5 p-5 md:p-6">
-          <p className="text-sm leading-relaxed text-slate-700 md:text-base">
-            {lesson.contextStory}
-          </p>
+          <MathRichText
+            content={lesson.contextStory}
+            className="text-sm leading-relaxed text-slate-700 md:text-base"
+          />
 
           {/* 3 Thẻ Hình ảnh Tình huống */}
           {lesson.situationItems.length > 0 && (
@@ -337,14 +338,14 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                       />
                       {item.location && (
                         <span className="absolute top-2.5 left-2.5 rounded-full bg-slate-900/75 px-3 py-1 text-xs font-bold text-white backdrop-blur-xs">
-                          📍 {item.location}
+                          📍 <MathRichText inline content={item.location} />
                         </span>
                       )}
                     </div>
                   ) : (
                     <div className="flex h-24 items-center justify-between bg-gradient-to-r from-teal-50 to-emerald-50 px-4">
                       <span className="text-xs font-bold text-teal-800">
-                        📍 {item.location || 'Dữ kiện thực tế'}
+                        📍 <MathRichText inline content={item.location || 'Dữ kiện thực tế'} />
                       </span>
                       <span className="text-2xl">📐</span>
                     </div>
@@ -353,12 +354,12 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                   <div className="flex items-center justify-between p-4">
                     <div>
                       <h3 className="text-base font-extrabold text-slate-900 md:text-lg">
-                        {item.title}
+                        <MathRichText inline content={item.title} />
                       </h3>
                       <p className="text-xs text-slate-500">Số liệu đo thực tế</p>
                     </div>
                     <span className="rounded-xl bg-teal-600 px-3.5 py-1.5 text-lg font-extrabold text-white shadow-xs md:text-xl">
-                      {item.valueLabel}
+                      <MathRichText inline content={item.valueLabel} />
                     </span>
                   </div>
                 </div>
@@ -371,9 +372,10 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
             <p className="text-xs font-extrabold tracking-wider text-amber-800">
               🎯 Câu hỏi khám phá chung cho cả lớp:
             </p>
-            <p className="mt-1 text-lg font-extrabold text-slate-900 md:text-2xl">
-              {lesson.centralQuestion}
-            </p>
+            <MathRichText
+              content={lesson.centralQuestion}
+              className="mt-1 text-lg font-extrabold text-slate-900 md:text-2xl"
+            />
           </div>
         </div>
       </section>
@@ -583,10 +585,10 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                               />
 
                               {lq.peerSupportTip && !tvMode && (
-                                <p className="mt-2.5 flex items-start gap-1.5 rounded-xl border border-amber-200 bg-amber-50/80 px-2.5 py-1.5 text-[11px] font-semibold text-amber-950">
+                                <div className="mt-2.5 flex items-start gap-1.5 rounded-xl border border-amber-200 bg-amber-50/80 px-2.5 py-1.5 text-[11px] font-semibold text-amber-950">
                                   <GraduationCap className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
-                                  <span>{lq.peerSupportTip}</span>
-                                </p>
+                                  <MathRichText inline content={lq.peerSupportTip} />
+                                </div>
                               )}
                             </div>
 
@@ -863,7 +865,7 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                           key={i}
                           className="rounded-xl border border-amber-200 bg-amber-50/80 p-2.5 text-xs font-medium text-amber-950 animate-fade-slide"
                         >
-                          {h}
+                          <MathRichText content={h} />
                         </div>
                       ))}
                     </div>
@@ -912,7 +914,7 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                 {/* Ghi chú riêng của GV */}
                 {!tvMode && (
                   <div className="border-t border-slate-100 bg-slate-50 px-4 py-2.5 text-xs text-slate-600">
-                    <strong>👩‍🏫 Lưu ý GV:</strong> {task.teacherGuidance}
+                    <strong>👩‍🏫 Lưu ý GV:</strong> <MathRichText inline content={task.teacherGuidance} />
                   </div>
                 )}
               </div>

@@ -136,10 +136,15 @@ export const Header: React.FC<HeaderProps> = ({
             <span>{tvMode ? 'Đang bật chế độ Tivi' : 'Chế độ Tivi'}</span>
           </button>
 
-          {/* Nút cài đặt API Key */}
+          {/* Nút cài đặt API Key — luôn hiển thị rõ để giáo viên tùy chỉnh khi cần */}
           <button
             type="button"
             onClick={onOpenApiModal}
+            title={
+              hasApiKey
+                ? `Đang dùng ${provider === 'agent-platform' ? 'Agent Platform' : 'Gemini'}: ${activeModel}. Bấm để thêm/đổi API Key hoặc chọn model.`
+                : 'Bấm để cấu hình API Key Gemini / Agent Platform'
+            }
             className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition md:text-sm ${
               hasApiKey
                 ? 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
@@ -147,16 +152,16 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
           >
             {hasApiKey ? (
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
             ) : (
-              <KeyRound className="h-4 w-4 text-rose-600" />
+              <KeyRound className="h-4 w-4 shrink-0 text-rose-600" />
             )}
-            <span className="hidden xl:inline">
-              {hasApiKey
-                ? `${provider === 'agent-platform' ? 'Agent' : 'Gemini'}: ${activeModel}`
-                : 'Cấu hình API Key'}
-            </span>
-            <span className="xl:hidden">{hasApiKey ? 'AI sẵn sàng' : 'Nhập API Key'}</span>
+            <span>Cấu hình API Key</span>
+            {hasApiKey && (
+              <span className="hidden rounded-md bg-emerald-200/70 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-950 xl:inline">
+                {provider === 'agent-platform' ? 'Agent' : activeModel}
+              </span>
+            )}
           </button>
         </div>
       </div>

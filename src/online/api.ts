@@ -37,6 +37,7 @@ import {
   type AnswerKey,
   type AssignmentDraft,
   type AssignmentMode,
+  type AssignmentTargetScope,
   type EssayItem,
   type PublicMcq,
   type PublicStationFlow,
@@ -78,6 +79,9 @@ export interface AssignmentDoc {
   isOpen: boolean;
   passingScore: number;
   mode?: AssignmentMode;
+  targetScope?: AssignmentTargetScope;
+  targetGroups?: StationTier[];
+  targetStudentUids?: string[];
   allStationFlow?: PublicStationFlow[];
   stations: Record<StationTier, PublicMcq[]>;
   essays: EssayItem[];
@@ -287,6 +291,14 @@ export async function publishAssignment(teacherUid: string, className: string, d
     finalKey = { ...key, [ALL_FLOW_KEY]: flowKey };
   }
 
+  const targetScope: AssignmentTargetScope = draft.targetScope ?? 'all';
+  const targetFields: Record<string, unknown> = { targetScope };
+  if (targetScope === 'groups') {
+    targetFields.targetGroups = draft.targetGroups ?? [];
+  } else if (targetScope === 'students') {
+    targetFields.targetStudentUids = draft.targetStudentUids ?? [];
+  }
+
   const ref = doc(collection(db, 'assignments'));
   await setDoc(ref, {
     teacherUid,
@@ -301,6 +313,7 @@ export async function publishAssignment(teacherUid: string, className: string, d
     passingScore: draft.passingScore,
     stations: publicStations,
     essays: draft.essays.map((e) => ({ id: e.id, prompt: e.prompt.trim(), maxScore: e.maxScore })),
+    ...targetFields,
     ...extraDocFields,
   });
   await setDoc(doc(db, 'assignments', ref.id, 'private', 'key'), { answers: finalKey });

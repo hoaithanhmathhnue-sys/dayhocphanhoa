@@ -8,6 +8,16 @@ export const STATION_LABEL: Record<StationTier, string> = {
   'tang-toc': 'Trạm Tăng tốc',
   'but-pha': 'Trạm Bứt phá',
 };
+export const ABILITY_GROUP_LABEL: Record<StationTier, string> = {
+  'khoi-hanh': 'Nhóm HS cần hỗ trợ',
+  'tang-toc': 'Nhóm HS đạt yêu cầu',
+  'but-pha': 'Nhóm HS có năng lực tốt',
+};
+export const ABILITY_GROUP_SHORT: Record<StationTier, string> = {
+  'khoi-hanh': 'Cần hỗ trợ',
+  'tang-toc': 'Đạt yêu cầu',
+  'but-pha': 'Năng lực tốt',
+};
 export const STATION_EMOJI: Record<StationTier, string> = {
   'khoi-hanh': '🌱',
   'tang-toc': '🚀',
@@ -109,6 +119,7 @@ export type StationQuestions = Record<StationTier, McqItem[]>;
  *    (làm xong là chuyển sang trạm tiếp) và Câu 2, Câu 3 mở rộng tự chọn cho HS khá, giỏi.
  */
 export type AssignmentMode = 'per-student-station' | 'all-stations-core-plus-ext';
+export type AssignmentTargetScope = 'all' | 'groups' | 'students';
 export type FlowQuestionKind = 'mcq' | 'text';
 
 export interface FlowQuestionItem {
@@ -160,9 +171,112 @@ export interface AssignmentDraft {
   dueAt: Date;
   passingScore: number;
   mode?: AssignmentMode;
+  targetScope?: AssignmentTargetScope;
+  targetGroups?: StationTier[];
+  targetStudentUids?: string[];
   stations: StationQuestions;
   allStationFlow?: StationFlowDraft[];
   essays: EssayItem[];
+}
+
+export function isAssignmentTargetedToStudent(
+  a: { targetScope?: AssignmentTargetScope; targetGroups?: StationTier[]; targetStudentUids?: string[] },
+  student: { uid: string; station: StationTier },
+): boolean {
+  const scope = a.targetScope ?? 'all';
+  if (scope === 'groups') {
+    return Boolean(a.targetGroups && a.targetGroups.includes(student.station));
+  }
+  if (scope === 'students') {
+    return Boolean(a.targetStudentUids && a.targetStudentUids.includes(student.uid));
+  }
+  return true;
+}
+
+export function formatTargetScopeLabel(a: {
+  targetScope?: AssignmentTargetScope;
+  targetGroups?: StationTier[];
+  targetStudentUids?: string[];
+}): string {
+  const scope = a.targetScope ?? 'all';
+  if (scope === 'groups') {
+    const names = (a.targetGroups ?? []).map((g) => ABILITY_GROUP_SHORT[g]).join(', ');
+    return names ? `Theo nhóm: ${names}` : 'Theo nhóm';
+  }
+  if (scope === 'students') {
+    const count = a.targetStudentUids?.length ?? 0;
+    return `Riêng ${count} học sinh`;
+  }
+  return 'Cả lớp';
+}
+
+/** Đề xuất nhanh nhóm năng lực theo kết quả bài làm (dùng offline hoặc bổ sung khi không dùng AI). */
+export function suggestAbilityGroupByPerformance(input: {
+  submitted: boolean;
+  currentStation: StationTier;
+  passingScore: number;
+  mcqPercent?: number;
+  coreCompleted?: number;
+  coreTotal?: number;
+  extAttempted?: number;
+  essayTotal?: number;
+  essayMax?: number;
+}): { group: StationTier; reason: string } {
+  if (!input.submitted) {
+    return { group: input.currentStation, reason: 'Chưa nộp bài — giữ nguyên nhóm hiện tại để theo dõi thêm.' };
+  }
+  const essayPct =
+    input.essayMax && input.essayMax > 0 && input.essayTotal !== undefined
+      ? Math.round((input.essayTotal / input.essayMax) * 100)
+      : undefined;
+
+  if (input.coreTotal !== undefined && input.coreTotal > 0) {
+    const coreDone = input.coreCompleted ?? 0;
+    const corePct = Math.round((coreDone / input.coreTotal) * 100);
+    const combinedPct = essayPct !== undefined ? Math.round((corePct + essayPct) / 2) : corePct;
+    if (coreDone < input.coreTotal || combinedPct < input.passingScore) {
+      return {
+        group: 'khoi-hanh',
+        reason: `Mới hoàn thành ${coreDone}/${input.coreTotal} trạm SGK bắt buộc${
+          essayPct !== undefined ? `, tự luận đạt ${essayPct}%` : ''
+        } — cần hỗ trợ củng cố nền tảng.`,
+      };
+    }
+    if ((input.extAttempted ?? 0) >= 2 && (essayPct === undefined || essayPct >= 80)) {
+      return {
+        group: 'but-pha',
+        reason: `Hoàn thành đủ ${coreDone}/${input.coreTotal} trạm SGK và chủ động làm thêm ${input.extAttempted} câu mở rộng.`,
+      };
+    }
+    return {
+      group: 'tang-toc',
+      reason: `Hoàn thành đủ ${coreDone}/${input.coreTotal} trạm SGK bắt buộc${
+        input.extAttempted ? ` (+${input.extAttempted} câu mở rộng)` : ''
+      } — đạt yêu cầu.`,
+    };
+  }
+
+  const basePct =
+    input.mcqPercent !== undefined && essayPct !== undefined
+      ? Math.round((input.mcqPercent + essayPct) / 2)
+      : input.mcqPercent ?? essayPct ?? 0;
+
+  if (basePct < input.passingScore) {
+    return {
+      group: 'khoi-hanh',
+      reason: `Kết quả đạt ${basePct}% (dưới ngưỡng ${input.passingScore}%) — cần hỗ trợ bổ trợ thêm.`,
+    };
+  }
+  if (basePct >= 90) {
+    return {
+      group: 'but-pha',
+      reason: `Kết quả đạt ${basePct}% — nắm vững kiến thức, sẵn sàng làm bài nâng cao.`,
+    };
+  }
+  return {
+    group: 'tang-toc',
+    reason: `Kết quả đạt ${basePct}% — đạt yêu cầu chuẩn bài học.`,
+  };
 }
 
 export interface AnswerKey {
@@ -290,6 +404,12 @@ export function validateDraft(d: AssignmentDraft, now: Date = new Date()): strin
   const errs: string[] = [];
   if (!d.title.trim()) errs.push('Chưa nhập tên bài giao.');
   if (!d.classId) errs.push('Chưa chọn lớp.');
+  if (d.targetScope === 'groups' && (!d.targetGroups || d.targetGroups.length === 0)) {
+    errs.push('Chưa chọn nhóm học sinh nào để giao bài.');
+  }
+  if (d.targetScope === 'students' && (!d.targetStudentUids || d.targetStudentUids.length === 0)) {
+    errs.push('Chưa chọn học sinh nào để giao bài.');
+  }
   if (!(d.dueAt instanceof Date) || Number.isNaN(d.dueAt.getTime())) errs.push('Hạn nộp không hợp lệ.');
   else if (d.dueAt.getTime() <= now.getTime()) errs.push('Hạn nộp phải sau thời điểm hiện tại.');
   if (d.passingScore < 0 || d.passingScore > 100) errs.push('Ngưỡng đạt phải từ 0 đến 100%.');

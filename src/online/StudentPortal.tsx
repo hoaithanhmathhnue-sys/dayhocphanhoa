@@ -26,6 +26,7 @@ import {
   evaluateAllStationsFlow,
   formatViDateTime,
   gradeMcq,
+  isAssignmentTargetedToStudent,
   isPassed,
   isValidPin,
   normalizeClassCode,
@@ -273,6 +274,10 @@ const StudentHome: React.FC<{ user: User }> = ({ user }) => {
 
   const now = Date.now();
   const classCodeFromKey = me.loginKey.split('-')[0] || '';
+  const visibleAssignments =
+    assignments === null
+      ? null
+      : assignments.filter((a) => isAssignmentTargetedToStudent(a, me) || Boolean(subOf(a.id)));
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-200 bg-white p-5 shadow-xs">
@@ -301,18 +306,18 @@ const StudentHome: React.FC<{ user: User }> = ({ user }) => {
         </button>
       </div>
       <ErrorBox msg={err} onClose={() => setErr(null)} />
-      {assignments === null ? (
+      {visibleAssignments === null ? (
         <Spinner />
-      ) : assignments.length === 0 ? (
+      ) : visibleAssignments.length === 0 ? (
         <div className="space-y-2 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
-          <p className="font-bold text-slate-800">Hiện chưa có bài tập nào cho mã lớp {classCodeFromKey || 'này'}.</p>
+          <p className="font-bold text-slate-800">Hiện chưa có bài tập nào dành cho em ở mã lớp {classCodeFromKey || 'này'}.</p>
           <p className="text-xs text-slate-500">
-            Khi thầy/cô bấm "Giao bài cho lớp" đúng lớp có mã <strong className="font-mono">{classCodeFromKey}</strong>, bài sẽ tự hiện lên ngay tại đây (hoặc bấm nút "Tải lại bài mới").
+            Khi thầy/cô giao bài cho cả lớp, cho nhóm của em hoặc giao riêng cho em (mã <strong className="font-mono">{classCodeFromKey}</strong>), bài sẽ tự hiện lên ngay tại đây (hoặc bấm nút "Tải lại bài mới").
           </p>
         </div>
       ) : (
         <div className="space-y-3">
-          {assignments.map((a) => {
+          {visibleAssignments.map((a) => {
             const s = subOf(a.id);
             const canDo = !s && a.isOpen && a.dueAt.getTime() > now;
             return (
@@ -390,7 +395,7 @@ const DoAssignment: React.FC<{ a: AssignmentDoc; me: StudentDoc; onBack: () => v
       </button>
       <div className="rounded-2xl border border-teal-200 bg-white p-5 shadow-xs">
         <h2 className="text-xl font-extrabold text-slate-900">{a.title}</h2>
-        {a.instructions && <p className="mt-1 text-sm text-slate-700">{a.instructions}</p>}
+        {a.instructions && <MathRichText content={a.instructions} className="mt-1 text-sm text-slate-700" />}
         <p className="mt-1 text-xs text-slate-500">Hạn nộp: {formatViDateTime(a.dueAt)}</p>
       </div>
       {qs.length === 0 && a.essays.length === 0 && (
@@ -441,7 +446,7 @@ const DoAssignment: React.FC<{ a: AssignmentDoc; me: StudentDoc; onBack: () => v
       {a.essays.map((e, i) => (
         <div key={e.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
           <p className="text-xs font-bold text-teal-700">Tự luận {i + 1}</p>
-          <p className="mt-1 text-lg font-bold text-slate-900">{e.prompt}</p>
+          <MathRichText content={e.prompt} className="mt-1 text-lg font-bold text-slate-900" />
           <textarea
             className={`${inputCls} mt-3 text-base`}
             rows={5}
@@ -709,7 +714,7 @@ const DoAllStationsFlow: React.FC<{
             a.essays.map((e, i) => (
               <div key={e.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
                 <p className="text-xs font-bold text-teal-700">Tự luận bổ sung {i + 1}</p>
-                <p className="mt-1 text-lg font-bold text-slate-900">{e.prompt}</p>
+                <MathRichText content={e.prompt} className="mt-1 text-lg font-bold text-slate-900" />
                 <textarea
                   className={`${inputCls} mt-3 text-base`}
                   rows={4}
@@ -819,7 +824,7 @@ const ResultView: React.FC<{ a: AssignmentDoc; sub: SubmissionDoc; onBack: () =>
         {sub.feedback && (
           <div className="mt-3 rounded-xl border-2 border-teal-200 bg-teal-50/80 p-3.5 text-sm text-teal-950">
             <p className="text-xs font-extrabold text-teal-800">💬 Lời nhận xét của thầy/cô gửi em:</p>
-            <p className="mt-1 whitespace-pre-line leading-relaxed font-medium">{sub.feedback}</p>
+            <MathRichText content={sub.feedback} className="mt-1 leading-relaxed font-medium" />
           </div>
         )}
         <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs font-semibold text-amber-900">
@@ -834,18 +839,22 @@ const ResultView: React.FC<{ a: AssignmentDoc; sub: SubmissionDoc; onBack: () =>
           const cq = st.coreQuestion;
           const cAns = sub.answers?.[cq.id];
           const cInfo = flowSummary?.perQuestion[cq.id];
+          const heading = /^Trạm\s+\d+/i.test(st.title.trim()) ? st.title : `Trạm ${sIdx + 1}: ${st.title}`;
           return (
             <div key={st.id} className="space-y-2.5 rounded-2xl border border-teal-200 bg-white p-4 shadow-xs">
               <h3 className="text-base font-extrabold text-teal-950">
-                {STATION_EMOJI[st.tier]} Trạm {sIdx + 1}: {st.title}
+                {STATION_EMOJI[st.tier]} {heading}
               </h3>
               <div className="rounded-xl border-2 border-emerald-200 bg-emerald-50/40 p-3.5 text-sm">
                 <p className="text-xs font-extrabold text-emerald-900">★ Câu 1 — Bài tập SGK (bắt buộc)</p>
                 <MathRichText content={cq.text} className="mt-1 font-bold text-slate-900" />
-                <p className="mt-1.5">
-                  Bài làm của em: <strong>{cAns?.trim() || '(bỏ trống)'}</strong>
+                <div className="mt-1.5">
+                  Bài làm của em:{' '}
+                  <strong>
+                    {cAns?.trim() ? <MathRichText inline content={cAns.trim()} /> : '(bỏ trống)'}
+                  </strong>
                   {cInfo?.correct !== undefined && (cInfo.correct ? ' ✅ Chính xác' : ' ❌ Chưa đúng')}
-                </p>
+                </div>
                 {cq.hint && (
                   <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-950">
                     <MathRichText content={`💡 Gợi ý giúp em kiểm tra lại: ${cq.hint}`} />
@@ -862,10 +871,13 @@ const ResultView: React.FC<{ a: AssignmentDoc; sub: SubmissionDoc; onBack: () =>
                       + Câu mở rộng {ei + 1} (tự chọn)
                     </p>
                     <MathRichText content={eq.text} className="mt-1 font-semibold text-slate-900" />
-                    <p className="mt-1">
-                      Bài làm của em: <strong>{eAns?.trim() || '(em chưa làm — không bắt buộc)'}</strong>
+                    <div className="mt-1">
+                      Bài làm của em:{' '}
+                      <strong>
+                        {eAns?.trim() ? <MathRichText inline content={eAns.trim()} /> : '(em chưa làm — không bắt buộc)'}
+                      </strong>
                       {eInfo?.correct !== undefined && eAns?.trim() && (eInfo.correct ? ' ✅ Chính xác' : ' ❌ Chưa đúng')}
-                    </p>
+                    </div>
                     {eq.hint && (
                       <div className="mt-2 rounded-lg border border-amber-200 bg-white p-2.5 text-xs text-amber-950">
                         <MathRichText content={`💡 Gợi ý: ${eq.hint}`} />
@@ -888,12 +900,13 @@ const ResultView: React.FC<{ a: AssignmentDoc; sub: SubmissionDoc; onBack: () =>
                 {ok ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" /> : <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />}
                 <MathRichText content={`Câu ${i + 1}: ${q.text}`} />
               </div>
-              <p className="mt-1 text-sm">
-                Em chọn: <strong>{ans ?? '(bỏ trống)'}</strong>{' '}
+              <div className="mt-1 text-sm">
+                Em chọn:{' '}
+                <strong>{ans !== undefined ? <MathRichText inline content={ans} /> : '(bỏ trống)'}</strong>{' '}
                 <span className={ok ? 'font-bold text-emerald-700' : 'font-bold text-rose-700'}>
                   {ok ? '— Chính xác!' : '— Chưa đúng, em hãy suy nghĩ kiểm tra lại nhé.'}
                 </span>
-              </p>
+              </div>
               {!ok && q.hint && (
                 <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-950">
                   <MathRichText content={`💡 Gợi ý: ${q.hint}`} />

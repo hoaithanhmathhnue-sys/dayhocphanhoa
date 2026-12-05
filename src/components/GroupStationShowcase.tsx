@@ -32,6 +32,7 @@ import {
   getFriendlyErrorMessage,
 } from '../services/geminiService';
 import { compressImage } from '../services/lessonStore';
+import { MathRichText } from './MathRichText';
 import { createEmptyGroupResult, getDistinctGroupNames, inferAbilityLevel } from '../utils/classroomWorkflow';
 import { STATION_META } from '../utils/scoring';
 
@@ -432,7 +433,7 @@ export const GroupStationShowcase: React.FC<GroupStationShowcaseProps> = ({
               Đóng báo cáo
             </button>
           </div>
-          <p className="text-sm font-semibold text-slate-800">{aiReport.summary}</p>
+          <MathRichText content={aiReport.summary} className="text-sm font-semibold text-slate-800" />
 
           {aiReport.errorClusters.length > 0 && (
             <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
@@ -441,12 +442,12 @@ export const GroupStationShowcase: React.FC<GroupStationShowcaseProps> = ({
                   <p className="font-extrabold text-rose-950">
                     🔍 Lỗi #{idx + 1}: {c.errorType} ({c.affectedLabels.join(', ') || `${c.affectedCount} nhóm`})
                   </p>
-                  <p className="mt-1 text-slate-700">
-                    <strong>Biểu hiện:</strong> {c.evidence}
-                  </p>
-                  <p className="mt-0.5 text-slate-700">
-                    <strong>Nguyên nhân:</strong> {c.rootCause}
-                  </p>
+                  <div className="mt-1 text-slate-700">
+                    <strong>Biểu hiện:</strong> <MathRichText inline content={c.evidence} />
+                  </div>
+                  <div className="mt-0.5 text-slate-700">
+                    <strong>Nguyên nhân:</strong> <MathRichText inline content={c.rootCause} />
+                  </div>
                 </div>
               ))}
             </div>
@@ -458,7 +459,8 @@ export const GroupStationShowcase: React.FC<GroupStationShowcaseProps> = ({
               <ul className="mt-1.5 space-y-1">
                 {aiReport.reviewTopics.map((t, i) => (
                   <li key={i} className="text-slate-800">
-                    • <strong>{t.topic}</strong> ({t.targetGroup}): {t.suggestedAction}
+                    • <strong>{t.topic}</strong> ({t.targetGroup}):{' '}
+                    <MathRichText inline content={t.suggestedAction} />
                   </li>
                 ))}
               </ul>
@@ -586,15 +588,15 @@ export const GroupStationShowcase: React.FC<GroupStationShowcaseProps> = ({
 
                         <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-semibold text-slate-900">
                           {r.summaryAnswer.trim() ? (
-                            r.summaryAnswer
+                            <MathRichText content={r.summaryAnswer} />
                           ) : (
                             <span className="italic text-slate-400">(Chưa nhập tóm tắt kết quả của nhóm này)</span>
                           )}
                         </div>
                         {r.errorNote.trim() && (
-                          <p className="mt-2 rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-900">
-                            ⚠️ Lỗi cần lưu ý: {r.errorNote}
-                          </p>
+                          <div className="mt-2 rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-900">
+                            ⚠️ Lỗi cần lưu ý: <MathRichText inline content={r.errorNote} />
+                          </div>
                         )}
                       </div>
                     </div>
@@ -672,13 +674,17 @@ export const GroupStationShowcase: React.FC<GroupStationShowcaseProps> = ({
                 )}
 
                 <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-base font-bold text-slate-900">
-                  {reviewRes.summaryAnswer.trim() ||
-                    'Mời đại diện nhóm trình bày kết quả Câu 1, Câu 2, Câu 3 trước lớp và giải thích cách làm!'}
+                  <MathRichText
+                    content={
+                      reviewRes.summaryAnswer.trim() ||
+                      'Mời đại diện nhóm trình bày kết quả Câu 1, Câu 2, Câu 3 trước lớp và giải thích cách làm!'
+                    }
+                  />
                 </div>
 
                 {reviewRes.errorNote.trim() && (
                   <div className="rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm font-bold text-rose-900">
-                    ⚠️ Vướng mắc / lỗi cần cùng lớp mổ xẻ: {reviewRes.errorNote}
+                    ⚠️ Vướng mắc / lỗi cần cùng lớp mổ xẻ: <MathRichText inline content={reviewRes.errorNote} />
                   </div>
                 )}
 
@@ -728,17 +734,19 @@ export const GroupStationShowcase: React.FC<GroupStationShowcaseProps> = ({
                     <p className="flex items-center gap-1.5 text-xs font-extrabold text-emerald-900">
                       <CheckCircle2 className="h-4 w-4" /> Đề xuất của AI 5 — giáo viên thẩm định trước khi nói với HS:
                     </p>
-                    <p className="text-slate-800">
-                      <strong>🌟 Điểm tốt:</strong> {groupFeedback.strengths}
-                    </p>
+                    <div className="text-slate-800">
+                      <strong>🌟 Điểm tốt:</strong> <MathRichText inline content={groupFeedback.strengths} />
+                    </div>
                     {groupFeedback.tailoredExplanation && (
-                      <p className="rounded-xl bg-white p-3 text-slate-900">
-                        <strong>💡 Lời giải thích sát lỗi sai:</strong> {groupFeedback.tailoredExplanation}
-                      </p>
+                      <div className="rounded-xl bg-white p-3 text-slate-900">
+                        <strong>💡 Lời giải thích sát lỗi sai:</strong>{' '}
+                        <MathRichText inline content={groupFeedback.tailoredExplanation} />
+                      </div>
                     )}
-                    <p className="text-emerald-950">
-                      <strong>💬 Gợi ý nhận xét khích lệ:</strong> {groupFeedback.encouragingFeedback}
-                    </p>
+                    <div className="text-emerald-950">
+                      <strong>💬 Gợi ý nhận xét khích lệ:</strong>{' '}
+                      <MathRichText inline content={groupFeedback.encouragingFeedback} />
+                    </div>
                   </div>
                 )}
               </div>

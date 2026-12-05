@@ -17,18 +17,22 @@ import {
   downloadThreeStationWordTemplate,
   importThreeStationsFromDocxFile,
 } from '../../utils/stationDocxParser';
-import { publishAssignment, type ClassDoc } from '../api';
+import { listStudents, publishAssignment, type ClassDoc, type StudentDoc } from '../api';
 import {
+  ABILITY_GROUP_LABEL,
+  ABILITY_GROUP_SHORT,
   STATIONS,
   STATION_EMOJI,
   STATION_LABEL,
   emptyStations,
+  formatStudentNumber,
   homeworkEssaysFromLesson,
   homeworkStationsFromLesson,
   newId,
   stationFlowFromLesson,
   validateDraft,
   type AssignmentMode,
+  type AssignmentTargetScope,
   type EssayItem,
   type FlowQuestionItem,
   type McqItem,
@@ -36,6 +40,7 @@ import {
   type StationQuestions,
 } from '../model';
 import { ErrorBox, btn, friendlyError, inputCls } from '../ui';
+import { MathRichText } from '../../components/MathRichText';
 
 const STATION_FOCUS: Record<StationTier, string> = {
   'khoi-hanh': 'nhận biết, làm theo quy tắc cơ bản, số liệu đơn giản, có thể kèm gợi ý trong lời giải thích',
@@ -75,15 +80,55 @@ interface Props {
   user: User;
   classes: ClassDoc[];
   defaultClassId?: string;
+  defaultTargetScope?: AssignmentTargetScope;
   onPublished: (aid: string, targetClass?: ClassDoc) => void;
 }
 
-export const AssignmentEditor: React.FC<Props> = ({ user, classes, defaultClassId, onPublished }) => {
+export const AssignmentEditor: React.FC<Props> = ({
+  user,
+  classes,
+  defaultClassId,
+  defaultTargetScope,
+  onPublished,
+}) => {
   const lessons = useMemo(loadLessons, []);
   const [classId, setClassId] = useState(
     () => (defaultClassId && classes.some((c) => c.id === defaultClassId) ? defaultClassId : classes[0]?.id ?? ''),
   );
+  const [classStudents, setClassStudents] = useState<StudentDoc[]>([]);
+  const [loadingStudents, setLoadingStudents] = useState(false);
+  const [targetScope, setTargetScope] = useState<AssignmentTargetScope>(defaultTargetScope ?? 'all');
+  const [targetGroups, setTargetGroups] = useState<StationTier[]>(['khoi-hanh']);
+  const [targetStudentUids, setTargetStudentUids] = useState<string[]>([]);
   const prevDefaultRef = useRef(defaultClassId);
+
+  useEffect(() => {
+    if (defaultTargetScope) setTargetScope(defaultTargetScope);
+  }, [defaultTargetScope]);
+
+  useEffect(() => {
+    if (!classId) {
+      setClassStudents([]);
+      setTargetStudentUids([]);
+      return;
+    }
+    let alive = true;
+    setLoadingStudents(true);
+    setTargetStudentUids([]);
+    void listStudents(classId, user.uid)
+      .then((list) => {
+        if (alive) setClassStudents(list);
+      })
+      .catch(() => {
+        if (alive) setClassStudents([]);
+      })
+      .finally(() => {
+        if (alive) setLoadingStudents(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [classId, user.uid]);
 
   useEffect(() => {
     if (defaultClassId && defaultClassId !== prevDefaultRef.current && classes.some((c) => c.id === defaultClassId)) {
@@ -294,7 +339,7 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, defaultClassI
     const st = allStationFlow[idx];
     if (!st) return;
     if (!apiKeyManager.hasAnyConfiguredKey()) {
-      setErr('Chưa có API Key Gemini. Hãy vào "Về trang dạy trên lớp" → "Cấu hình API Key" rồi quay lại.');
+      setErr('Chưa có API Key Gemini. Thầy/cô bấm nút "Cấu hình API Key" ở góc trên bên phải để nhập khóa ngay nhé.');
       return;
     }
     const coreText = st.coreQuestion.text.trim();
@@ -360,7 +405,7 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, defaultClassI
   const aiGenerate = async () => {
     if (!lesson) return;
     if (!apiKeyManager.hasAnyConfiguredKey()) {
-      setErr('Chưa có API Key Gemini. Hãy vào "Về trang dạy trên lớp" → "Cấu hình API Key" rồi quay lại.');
+      setErr('Chưa có API Key Gemini. Thầy/cô bấm nút "Cấu hình API Key" ở góc trên bên phải để nhập khóa ngay nhé.');
       return;
     }
     setAiBusy(true);
@@ -449,6 +494,9 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, defaultClassI
       dueAt: new Date(due),
       passingScore: Number(passing),
       mode,
+      targetScope,
+      targetGroups: targetScope === 'groups' ? targetGroups : undefined,
+      targetStudentUids: targetScope === 'students' ? targetStudentUids : undefined,
       stations,
       allStationFlow,
       essays,
@@ -532,6 +580,162 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, defaultClassI
           Ngưỡng đạt phần trắc nghiệm (%)
           <input type="number" min={0} max={100} className={`${inputCls} mt-1`} value={passing} onChange={(e) => setPassing(Number(e.target.value))} />
         </label>
+      </div>
+
+      {/* Tùy chọn đối tượng nhận bài: Cả lớp / Theo từng nhóm / Từng học sinh */}
+      <div className="space-y-3 rounded-2xl border-2 border-indigo-200 bg-white p-4 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-extrabold text-slate-900">
+              🎯 Đối tượng nhận bài giao
+            </h3>
+            <p className="text-xs text-slate-600">
+              Chọn giao chung cho cả lớp, giao riêng theo từng nhóm năng lực (Cần hỗ trợ / Đạt yêu cầu / Có năng lực tốt), hoặc tích chọn từng học sinh cụ thể.
+            </p>
+          </div>
+          {loadingStudents && <span className="text-xs font-semibold text-slate-500">Đang tải danh sách lớp…</span>}
+        </div>
+
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {(
+            [
+              { id: 'all', title: '👥 Giao cho cả lớp', desc: `Tất cả ${classStudents.length} học sinh trong lớp` },
+              { id: 'groups', title: '🧩 Giao theo từng nhóm', desc: 'Chọn 1 hoặc nhiều nhóm năng lực' },
+              { id: 'students', title: '👤 Giao cho từng học sinh', desc: 'Tích chọn trực tiếp từng em' },
+            ] as const
+          ).map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => setTargetScope(opt.id)}
+              className={`rounded-xl border-2 p-3 text-left transition ${
+                targetScope === opt.id
+                  ? 'border-indigo-600 bg-indigo-50/70 shadow-2xs'
+                  : 'border-slate-200 bg-slate-50/50 hover:border-indigo-300'
+              }`}
+            >
+              <p className="text-xs font-extrabold text-slate-900">{opt.title}</p>
+              <p className="mt-0.5 text-[11px] text-slate-600">{opt.desc}</p>
+            </button>
+          ))}
+        </div>
+
+        {targetScope === 'groups' && (
+          <div className="space-y-2 rounded-xl border border-indigo-200 bg-indigo-50/40 p-3">
+            <p className="text-xs font-bold text-indigo-950">
+              Tích chọn các nhóm năng lực sẽ nhận bài này:
+            </p>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {STATIONS.map((tier) => {
+                const checked = targetGroups.includes(tier);
+                const members = classStudents.filter((s) => s.station === tier);
+                return (
+                  <label
+                    key={tier}
+                    className={`flex cursor-pointer flex-col gap-1 rounded-xl border-2 p-2.5 text-xs transition ${
+                      checked
+                        ? 'border-teal-600 bg-white shadow-2xs'
+                        : 'border-slate-200 bg-white/70 hover:border-teal-300'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 font-extrabold text-slate-900">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() =>
+                          setTargetGroups((prev) =>
+                            prev.includes(tier) ? prev.filter((x) => x !== tier) : [...prev, tier],
+                          )
+                        }
+                        className="h-4 w-4 accent-teal-600"
+                      />
+                      {STATION_EMOJI[tier]} {ABILITY_GROUP_LABEL[tier]}
+                    </span>
+                    <span className="pl-6 text-[11px] font-semibold text-teal-800">
+                      {members.length} học sinh ({STATION_LABEL[tier]})
+                    </span>
+                    {members.length > 0 && (
+                      <span className="line-clamp-2 pl-6 text-[11px] text-slate-500">
+                        {members.map((m) => m.name).join(', ')}
+                      </span>
+                    )}
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {targetScope === 'students' && (
+          <div className="space-y-2.5 rounded-xl border border-indigo-200 bg-indigo-50/40 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-bold text-indigo-950">
+                Đã tích chọn <strong>{targetStudentUids.length}</strong>/{classStudents.length} học sinh:
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  className={btn.small}
+                  onClick={() =>
+                    setTargetStudentUids(
+                      targetStudentUids.length === classStudents.length ? [] : classStudents.map((s) => s.uid),
+                    )
+                  }
+                >
+                  {targetStudentUids.length === classStudents.length ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
+                </button>
+                {STATIONS.map((tier) => (
+                  <button
+                    key={tier}
+                    type="button"
+                    className={btn.small}
+                    onClick={() =>
+                      setTargetStudentUids(classStudents.filter((s) => s.station === tier).map((s) => s.uid))
+                    }
+                  >
+                    {STATION_EMOJI[tier]} Chọn {ABILITY_GROUP_SHORT[tier]}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {classStudents.length === 0 ? (
+              <p className="text-xs text-slate-500">Lớp này chưa có học sinh nào. Hãy thêm học sinh ở thẻ "Lớp học & PIN".</p>
+            ) : (
+              <div className="grid max-h-56 grid-cols-1 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
+                {classStudents.map((s) => {
+                  const checked = targetStudentUids.includes(s.uid);
+                  return (
+                    <label
+                      key={s.uid}
+                      className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-xs transition ${
+                        checked ? 'border-teal-500 bg-teal-50 text-teal-950' : 'border-slate-200 bg-white text-slate-800'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 font-bold">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() =>
+                            setTargetStudentUids((prev) =>
+                              prev.includes(s.uid) ? prev.filter((x) => x !== s.uid) : [...prev, s.uid],
+                            )
+                          }
+                          className="h-4 w-4 accent-teal-600"
+                        />
+                        <span className="font-mono text-[11px] text-slate-500">{formatStudentNumber(s.number)}</span>
+                        <span className="truncate">{s.name}</span>
+                      </span>
+                      <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
+                        {STATION_EMOJI[s.station]} {ABILITY_GROUP_SHORT[s.station]}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Bộ chọn chế độ giao bài online */}
@@ -708,6 +912,14 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, defaultClassI
                         : 'Nhập câu mở rộng tự chọn cho HS làm nhanh xong trước (để trống nếu không cần)...'
                     }
                   />
+                  {/[`$\\]/.test(q.text) && (
+                    <div className="rounded-xl border border-teal-200/80 bg-white/90 px-3 py-2 text-xs text-slate-800">
+                      <span className="mb-0.5 block text-[10px] font-bold text-teal-700">
+                        Xem trước hiển thị công thức toán (KaTeX):
+                      </span>
+                      <MathRichText content={q.text} className="font-semibold text-slate-900" />
+                    </div>
+                  )}
 
                   {q.kind === 'mcq' ? (
                     <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
@@ -934,6 +1146,14 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, defaultClassI
                 onChange={(e) => updateQ(tab, q.id, { text: e.target.value })}
                 aria-label={`Nội dung câu ${i + 1}`}
               />
+              {/[`$\\]/.test(q.text) && (
+                <div className="mt-1.5 rounded-xl border border-teal-200/80 bg-teal-50/40 px-3 py-1.5 text-xs text-slate-800">
+                  <span className="mb-0.5 block text-[10px] font-bold text-teal-700">
+                    Xem trước hiển thị KaTeX:
+                  </span>
+                  <MathRichText content={q.text} className="font-semibold text-slate-900" />
+                </div>
+              )}
               <div className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-2">
                 {q.options.map((o, oi) => (
                   <label key={oi} className="flex items-center gap-2 text-sm">
@@ -1020,14 +1240,22 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, defaultClassI
         <p className="text-xs font-semibold text-teal-950">
           {(() => {
             const targetCls = classes.find((c) => c.id === classId);
-            return targetCls ? (
+            if (!targetCls) return 'Vui lòng chọn lớp nhận bài phía trên.';
+            const targetSummary =
+              targetScope === 'groups'
+                ? `các nhóm: ${targetGroups.map((g) => ABILITY_GROUP_SHORT[g]).join(', ') || '(chưa chọn)'} (${
+                    classStudents.filter((s) => targetGroups.includes(s.station)).length
+                  } HS)`
+                : targetScope === 'students'
+                  ? `${targetStudentUids.length} học sinh đã chọn`
+                  : `cả lớp (${classStudents.length} HS)`;
+            return (
               <>
-                Bài sẽ được giao ngay tới lớp <strong>{targetCls.name}</strong> (mã lớp{' '}
-                <strong className="font-mono">{targetCls.code}</strong>) — học sinh lớp này mở trang{' '}
+                Bài sẽ được giao ngay tới <strong>{targetSummary}</strong> của lớp{' '}
+                <strong>{targetCls.name}</strong> (mã lớp{' '}
+                <strong className="font-mono">{targetCls.code}</strong>) — học sinh thuộc đối tượng nhận bài mở trang{' '}
                 <span className="font-mono">#/hoc-sinh</span> sẽ nhận được ngay.
               </>
-            ) : (
-              'Vui lòng chọn lớp nhận bài phía trên.'
             );
           })()}
         </p>
@@ -1037,9 +1265,14 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, defaultClassI
             ? 'Đang giao…'
             : (() => {
                 const targetCls = classes.find((c) => c.id === classId);
-                return targetCls
-                  ? `Giao bài cho lớp ${targetCls.name} (${targetCls.code})`
-                  : 'Giao bài cho lớp';
+                if (!targetCls) return 'Giao bài cho lớp';
+                if (targetScope === 'groups') {
+                  return `Giao bài cho ${targetGroups.length} nhóm lớp ${targetCls.name} (${targetCls.code})`;
+                }
+                if (targetScope === 'students') {
+                  return `Giao bài cho ${targetStudentUids.length} HS lớp ${targetCls.name} (${targetCls.code})`;
+                }
+                return `Giao bài cho cả lớp ${targetCls.name} (${targetCls.code})`;
               })()}
         </button>
       </div>

@@ -611,14 +611,14 @@ export const LESSON_10_T1_DECIMAL_CONCEPT: DifferentiatedLesson = {
     'Vận dụng chuyển đổi số đo độ dài, khối lượng, dung tích sang số thập phân và ngược lại trong các tình huống thực tế (đo đồ vật, Cầu Nhật Tân).',
   ],
   centralQuestion:
-    'Từ các số đo Rô-bốt cùng các bạn đo được: 60 cm (6/10 m), 125 cm (1 25/100 m) và 172 mm (172/1 000 m), ta viết thành số thập phân 0,6 m; 1,25 m; 0,172 m như thế nào? Mỗi số thập phân gồm mấy phần?',
+    'Từ các số đo Rô-bốt cùng các bạn đo được: 60 cm ($\\frac{6}{10}$ m), 125 cm ($1\\frac{25}{100}$ m) và 172 mm ($\\frac{172}{1\\,000}$ m), ta viết thành số thập phân 0,6 m; 1,25 m; 0,172 m như thế nào? Mỗi số thập phân gồm mấy phần?',
   contextStory:
     'Khởi động Tiết 1: Rô-bốt nhờ các bạn về nhà đo độ dài đồ vật. Việt đo chiều rộng mặt bàn được 60 cm, Mi đo chiều dài chiếc bàn được 125 cm, Nam đo chiều dài quyển sổ nhật kí được 172 mm. Rô-bốt muốn cả lớp đổi các số đo này sang mét và viết dưới dạng số thập phân.',
   situationItems: [
     {
       id: 'b10t1-mat-ban',
       title: 'Chiều rộng mặt bàn (Việt đo)',
-      location: '60 cm = 6/10 m',
+      location: '60 cm = $\\frac{6}{10}$ m',
       valueLabel: '0,6 m',
       numericValue: 0.6,
       unit: 'm',
@@ -628,7 +628,7 @@ export const LESSON_10_T1_DECIMAL_CONCEPT: DifferentiatedLesson = {
     {
       id: 'b10t1-chiec-ban',
       title: 'Chiều dài chiếc bàn (Mi đo)',
-      location: '125 cm = 1 25/100 m',
+      location: '125 cm = $1\\frac{25}{100}$ m',
       valueLabel: '1,25 m',
       numericValue: 1.25,
       unit: 'm',
@@ -638,7 +638,7 @@ export const LESSON_10_T1_DECIMAL_CONCEPT: DifferentiatedLesson = {
     {
       id: 'b10t1-so-nhat-ki',
       title: 'Chiều dài sổ nhật kí (Nam đo)',
-      location: '172 mm = 172/1 000 m',
+      location: '172 mm = $\\frac{172}{1\\,000}$ m',
       valueLabel: '0,172 m',
       numericValue: 0.172,
       unit: 'm',
@@ -655,7 +655,7 @@ export const LESSON_10_T1_DECIMAL_CONCEPT: DifferentiatedLesson = {
         'Em hãy mở bảng tách hàng của ba số 0,6 m; 1,25 m; 0,172 m để nhận biết dấu phẩy chia mỗi số thành phần nguyên và phần thập phân, rồi đọc lại các số thập phân tìm thấy trong video Cầu Nhật Tân (9,17; 3,9; 1,5; 5,27).',
       progressiveHints: [
         'Gợi ý bước 1: Dấu phẩy chia số thập phân làm hai phần: những chữ số bên trái dấu phẩy thuộc phần nguyên, những chữ số bên phải dấu phẩy thuộc phần thập phân.',
-        'Gợi ý bước 2: Quan sát 6/10 m → 0,6 m (mẫu số 10 có 1 chữ số 0 nên sau dấu phẩy có 1 chữ số). Tương tự với 1 25/100 m và 172/1 000 m.',
+        'Gợi ý bước 2: Quan sát $\\frac{6}{10}$ m → 0,6 m (mẫu số 10 có 1 chữ số 0 nên sau dấu phẩy có 1 chữ số). Tương tự với $1\\frac{25}{100}$ m và $\\frac{172}{1\\,000}$ m.',
         'Gợi ý bước 3: Khi đọc số thập phân, em đọc phần nguyên trước, đọc "phẩy", rồi đọc phần thập phân (ví dụ 9,17 đọc là chín phẩy mười bảy).',
       ],
       expectedProduct:
@@ -669,10 +669,10 @@ export const LESSON_10_T1_DECIMAL_CONCEPT: DifferentiatedLesson = {
       stationName: 'Trạm Tăng tốc',
       subtitle: 'Liên hệ phân số thập phân ↔ số thập phân & sắp xếp độ dài 3 đồ vật',
       corePrompt:
-        'Nhóm hãy đối chiếu số chữ số 0 ở mẫu số của 6/10; 25/100; 172/1 000 với số chữ số ở phần thập phân của 0,6; 1,25; 0,172; phân biệt cách đọc 0,4 với 0,04 rồi sắp xếp độ dài 3 đồ vật từ dài nhất đến ngắn nhất.',
+        'Nhóm hãy đối chiếu số chữ số 0 ở mẫu số của $\\frac{6}{10}$; $\\frac{25}{100}$; $\\frac{172}{1\\,000}$ với số chữ số ở phần thập phân của 0,6; 1,25; 0,172; phân biệt cách đọc 0,4 với 0,04 rồi sắp xếp độ dài 3 đồ vật từ dài nhất đến ngắn nhất.',
       progressiveHints: [
         'Gợi ý bước 1: Đếm số chữ số 0 ở mẫu số 10, 100, 1 000 rồi so với số chữ số đứng sau dấu phẩy của 0,6; 1,25; 0,172.',
-        'Gợi ý bước 2: Số 0,4 ứng với 4/10 còn 0,04 ứng với 4/100 — khi đọc 0,04 cần đọc đủ chữ số 0 sau dấu phẩy như thế nào?',
+        'Gợi ý bước 2: Số 0,4 ứng với $\\frac{4}{10}$ còn 0,04 ứng với $\\frac{4}{100}$ — khi đọc 0,04 cần đọc đủ chữ số 0 sau dấu phẩy như thế nào?',
         'Gợi ý bước 3: Nhớ 0,6 m = 60 cm còn 0,172 m = 17,2 cm khi sắp xếp độ dài 3 đồ vật nhé!',
       ],
       expectedProduct:
@@ -688,7 +688,7 @@ export const LESSON_10_T1_DECIMAL_CONCEPT: DifferentiatedLesson = {
       corePrompt:
         'Nhóm đặt ba số 0,172; 0,6; 1,25 lên trục số, kiểm chứng bằng cách đổi sang mi-li-mét, sau đó thảo luận câu hỏi mở rộng Tiết 1: vị trí của 0,04 nằm ở đâu trên tia số từ 0 đến 1 và giữa hai số tự nhiên 0 và 1 có bao nhiêu số thập phân?',
       progressiveHints: [
-        'Gợi ý mở rộng 1: Chia đoạn từ 0 đến 0,1 thành 10 phần bằng nhau thì mỗi vạch nhỏ ứng với 1/100 = 0,01. Vậy 0,04 nằm giữa hai mốc nào?',
+        'Gợi ý mở rộng 1: Chia đoạn từ 0 đến 0,1 thành 10 phần bằng nhau thì mỗi vạch nhỏ ứng với $\\frac{1}{100} = 0,01$. Vậy 0,04 nằm giữa hai mốc nào?',
         'Gợi ý mở rộng 2: Nếu tiếp tục chia nhỏ thành phần trăm, phần nghìn, phần chục nghìn... ta có đếm hết được các số thập phân nằm giữa 0 và 1 không?',
       ],
       expectedProduct:
@@ -704,7 +704,7 @@ export const LESSON_10_T1_DECIMAL_CONCEPT: DifferentiatedLesson = {
       title: 'Nhận biết số thập phân từ phân số thập phân và hỗn số',
       content:
         'Mỗi phân số thập phân hoặc hỗn số có chứa phân số thập phân đều viết được thành số thập phân. Mẫu số 10, 100, 1 000 có bao nhiêu chữ số 0 thì phần thập phân có bấy nhiêu chữ số.',
-      example: '9 dm = 9/10 m = 0,9 m; 118 cm = 1 18/100 m = 1,18 m; 172 mm = 172/1 000 m = 0,172 m.',
+      example: '9 dm = $\\frac{9}{10}$ m = 0,9 m; 118 cm = $1\\frac{18}{100}$ m = 1,18 m; 172 mm = $\\frac{172}{1\\,000}$ m = 0,172 m.',
     },
     {
       stepNumber: 2,
@@ -718,7 +718,7 @@ export const LESSON_10_T1_DECIMAL_CONCEPT: DifferentiatedLesson = {
       title: 'Đổi đơn vị đo đại lượng hai chiều & Tia số thập phân',
       content:
         'Khi đổi đơn vị đo đại lượng sang số thập phân (và ngược lại), cần xác định đúng mối quan hệ giữa hai đơn vị đo. Trên tia số, giữa hai số tự nhiên bất kì có vô số các số thập phân.',
-      example: '1 g = 0,001 kg; 2,3 km = 2 3/10 km = 2 300 m; 0,04 nằm giữa 0 và 0,1.',
+      example: '1 g = 0,001 kg; 2,3 km = $2\\frac{3}{10}$ km = 2 300 m; 0,04 nằm giữa 0 và 0,1.',
     },
   ],
   initialBoardPosts: [
@@ -740,7 +740,7 @@ export const LESSON_10_T1_DECIMAL_CONCEPT: DifferentiatedLesson = {
       station: 'tang-toc',
       methodTitle: 'Cách 2: Dựa vào phân số thập phân và hỗn số để đổi đơn vị đo độ dài',
       content:
-        '60 cm = 6/10 m = 0,6 m (1 chữ số thập phân); 125 cm = 1 25/100 m = 1,25 m (2 chữ số thập phân); 172 mm = 172/1 000 m = 0,172 m (3 chữ số thập phân). Ngược lại: 3,2 m = 3 2/10 m = 3 m 200 mm = 3 200 mm.',
+        '60 cm = $\\frac{6}{10}$ m = 0,6 m (1 chữ số thập phân); 125 cm = $1\\frac{25}{100}$ m = 1,25 m (2 chữ số thập phân); 172 mm = $\\frac{172}{1\\,000}$ m = 0,172 m (3 chữ số thập phân). Ngược lại: 3,2 m = $3\\frac{2}{10}$ m = 3 m 200 mm = 3 200 mm.',
       stars: 8,
       isMisconception: false,
       teacherComment: 'Hiểu rõ bản chất đổi hai chiều giữa phân số thập phân/hỗn số và số thập phân!',
@@ -768,7 +768,7 @@ export const LESSON_10_T1_DECIMAL_CONCEPT: DifferentiatedLesson = {
       stars: 5,
       isMisconception: true,
       teacherComment:
-        '0,4 đọc là "không phẩy bốn" (= 4/10), còn 0,04 đọc là "không phẩy không bốn" (= 4/100). Vì 1 km = 1 000 m nên 564 m = 564/1 000 km = 0,564 km!',
+        '0,4 đọc là "không phẩy bốn" (= $\\frac{4}{10}$), còn 0,04 đọc là "không phẩy không bốn" (= $\\frac{4}{100}$). Vì 1 km = 1 000 m nên 564 m = $\\frac{564}{1\\,000}$ km = 0,564 km!',
       createdAt: 'Câu hỏi thảo luận GV',
     },
   ],
@@ -781,7 +781,7 @@ export const LESSON_10_T1_DECIMAL_CONCEPT: DifferentiatedLesson = {
       options: ['1,18 m và 0,9 m', '11,8 m và 0,9 m', '1,18 m và 0,09 m', '0,118 m và 0,9 m'],
       correctAnswer: '1,18 m và 0,9 m',
       explanation:
-        'Ta có 118 cm = 118/100 m = 1 18/100 m = 1,18 m; 9 dm = 9/10 m = 0,9 m.',
+        'Ta có 118 cm = $\\frac{118}{100}$ m = $1\\frac{18}{100}$ m = 1,18 m; 9 dm = $\\frac{9}{10}$ m = 0,9 m.',
       hint: 'Nhớ lại 1 m = 100 cm và 1 m = 10 dm để viết thành phân số thập phân trước nhé!',
       difficulty: 1,
     },
@@ -805,12 +805,12 @@ export const LESSON_10_T1_DECIMAL_CONCEPT: DifferentiatedLesson = {
     {
       id: 'b10t1-kh-3',
       station: 'khoi-hanh',
-      text: 'Trên tia số từ 0 đến 1 chia làm 10 phần bằng nhau, hai vạch ứng với phân số 4/10 và 7/10 viết dưới dạng số thập phân là:',
+      text: 'Trên tia số từ 0 đến 1 chia làm 10 phần bằng nhau, hai vạch ứng với phân số $\\frac{4}{10}$ và $\\frac{7}{10}$ viết dưới dạng số thập phân là:',
       type: 'multiple-choice',
       options: ['0,4 và 0,7', '0,04 và 0,07', '4,0 và 7,0', '0,4 và 7,1'],
       correctAnswer: '0,4 và 0,7',
       explanation:
-        'Phân số thập phân có mẫu số 10 ứng với một chữ số ở phần thập phân: 4/10 = 0,4 và 7/10 = 0,7.',
+        'Phân số thập phân có mẫu số 10 ứng với một chữ số ở phần thập phân: $\\frac{4}{10} = 0,4$ và $\\frac{7}{10} = 0,7$.',
       hint: 'Các vạch liên tiếp trên tia số là 0,1; 0,2; 0,3; ... Em đếm tiếp đến vạch thứ 4 và vạch thứ 7 nhé!',
       difficulty: 1,
     },
@@ -844,7 +844,7 @@ export const LESSON_10_T1_DECIMAL_CONCEPT: DifferentiatedLesson = {
       ],
       correctAnswer: '0,001 tấn và 0,564 km',
       explanation:
-        'Vì 1 tấn = 1 000 kg nên 1 kg = 1/1 000 tấn = 0,001 tấn. Vì 1 km = 1 000 m nên 564 m = 564/1 000 km = 0,564 km.',
+        'Vì 1 tấn = 1 000 kg nên 1 kg = $\\frac{1}{1\\,000}$ tấn = 0,001 tấn. Vì 1 km = 1 000 m nên 564 m = $\\frac{564}{1\\,000}$ km = 0,564 km.',
       hint: 'Cả hai cặp đơn vị (tấn – kg và km – m) đều hơn kém nhau 1 000 lần (mẫu số 1 000 → 3 chữ số phần thập phân).',
       difficulty: 2,
     },
@@ -861,8 +861,8 @@ export const LESSON_10_T1_DECIMAL_CONCEPT: DifferentiatedLesson = {
       ],
       correctAnswer: '3 200 mm và 4 500 g',
       explanation:
-        'Ta có 3,2 m = 3 2/10 m = 3 m 200 mm = 3 200 mm (vì 1 m = 1 000 mm). Tương tự 4,5 kg = 4 5/10 kg = 4 kg 500 g = 4 500 g (vì 1 kg = 1 000 g).',
-      hint: 'Dùng cách mẫu 2,3 km = 2 3/10 km = 2 km 300 m = 2 300 m để đổi nhé!',
+        'Ta có 3,2 m = $3\\frac{2}{10}$ m = 3 m 200 mm = 3 200 mm (vì 1 m = 1 000 mm). Tương tự 4,5 kg = $4\\frac{5}{10}$ kg = 4 kg 500 g = 4 500 g (vì 1 kg = 1 000 g).',
+      hint: 'Dùng cách mẫu 2,3 km = $2\\frac{3}{10}$ km = 2 km 300 m = 2 300 m để đổi nhé!',
       difficulty: 2,
     },
     {
@@ -873,7 +873,7 @@ export const LESSON_10_T1_DECIMAL_CONCEPT: DifferentiatedLesson = {
       options: ['13,2 cm và 1,65 m', '1,32 cm và 1,65 m', '13,2 cm và 16,5 m', '132,0 cm và 0,165 m'],
       correctAnswer: '13,2 cm và 1,65 m',
       explanation:
-        'Vì 1 cm = 10 mm nên 132 mm = 132/10 cm = 13 2/10 cm = 13,2 cm. Vì 1 m = 100 cm nên 165 cm = 165/100 m = 1 65/100 m = 1,65 m.',
+        'Vì 1 cm = 10 mm nên 132 mm = $\\frac{132}{10}$ cm = $13\\frac{2}{10}$ cm = 13,2 cm. Vì 1 m = 100 cm nên 165 cm = $\\frac{165}{100}$ m = $1\\frac{65}{100}$ m = 1,65 m.',
       hint: 'Xác định mối quan hệ: 1 cm = 10 mm và 1 m = 100 cm.',
       difficulty: 3,
     },
@@ -890,8 +890,8 @@ export const LESSON_10_T1_DECIMAL_CONCEPT: DifferentiatedLesson = {
       ],
       correctAnswer: 'Có vô số số thập phân; 0,04 nằm giữa 0 và 0,1',
       explanation:
-        'Giữa hai số tự nhiên 0 và 1 có vô số số thập phân (phần mười, phần trăm, phần nghìn...). Vì 0,04 = 4/100 < 10/100 = 0,1 nên 0,04 nằm trong khoảng từ 0 đến 0,1.',
-      hint: 'So sánh 4/100 với 1/10 (= 10/100) để xác định vị trí của 0,04 trên tia số.',
+        'Giữa hai số tự nhiên 0 và 1 có vô số số thập phân (phần mười, phần trăm, phần nghìn...). Vì $0,04 = \\frac{4}{100} < \\frac{10}{100} = 0,1$ nên 0,04 nằm trong khoảng từ 0 đến 0,1.',
+      hint: 'So sánh $\\frac{4}{100}$ với $\\frac{1}{10}$ (= $\\frac{10}{100}$) để xác định vị trí của 0,04 trên tia số.',
       difficulty: 3,
     },
     {
@@ -928,13 +928,13 @@ export const LESSON_10_T2_PLACE_VALUE_READ_WRITE: DifferentiatedLesson = {
     'Chuyển đổi được các phân số thập phân có mẫu số 10, 100, 1 000 thành số thập phân tương ứng (Bài 3 chú hải cẩu) và phát hiện lỗi sai khi bỏ nhầm chữ số 0.',
   ],
   centralQuestion:
-    'Quan sát ba số thập phân tiêu biểu của Tiết 2: 0,35 (35/100), 1,675 (1 675/1 000) và mô hình 2,38. Mỗi chữ số đứng ở hàng nào, có giá trị là bao nhiêu và ta đọc, viết số thập phân theo trình tự nào?',
+    'Quan sát ba số thập phân tiêu biểu của Tiết 2: 0,35 ($\\frac{35}{100}$), 1,675 ($\\frac{1\\,675}{1\\,000}$) và mô hình 2,38. Mỗi chữ số đứng ở hàng nào, có giá trị là bao nhiêu và ta đọc, viết số thập phân theo trình tự nào?',
   contextStory:
     'Sau trò chơi khởi động “Câu cá cùng Doraemon”, lớp 5A cùng khám phá cấu tạo hàng của số thập phân qua mô hình ô vuông (2,38), bảng hàng (325,431) và thử thách ghép bóng số thập phân cho các chú hải cẩu (0,35; 1,675; 2,36; 14,9).',
   situationItems: [
     {
       id: 'b10t2-bong-035',
-      title: 'Quả bóng hải cẩu (35/100)',
+      title: 'Quả bóng hải cẩu ($\\frac{35}{100}$)',
       location: '0 đơn vị, 3 phần mười, 5 phần trăm',
       valueLabel: '0,35 đơn vị',
       numericValue: 0.35,
@@ -944,7 +944,7 @@ export const LESSON_10_T2_PLACE_VALUE_READ_WRITE: DifferentiatedLesson = {
     },
     {
       id: 'b10t2-bang-1675',
-      title: 'Mẫu bảng hàng (1 675/1 000)',
+      title: 'Mẫu bảng hàng ($\\frac{1\\,675}{1\\,000}$)',
       location: '1 đơn vị, 6 phần mười, 7 phần trăm, 5 phần nghìn',
       valueLabel: '1,675 đơn vị',
       numericValue: 1.675,
@@ -1008,7 +1008,7 @@ export const LESSON_10_T2_PLACE_VALUE_READ_WRITE: DifferentiatedLesson = {
         'Gợi ý mở rộng 2: So sánh hàng và giá trị của chữ số 6 trong 327,106 với chữ số 6 trong 327,16!',
       ],
       expectedProduct:
-        'Đặt đúng 3 điểm trên tia số (350; 1 675; 2 380 phần nghìn); viết đúng 50,32 (hàng đơn vị khuyết ghi 0); chứng minh 327,106 ≠ 327,16 vì chữ số 6 đổi từ 6/1 000 sang 6/100.',
+        'Đặt đúng 3 điểm trên tia số (350; 1 675; 2 380 phần nghìn); viết đúng 50,32 (hàng đơn vị khuyết ghi 0); chứng minh 327,106 ≠ 327,16 vì chữ số 6 đổi từ $\\frac{6}{1\\,000}$ sang $\\frac{6}{100}$.',
       teacherGuidance:
         'Mời đại diện trạm Bứt phá đăng cách giải "đảo thứ tự hàng" và "bắt bệnh bỏ số 0" lên Bức tường đa cách giải ở Bước 4.',
       interactiveWidget: 'number-line',
@@ -1019,8 +1019,8 @@ export const LESSON_10_T2_PLACE_VALUE_READ_WRITE: DifferentiatedLesson = {
       stepNumber: 1,
       title: 'Các hàng của số thập phân & Giá trị chữ số',
       content:
-        'Từ dấu phẩy sang trái là hàng đơn vị, chục, trăm... Từ dấu phẩy sang phải là hàng phần mười (1/10), hàng phần trăm (1/100), hàng phần nghìn (1/1 000)... Giá trị của mỗi chữ số phụ thuộc vào hàng mà nó đứng.',
-      example: 'Trong 325,431: chữ số 3 bên trái là 3 trăm (300); chữ số 3 bên phải là 3 phần trăm (3/100).',
+        'Từ dấu phẩy sang trái là hàng đơn vị, chục, trăm... Từ dấu phẩy sang phải là hàng phần mười ($\\frac{1}{10}$), hàng phần trăm ($\\frac{1}{100}$), hàng phần nghìn ($\\frac{1}{1\\,000}$)... Giá trị của mỗi chữ số phụ thuộc vào hàng mà nó đứng.',
+      example: 'Trong 325,431: chữ số 3 bên trái là 3 trăm (300); chữ số 3 bên phải là 3 phần trăm ($\\frac{3}{100}$).',
     },
     {
       stepNumber: 2,
@@ -1056,7 +1056,7 @@ export const LESSON_10_T2_PLACE_VALUE_READ_WRITE: DifferentiatedLesson = {
       station: 'tang-toc',
       methodTitle: 'Cách 2: Tách hỗn số để ghép bóng cho các chú hải cẩu (Bài 3)',
       content:
-        'Mẫu: 1 675/1 000 = 1 675/1 000 = 1,675. Tương tự: 236/100 = 2 36/100 = 2,36; 149/10 = 14 9/10 = 14,9; 35/100 = 0,35. Cứ căn cứ mẫu số 10, 100, 1 000 để đặt dấu phẩy chuẩn xác!',
+        'Mẫu: $\\frac{1\\,675}{1\\,000} = 1\\frac{675}{1\\,000} = 1,675$. Tương tự: $\\frac{236}{100} = 2\\frac{36}{100} = 2,36$; $\\frac{149}{10} = 14\\frac{9}{10} = 14,9$; $\\frac{35}{100} = 0,35$. Cứ căn cứ mẫu số 10, 100, 1 000 để đặt dấu phẩy chuẩn xác!',
       stars: 8,
       isMisconception: false,
       teacherComment: 'Giải thích rất mạch lạc cách tách phần nguyên từ phân số thập phân lớn hơn 1!',
@@ -1084,7 +1084,7 @@ export const LESSON_10_T2_PLACE_VALUE_READ_WRITE: DifferentiatedLesson = {
       stars: 5,
       isMisconception: true,
       teacherComment:
-        'Không giữ nguyên giá trị! Trong 327,106 chữ số 6 ở hàng phần nghìn (6/1 000); bỏ chữ số 0 thành 327,16 thì chữ số 6 nhảy sang hàng phần trăm (6/100), tăng gấp 10 lần!',
+        'Không giữ nguyên giá trị! Trong 327,106 chữ số 6 ở hàng phần nghìn ($\\frac{6}{1\\,000}$); bỏ chữ số 0 thành 327,16 thì chữ số 6 nhảy sang hàng phần trăm ($\\frac{6}{100}$), tăng gấp 10 lần!',
       createdAt: 'Câu hỏi thảo luận GV',
     },
   ],
@@ -1170,26 +1170,26 @@ export const LESSON_10_T2_PLACE_VALUE_READ_WRITE: DifferentiatedLesson = {
       text: 'Trong số thập phân 327,106, chữ số 6 thuộc hàng nào và có giá trị là bao nhiêu?',
       type: 'multiple-choice',
       options: [
-        'Hàng phần nghìn, giá trị là 6/1 000 (hay 0,006)',
-        'Hàng phần trăm, giá trị là 6/100 (hay 0,06)',
-        'Hàng phần mười, giá trị là 6/10 (hay 0,6)',
+        'Hàng phần nghìn, giá trị là $\\frac{6}{1\\,000}$ (hay 0,006)',
+        'Hàng phần trăm, giá trị là $\\frac{6}{100}$ (hay 0,06)',
+        'Hàng phần mười, giá trị là $\\frac{6}{10}$ (hay 0,6)',
         'Hàng đơn vị, giá trị là 6',
       ],
-      correctAnswer: 'Hàng phần nghìn, giá trị là 6/1 000 (hay 0,006)',
+      correctAnswer: 'Hàng phần nghìn, giá trị là $\\frac{6}{1\\,000}$ (hay 0,006)',
       explanation:
-        'Sau dấu phẩy của 327,106: chữ số 1 ở hàng phần mười, chữ số 0 ở hàng phần trăm, chữ số 6 đứng thứ ba nên thuộc hàng phần nghìn và có giá trị là 6/1 000 (tức 0,006).',
+        'Sau dấu phẩy của 327,106: chữ số 1 ở hàng phần mười, chữ số 0 ở hàng phần trăm, chữ số 6 đứng thứ ba nên thuộc hàng phần nghìn và có giá trị là $\\frac{6}{1\\,000}$ (tức 0,006).',
       hint: 'Đếm từ trái sang phải ngay sau dấu phẩy: phần mười (1), phần trăm (0), phần nghìn (6).',
       difficulty: 2,
     },
     {
       id: 'b10t2-bp-1',
       station: 'but-pha',
-      text: 'Giúp các chú hải cẩu chọn đúng bóng số thập phân (Bài 3 SGK): các phân số 236/100 ; 149/10 ; 35/100 lần lượt tương ứng với:',
+      text: 'Giúp các chú hải cẩu chọn đúng bóng số thập phân (Bài 3 SGK): các phân số $\\frac{236}{100}$ ; $\\frac{149}{10}$ ; $\\frac{35}{100}$ lần lượt tương ứng với:',
       type: 'multiple-choice',
       options: ['2,36 ; 14,9 ; 0,35', '23,6 ; 1,49 ; 0,35', '2,36 ; 1,49 ; 3,5', '0,236 ; 14,9 ; 0,35'],
       correctAnswer: '2,36 ; 14,9 ; 0,35',
       explanation:
-        'Ta có 236/100 = 2 36/100 = 2,36 (mẫu 100 → 2 chữ số thập phân); 149/10 = 14 9/10 = 14,9 (mẫu 10 → 1 chữ số thập phân); 35/100 = 0,35.',
+        'Ta có $\\frac{236}{100} = 2\\frac{36}{100} = 2,36$ (mẫu 100 → 2 chữ số thập phân); $\\frac{149}{10} = 14\\frac{9}{10} = 14,9$ (mẫu 10 → 1 chữ số thập phân); $\\frac{35}{100} = 0,35$.',
       hint: 'Đếm số chữ số 0 ở mẫu số (100 → tách 2 chữ số; 10 → tách 1 chữ số từ phải sang trái).',
       difficulty: 3,
     },
@@ -1211,14 +1211,14 @@ export const LESSON_10_T2_PLACE_VALUE_READ_WRITE: DifferentiatedLesson = {
       text: 'Nếu bỏ chữ số 0 trong số 327,106 để viết thành 327,16 thì giá trị của chữ số 6 thay đổi như thế nào?',
       type: 'multiple-choice',
       options: [
-        'Tăng gấp 10 lần (từ 6/1 000 ở hàng phần nghìn lên 6/100 ở hàng phần trăm)',
+        'Tăng gấp 10 lần (từ $\\frac{6}{1\\,000}$ ở hàng phần nghìn lên $\\frac{6}{100}$ ở hàng phần trăm)',
         'Không thay đổi vì chữ số 0 không có giá trị',
-        'Giảm đi 10 lần (từ 6/100 xuống 6/1 000)',
+        'Giảm đi 10 lần (từ $\\frac{6}{100}$ xuống $\\frac{6}{1\\,000}$)',
         'Tăng thêm 10 đơn vị',
       ],
-      correctAnswer: 'Tăng gấp 10 lần (từ 6/1 000 ở hàng phần nghìn lên 6/100 ở hàng phần trăm)',
+      correctAnswer: 'Tăng gấp 10 lần (từ $\\frac{6}{1\\,000}$ ở hàng phần nghìn lên $\\frac{6}{100}$ ở hàng phần trăm)',
       explanation:
-        'Trong 327,106, chữ số 6 thuộc hàng phần nghìn (6/1 000). Khi bỏ chữ số 0 ở hàng phần trăm thành 327,16, chữ số 6 chuyển sang hàng phần trăm (6/100), lớn gấp 10 lần 6/1 000.',
+        'Trong 327,106, chữ số 6 thuộc hàng phần nghìn ($\\frac{6}{1\\,000}$). Khi bỏ chữ số 0 ở hàng phần trăm thành 327,16, chữ số 6 chuyển sang hàng phần trăm ($\\frac{6}{100}$), lớn gấp 10 lần $\\frac{6}{1\\,000}$.',
       hint: 'So sánh vị trí và giá trị chữ số 6 trong 327,106 với 327,16.',
       difficulty: 3,
     },
@@ -1244,9 +1244,9 @@ export const LESSON_10_T3_DECIMAL_PRACTICE: DifferentiatedLesson = {
     'Tìm và liệt kê được đầy đủ, có hệ thống tất cả các số thập phân thỏa mãn điều kiện từ các thẻ chữ số đã cho (Bài 4 SGK trang 37).',
   ],
   centralQuestion:
-    'Trong dự án thiết kế Góc vườn xanh, lớp 5A có ba số đo: luống hoa dài "Bốn phẩy tám mét" (4,8 m), dây trang trí dài 125/100 m (1,25 m) và khoảng cách giữa hai luống là 0,935 m. Ta đọc, viết, chuyển đổi và so sánh ba số đo này như thế nào?',
+    'Trong dự án thiết kế Góc vườn xanh, lớp 5A có ba số đo: luống hoa dài "Bốn phẩy tám mét" (4,8 m), dây trang trí dài $\\frac{125}{100}$ m (1,25 m) và khoảng cách giữa hai luống là 0,935 m. Ta đọc, viết, chuyển đổi và so sánh ba số đo này như thế nào?',
   contextStory:
-    'Khởi động Tiết 3 (“Mật mã bí ẩn”): Lớp 5A đang thiết kế Góc vườn xanh của trường nhưng phiếu đo đạc còn 3 thử thách cần giải mã: viết số đo "Bốn phẩy tám mét", đổi đoạn dây trang trí 125/100 m sang số thập phân và đọc khoảng cách 0,935 m giữa hai luống hoa.',
+    'Khởi động Tiết 3 (“Mật mã bí ẩn”): Lớp 5A đang thiết kế Góc vườn xanh của trường nhưng phiếu đo đạc còn 3 thử thách cần giải mã: viết số đo "Bốn phẩy tám mét", đổi đoạn dây trang trí $\\frac{125}{100}$ m sang số thập phân và đọc khoảng cách 0,935 m giữa hai luống hoa.',
   situationItems: [
     {
       id: 'b10t3-luong-hoa',
@@ -1261,7 +1261,7 @@ export const LESSON_10_T3_DECIMAL_PRACTICE: DifferentiatedLesson = {
     {
       id: 'b10t3-day-trang-tri',
       title: 'Đoạn dây trang trí',
-      location: 'Thử thách 2: 125/100 m',
+      location: 'Thử thách 2: $\\frac{125}{100}$ m',
       valueLabel: '1,25 m',
       numericValue: 1.25,
       unit: 'm',
@@ -1285,14 +1285,14 @@ export const LESSON_10_T3_DECIMAL_PRACTICE: DifferentiatedLesson = {
       stationName: 'Trạm Khởi hành',
       subtitle: 'Tách hàng trực quan, ghép đúng đọc – viết & chuyển đổi cơ bản',
       corePrompt:
-        'Em hãy mở bảng tách hàng của ba số đo góc vườn xanh (4,8 m; 1,25 m; 0,935 m), luyện đọc chuẩn 0,935 m và hoàn thành nối số thập phân với cách đọc (415,2; 71,84; 0,935; 3,1416) cùng chuyển 48/10; 125/100 sang số thập phân.',
+        'Em hãy mở bảng tách hàng của ba số đo góc vườn xanh (4,8 m; 1,25 m; 0,935 m), luyện đọc chuẩn 0,935 m và hoàn thành nối số thập phân với cách đọc (415,2; 71,84; 0,935; 3,1416) cùng chuyển $\\frac{48}{10}$; $\\frac{125}{100}$ sang số thập phân.',
       progressiveHints: [
         'Gợi ý bước 1: Số 0,935 có 3 chữ số ở phần thập phân nên đọc phần nguyên trước ("Không"), đọc "phẩy", rồi đọc "chín trăm ba mươi lăm".',
-        'Gợi ý bước 2: Khi chuyển 48/10 và 125/100 thành số thập phân, đếm số chữ số 0 ở mẫu số để tách phần thập phân từ phải sang trái.',
+        'Gợi ý bước 2: Khi chuyển $\\frac{48}{10}$ và $\\frac{125}{100}$ thành số thập phân, đếm số chữ số 0 ở mẫu số để tách phần thập phân từ phải sang trái.',
         'Gợi ý bước 3: Nhớ kiểm tra kĩ chữ số 0 ở phần thập phân để không viết thiếu hàng nhé!',
       ],
       expectedProduct:
-        'Tách đúng hàng của 4,8; 1,25; 0,935; ghép đúng cả 4 cặp đọc – viết ở Bài 1 và chuyển được 48/10 = 4,8; 125/100 = 1,25.',
+        'Tách đúng hàng của 4,8; 1,25; 0,935; ghép đúng cả 4 cặp đọc – viết ở Bài 1 và chuyển được $\\frac{48}{10} = 4,8$; $\\frac{125}{100} = 1,25$.',
       teacherGuidance:
         'Hỗ trợ HS dùng bảng gợi ý thừa số phụ (20 × 5 = 100; 25 × 4 = 100) khi sang Bài 2.',
       interactiveWidget: 'place-value-table',
@@ -1300,17 +1300,17 @@ export const LESSON_10_T3_DECIMAL_PRACTICE: DifferentiatedLesson = {
     'tang-toc': {
       station: 'tang-toc',
       stationName: 'Trạm Tăng tốc',
-      subtitle: 'Sắp xếp số đo, đưa phân số về mẫu 100/1 000 & xử lý chữ số 0 giữ chỗ',
+      subtitle: 'Sắp xếp số đo, đưa phân số về mẫu 100 hoặc 1 000 & xử lý chữ số 0 giữ chỗ',
       corePrompt:
-        'Nhóm sắp xếp ba số đo góc vườn xanh từ lớn đến bé, sau đó chuyển các phân số 7/20; 12/25; 4/125 thành phân số thập phân rồi chuyển 39/1 000 thành số thập phân (giải thích vì sao phải viết chữ số 0 sau dấu phẩy).',
+        'Nhóm sắp xếp ba số đo góc vườn xanh từ lớn đến bé, sau đó chuyển các phân số $\\frac{7}{20}$; $\\frac{12}{25}$; $\\frac{4}{125}$ thành phân số thập phân rồi chuyển $\\frac{39}{1\\,000}$ thành số thập phân (giải thích vì sao phải viết chữ số 0 sau dấu phẩy).',
       progressiveHints: [
-        'Gợi ý bước 1: Nhân cả tử và mẫu của 7/20 với 5, của 12/25 với 4, của 4/125 với 8 để được mẫu số 100 hoặc 1 000.',
-        'Gợi ý bước 2: Phân số 39/1 000 có mẫu số 1 000 (3 chữ số 0) trong khi tử số 39 chỉ có 2 chữ số — ta cần bổ sung chữ số 0 ở hàng nào?',
+        'Gợi ý bước 1: Nhân cả tử và mẫu của $\\frac{7}{20}$ với 5, của $\\frac{12}{25}$ với 4, của $\\frac{4}{125}$ với 8 để được mẫu số 100 hoặc 1 000.',
+        'Gợi ý bước 2: Phân số $\\frac{39}{1\\,000}$ có mẫu số 1 000 (3 chữ số 0) trong khi tử số 39 chỉ có 2 chữ số — ta cần bổ sung chữ số 0 ở hàng nào?',
       ],
       expectedProduct:
-        'Sắp xếp đúng 4,8 m > 1,25 m > 0,935 m; đổi đúng 7/20 = 35/100; 12/25 = 48/100; 4/125 = 32/1 000 và 39/1 000 = 0,039.',
+        'Sắp xếp đúng 4,8 m > 1,25 m > 0,935 m; đổi đúng $\\frac{7}{20} = \\frac{35}{100}$; $\\frac{12}{25} = \\frac{48}{100}$; $\\frac{4}{125} = \\frac{32}{1\\,000}$ và $\\frac{39}{1\\,000} = 0,039$.',
       teacherGuidance:
-        'Yêu cầu HS đổi phiếu chữa bài theo cặp và giải thích vì sao 39/1 000 = 0,039 chứ không phải 0,39.',
+        'Yêu cầu HS đổi phiếu chữa bài theo cặp và giải thích vì sao $\\frac{39}{1\\,000} = 0,039$ chứ không phải 0,39.',
       interactiveWidget: 'symbol-compare',
     },
     'but-pha': {
@@ -1326,7 +1326,7 @@ export const LESSON_10_T3_DECIMAL_PRACTICE: DifferentiatedLesson = {
       expectedProduct:
         'Đặt đúng 3 điểm trên tia số (935 mm; 1 250 mm; 4 800 mm); lập đủ 6 số (0,27; 0,72; 2,07; 2,70; 7,02; 7,20) và 4 số mở rộng (20,7; 27,0; 70,2; 72,0).',
       teacherGuidance:
-        'Mời nhóm trình bày chiến lược liệt kê có hệ thống và mở rộng thảo luận chuyển 2/5 thành 0,4 hay 0,40 để dẫn sang bài sau.',
+        'Mời nhóm trình bày chiến lược liệt kê có hệ thống và mở rộng thảo luận chuyển $\\frac{2}{5}$ thành 0,4 hay 0,40 để dẫn sang bài sau.',
       interactiveWidget: 'number-line',
     },
   },
@@ -1336,14 +1336,14 @@ export const LESSON_10_T3_DECIMAL_PRACTICE: DifferentiatedLesson = {
       title: 'Chuyển phân số thành phân số thập phân',
       content:
         'Muốn chuyển một phân số thành phân số thập phân, ta nhân (hoặc chia) cả tử số và mẫu số với cùng một số tự nhiên thích hợp để được mẫu số là 10, 100 hoặc 1 000.',
-      example: '7/20 = 35/100 (× 5); 12/25 = 48/100 (× 4); 4/125 = 32/1 000 (× 8).',
+      example: '$\\frac{7}{20} = \\frac{35}{100}$ (× 5); $\\frac{12}{25} = \\frac{48}{100}$ (× 4); $\\frac{4}{125} = \\frac{32}{1\\,000}$ (× 8).',
     },
     {
       stepNumber: 2,
       title: 'Viết đủ các chữ số 0 ở phần thập phân',
       content:
         'Khi chuyển phân số thập phân sang số thập phân hoặc viết theo cách đọc, cần đếm đủ số chữ số ở phần thập phân theo mẫu số 10, 100, 1 000; tuyệt đối không bỏ chữ số 0 đứng ở giữa phần thập phân.',
-      example: '39/1 000 = 0,039 (đủ 3 chữ số thập phân); 0,035 ≠ 0,35 và 4,305 ≠ 4,35.',
+      example: '$\\frac{39}{1\\,000} = 0,039$ (đủ 3 chữ số thập phân); 0,035 ≠ 0,35 và 4,305 ≠ 4,35.',
     },
     {
       stepNumber: 3,
@@ -1360,7 +1360,7 @@ export const LESSON_10_T3_DECIMAL_PRACTICE: DifferentiatedLesson = {
       station: 'tang-toc',
       methodTitle: 'Cách 1: Cặp số nhân nhanh đưa phân số về mẫu 100 hoặc 1 000 (Bài 2 & 3)',
       content:
-        'Ghi nhớ 3 cặp nhân quen thuộc: 20 × 5 = 100 nên 7/20 = 35/100 = 0,35; 25 × 4 = 100 nên 12/25 = 48/100 = 0,48; 125 × 8 = 1 000 nên 4/125 = 32/1 000 = 0,032.',
+        'Ghi nhớ 3 cặp nhân quen thuộc: 20 × 5 = 100 nên $\\frac{7}{20} = \\frac{35}{100} = 0,35$; 25 × 4 = 100 nên $\\frac{12}{25} = \\frac{48}{100} = 0,48$; 125 × 8 = 1 000 nên $\\frac{4}{125} = \\frac{32}{1\\,000} = 0,032$.',
       stars: 7,
       isMisconception: false,
       teacherComment: 'Mẹo ghi nhớ 3 cặp thừa số phụ giúp làm cực nhanh dạng bài đổi phân số!',
@@ -1370,9 +1370,9 @@ export const LESSON_10_T3_DECIMAL_PRACTICE: DifferentiatedLesson = {
       id: 'post-b10t3-2',
       authorName: 'Nhóm 1 — Trạm Bứt phá',
       station: 'but-pha',
-      methodTitle: 'Cách 2: Hai cách chuyển phân số 2/5 thành số thập phân (Mở rộng Bài 3)',
+      methodTitle: 'Cách 2: Hai cách chuyển phân số $\\frac{2}{5}$ thành số thập phân (Mở rộng Bài 3)',
       content:
-        'Cách A: nhân cả tử và mẫu với 2 được 4/10 = 0,4. Cách B: nhân cả tử và mẫu với 20 được 40/100 = 0,40. Cả hai đều biểu diễn cùng một phân số 2/5 — gợi mở tìm hiểu hai số thập phân bằng nhau ở bài sau!',
+        'Cách A: nhân cả tử và mẫu với 2 được $\\frac{4}{10} = 0,4$. Cách B: nhân cả tử và mẫu với 20 được $\\frac{40}{100} = 0,40$. Cả hai đều biểu diễn cùng một phân số $\\frac{2}{5}$ — gợi mở tìm hiểu hai số thập phân bằng nhau ở bài sau!',
       stars: 8,
       isMisconception: false,
       teacherComment: 'Kết nối tuyệt vời sang kiến thức "Số thập phân bằng nhau"!',
@@ -1400,7 +1400,7 @@ export const LESSON_10_T3_DECIMAL_PRACTICE: DifferentiatedLesson = {
       stars: 6,
       isMisconception: true,
       teacherComment:
-        'Bạn An sai! Chữ số 0 nằm giữa phần thập phân có vai trò giữ chỗ hàng (0,035 = 3/100 + 5/1 000 khác hẳn 0,35 = 3/10 + 5/100). Chỉ bỏ được chữ số 0 tận cùng bên phải!',
+        'Bạn An sai! Chữ số 0 nằm giữa phần thập phân có vai trò giữ chỗ hàng ($0,035 = \\frac{3}{100} + \\frac{5}{1\\,000}$ khác hẳn $0,35 = \\frac{3}{10} + \\frac{5}{100}$). Chỉ bỏ được chữ số 0 tận cùng bên phải!',
       createdAt: 'Câu hỏi thảo luận GV',
     },
   ],
@@ -1420,24 +1420,29 @@ export const LESSON_10_T3_DECIMAL_PRACTICE: DifferentiatedLesson = {
     {
       id: 'b10t3-kh-2',
       station: 'khoi-hanh',
-      text: 'Chuyển các phân số 7/20 và 12/25 thành phân số thập phân có mẫu số 100 (Bài 2 SGK) ta lần lượt được:',
+      text: 'Chuyển các phân số $\\frac{7}{20}$ và $\\frac{12}{25}$ thành phân số thập phân có mẫu số 100 (Bài 2 SGK) ta lần lượt được:',
       type: 'multiple-choice',
-      options: ['35/100 và 48/100', '14/100 và 24/100', '35/100 và 36/100', '70/100 và 48/100'],
-      correctAnswer: '35/100 và 48/100',
+      options: [
+        '$\\frac{35}{100}$ và $\\frac{48}{100}$',
+        '$\\frac{14}{100}$ và $\\frac{24}{100}$',
+        '$\\frac{35}{100}$ và $\\frac{36}{100}$',
+        '$\\frac{70}{100}$ và $\\frac{48}{100}$',
+      ],
+      correctAnswer: '$\\frac{35}{100}$ và $\\frac{48}{100}$',
       explanation:
-        'Nhân cả tử và mẫu của 7/20 với 5 được 35/100. Nhân cả tử và mẫu của 12/25 với 4 được 48/100.',
+        'Nhân cả tử và mẫu của $\\frac{7}{20}$ với 5 được $\\frac{35}{100}$. Nhân cả tử và mẫu của $\\frac{12}{25}$ với 4 được $\\frac{48}{100}$.',
       hint: 'Tìm số nhân với 20 được 100 (là 5) và số nhân với 25 được 100 (là 4).',
       difficulty: 1,
     },
     {
       id: 'b10t3-kh-3',
       station: 'khoi-hanh',
-      text: 'Chuyển các phân số thập phân 48/10 và 125/100 thành số thập phân (Bài 3 SGK) ta lần lượt được:',
+      text: 'Chuyển các phân số thập phân $\\frac{48}{10}$ và $\\frac{125}{100}$ thành số thập phân (Bài 3 SGK) ta lần lượt được:',
       type: 'multiple-choice',
       options: ['4,8 và 1,25', '0,48 và 1,25', '4,8 và 12,5', '48,0 và 1,25'],
       correctAnswer: '4,8 và 1,25',
       explanation:
-        'Ta có 48/10 = 4 8/10 = 4,8 (1 chữ số thập phân) và 125/100 = 1 25/100 = 1,25 (2 chữ số thập phân).',
+        'Ta có $\\frac{48}{10} = 4\\frac{8}{10} = 4,8$ (1 chữ số thập phân) và $\\frac{125}{100} = 1\\frac{25}{100} = 1,25$ (2 chữ số thập phân).',
       hint: 'Mẫu số 10 ứng với 1 chữ số thập phân, mẫu số 100 ứng với 2 chữ số thập phân.',
       difficulty: 1,
     },
@@ -1461,25 +1466,35 @@ export const LESSON_10_T3_DECIMAL_PRACTICE: DifferentiatedLesson = {
     {
       id: 'b10t3-tt-2',
       station: 'tang-toc',
-      text: 'Chuyển phân số 4/125 thành phân số thập phân (Bài 2) và chuyển 39/1 000 thành số thập phân (Bài 3) ta lần lượt được:',
+      text: 'Chuyển phân số $\\frac{4}{125}$ thành phân số thập phân (Bài 2) và chuyển $\\frac{39}{1\\,000}$ thành số thập phân (Bài 3) ta lần lượt được:',
       type: 'multiple-choice',
-      options: ['32/1 000 và 0,039', '32/100 và 0,039', '32/1 000 và 0,39', '16/1 000 và 0,039'],
-      correctAnswer: '32/1 000 và 0,039',
+      options: [
+        '$\\frac{32}{1\\,000}$ và 0,039',
+        '$\\frac{32}{100}$ và 0,039',
+        '$\\frac{32}{1\\,000}$ và 0,39',
+        '$\\frac{16}{1\\,000}$ và 0,039',
+      ],
+      correctAnswer: '$\\frac{32}{1\\,000}$ và 0,039',
       explanation:
-        'Nhân cả tử và mẫu của 4/125 với 8 ta được 32/1 000. Phân số 39/1 000 có mẫu 1 000 (3 chữ số 0) nên viết thành số thập phân có 3 chữ số ở phần thập phân là 0,039.',
-      hint: 'Kiểm tra 125 × 8 = 1 000, và với 39/1 000 đừng quên chữ số 0 ở hàng phần mười!',
+        'Nhân cả tử và mẫu của $\\frac{4}{125}$ với 8 ta được $\\frac{32}{1\\,000}$. Phân số $\\frac{39}{1\\,000}$ có mẫu 1 000 (3 chữ số 0) nên viết thành số thập phân có 3 chữ số ở phần thập phân là 0,039.',
+      hint: 'Kiểm tra 125 × 8 = 1 000, và với $\\frac{39}{1\\,000}$ đừng quên chữ số 0 ở hàng phần mười!',
       difficulty: 2,
     },
     {
       id: 'b10t3-tt-3',
       station: 'tang-toc',
-      text: 'Viết phân số 7/20 thành một phân số thập phân có mẫu số 1 000 (Mở rộng Bài 2) và chuyển phân số 2/5 thành số thập phân (Mở rộng Bài 3):',
+      text: 'Viết phân số $\\frac{7}{20}$ thành một phân số thập phân có mẫu số 1 000 (Mở rộng Bài 2) và chuyển phân số $\\frac{2}{5}$ thành số thập phân (Mở rộng Bài 3):',
       type: 'multiple-choice',
-      options: ['350/1 000 và 0,4', '35/1 000 và 0,4', '350/1 000 và 0,25', '700/1 000 và 0,4'],
-      correctAnswer: '350/1 000 và 0,4',
+      options: [
+        '$\\frac{350}{1\\,000}$ và 0,4',
+        '$\\frac{35}{1\\,000}$ và 0,4',
+        '$\\frac{350}{1\\,000}$ và 0,25',
+        '$\\frac{700}{1\\,000}$ và 0,4',
+      ],
+      correctAnswer: '$\\frac{350}{1\\,000}$ và 0,4',
       explanation:
-        'Ta có 7/20 = 35/100 = 350/1 000 (nhân cả tử và mẫu của 7/20 với 50). Phân số 2/5 = 4/10 = 0,4.',
-      hint: 'Từ 7/20 = 35/100, nhân thêm cả tử và mẫu với 10 để được mẫu 1 000; còn 2/5 nhân cả tử và mẫu với 2.',
+        'Ta có $\\frac{7}{20} = \\frac{35}{100} = \\frac{350}{1\\,000}$ (nhân cả tử và mẫu của $\\frac{7}{20}$ với 50). Phân số $\\frac{2}{5} = \\frac{4}{10} = 0,4$.',
+      hint: 'Từ $\\frac{7}{20} = \\frac{35}{100}$, nhân thêm cả tử và mẫu với 10 để được mẫu 1 000; còn $\\frac{2}{5}$ nhân cả tử và mẫu với 2.',
       difficulty: 2,
     },
     {
@@ -1517,12 +1532,12 @@ export const LESSON_10_T3_DECIMAL_PRACTICE: DifferentiatedLesson = {
       text: 'Bạn An nói: "Trong số 4,305, chữ số 0 ở phần thập phân không có giá trị nên bỏ đi thành 4,35 vẫn bằng nhau". Nhận định nào sau đây đúng?',
       type: 'multiple-choice',
       options: [
-        'An sai, vì 4,305 = 4 + 3/10 + 5/1 000 khác 4,35 = 4 + 3/10 + 5/100',
+        'An sai, vì $4,305 = 4 + \\frac{3}{10} + \\frac{5}{1\\,000}$ khác $4,35 = 4 + \\frac{3}{10} + \\frac{5}{100}$',
         'An đúng, vì mọi chữ số 0 ở phần thập phân đều bỏ được',
         'An sai, vì 4,305 lớn hơn 4,35',
         'An đúng, vì cả hai số đều có chữ số 4, 3 và 5',
       ],
-      correctAnswer: 'An sai, vì 4,305 = 4 + 3/10 + 5/1 000 khác 4,35 = 4 + 3/10 + 5/100',
+      correctAnswer: 'An sai, vì $4,305 = 4 + \\frac{3}{10} + \\frac{5}{1\\,000}$ khác $4,35 = 4 + \\frac{3}{10} + \\frac{5}{100}$',
       explanation:
         'Chỉ có thể bỏ chữ số 0 tận cùng bên phải phần thập phân. Ở số 4,305, chữ số 0 giữ chỗ hàng phần trăm để chữ số 5 ở hàng phần nghìn (0,005); nếu bỏ đi thành 4,35 thì 5 nhảy sang hàng phần trăm (0,05) làm giá trị bị sai lệch.',
       hint: 'Hãy phân tích cấu tạo theo hàng của 4,305 và 4,35 để so sánh giá trị chữ số 5 trong hai số.',
@@ -1707,7 +1722,7 @@ export const LESSON_14_DECIMAL_REVIEW: DifferentiatedLesson = {
       stars: 5,
       isMisconception: true,
       teacherComment:
-        'Vì 1 kg = 1 000 g nên 4,75 kg = 4,750 kg = 4 kg 750 g (không phải 75 g). Vì 1 cm² = 100 mm² nên 4 cm² 6 mm² = 4 6/100 cm² = 4,06 cm² (không phải 4,6 cm²)!',
+        'Vì 1 kg = 1 000 g nên 4,75 kg = 4,750 kg = 4 kg 750 g (không phải 75 g). Vì 1 cm² = 100 mm² nên 4 cm² 6 mm² = $4\\frac{6}{100}$ cm² = 4,06 cm² (không phải 4,6 cm²)!',
       createdAt: 'Câu hỏi thảo luận GV',
     },
   ],
@@ -1732,8 +1747,8 @@ export const LESSON_14_DECIMAL_REVIEW: DifferentiatedLesson = {
       options: ['3,45 m', '3,045 m', '34,5 m', '0,345 m'],
       correctAnswer: '3,45 m',
       explanation:
-        'Vì 1 m = 100 cm nên 45 cm = 45/100 m = 0,45 m. Do đó 3 m 45 cm = 3 45/100 m = 3,45 m.',
-      hint: '1 m bằng 100 cm nên 45 cm ứng với 45/100 m.',
+        'Vì 1 m = 100 cm nên 45 cm = $\\frac{45}{100}$ m = 0,45 m. Do đó 3 m 45 cm = $3\\frac{45}{100}$ m = 3,45 m.',
+      hint: '1 m bằng 100 cm nên 45 cm ứng với $\\frac{45}{100}$ m.',
       difficulty: 1,
     },
     {
@@ -1778,7 +1793,7 @@ export const LESSON_14_DECIMAL_REVIEW: DifferentiatedLesson = {
       ],
       correctAnswer: '4 cm² 6 mm² = 4,06 cm² và 518 ml = 0,518 l',
       explanation:
-        'Vì 1 cm² = 100 mm² nên 4 cm² 6 mm² = 4 6/100 cm² = 4,06 cm². Vì 1 l = 1 000 ml nên 518 ml = 518/1 000 l = 0,518 l.',
+        'Vì 1 cm² = 100 mm² nên 4 cm² 6 mm² = $4\\frac{6}{100}$ cm² = 4,06 cm². Vì 1 l = 1 000 ml nên 518 ml = $\\frac{518}{1\\,000}$ l = 0,518 l.',
       hint: 'Nhớ 1 cm² = 100 mm² (2 chữ số thập phân) và 1 l = 1 000 ml (3 chữ số thập phân).',
       difficulty: 2,
     },
@@ -1795,7 +1810,7 @@ export const LESSON_14_DECIMAL_REVIEW: DifferentiatedLesson = {
       ],
       correctAnswer: '2 m 35 cm (= 235 cm) và 4 kg 750 g (= 4 750 g)',
       explanation:
-        'Ta có 2,35 m = 2 35/100 m = 2 m 35 cm = 235 cm (vì 1 m = 100 cm). Tương tự 4,75 kg = 4,750 kg = 4 750/1 000 kg = 4 kg 750 g = 4 750 g (vì 1 kg = 1 000 g).',
+        'Ta có 2,35 m = $2\\frac{35}{100}$ m = 2 m 35 cm = 235 cm (vì 1 m = 100 cm). Tương tự 4,75 kg = 4,750 kg = $4\\frac{750}{1\\,000}$ kg = 4 kg 750 g = 4 750 g (vì 1 kg = 1 000 g).',
       hint: 'Viết 4,75 kg thành 4,750 kg trước khi tách sang gam (g) để tránh nhầm thành 75 g!',
       difficulty: 2,
     },

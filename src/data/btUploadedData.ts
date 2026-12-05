@@ -78,7 +78,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
               'Số?\na) Theo mẫu `1 g = 0,001 kg`; `148 ml = 0,148 l`: đổi `1 kg = ? tấn`; `564 m = ? km`.\nb) Theo mẫu `2,3 km = 2 300 m`: đổi `3,2 m = ? mm`; `4,5 kg = ? g`.',
             hint: '1 tấn = 1 000 kg; 1 km = 1 000 m; 1 m = 1 000 mm; 1 kg = 1 000 g. Viết trung gian qua phân số thập phân hoặc hỗn số.',
             expectedAnswer:
-              'a) 1 kg = 0,001 tấn; 564 m = 0,564 km.\nb) 3,2 m = 3 $\\frac{2}{10}$ m = 3 m 200 mm = 3 200 mm; 4,5 kg = 4 $\\frac{5}{10}$ kg = 4 kg 500 g = 4 500 g.',
+              'a) 1 kg = 0,001 tấn; 564 m = 0,564 km.\nb) 3,2 m = $3\\frac{2}{10}$ m = 3 m 200 mm = 3 200 mm; 4,5 kg = $4\\frac{5}{10}$ kg = 4 kg 500 g = 4 500 g.',
             peerSupportTip:
               'HSG nhắc bạn không đổi nhầm 3,2 m thành 320 mm (vì 1 m = 1 000 mm chứ không phải 100 mm).',
           },
@@ -99,7 +99,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
             label: 'Câu 3 — Mở rộng mức 2',
             prompt:
               'Hãy nêu cách đổi các đơn vị đo đại lượng từ đơn vị lớn sang đơn vị nhỏ (khi số đo ban đầu là số thập phân).',
-            hint: 'Quan sát mẫu `2,3 km = 2 3/10 km = 2 km 300 m = 2 300 m`: có thể tách thành hỗn số hoặc nhân với số lần hơn kém như thế nào?',
+            hint: 'Quan sát mẫu 2,3 km = $2\\frac{3}{10}$ km = 2 km 300 m = 2 300 m: có thể tách thành hỗn số hoặc nhân với số lần hơn kém như thế nào?',
             expectedAnswer:
               'Viết số thập phân thành hỗn số có chứa phân số thập phân (hoặc tách phần nguyên và phần thập phân theo mối quan hệ hai đơn vị đo), đổi từng phần ra đơn vị nhỏ rồi cộng lại (ví dụ 3,2 m = 3 m 200 mm = 3 200 mm).',
             peerSupportTip:

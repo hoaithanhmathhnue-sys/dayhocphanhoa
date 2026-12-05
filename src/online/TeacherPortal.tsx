@@ -11,7 +11,7 @@ import {
   type AssignmentDoc,
   type ClassDoc,
 } from './api';
-import { formatViDateTime } from './model';
+import { formatTargetScopeLabel, formatViDateTime, type AssignmentTargetScope } from './model';
 import { ErrorBox, OnlineShell, Spinner, btn, friendlyError } from './ui';
 import { ClassManager } from './teacher/ClassManager';
 import { AssignmentEditor } from './teacher/AssignmentEditor';
@@ -43,6 +43,7 @@ const TeacherPortal: React.FC = () => {
       title="MathDiff 5 AI · Giao bài online"
       subtitle="Dành cho giáo viên: quản lý lớp, giao bài về nhà theo trạm, xem kết quả"
       hideBackToClass={Boolean(user && !isGoogleUser(user))}
+      showApiKeyConfig={!user || isGoogleUser(user)}
       right={
         user ? (
           <button type="button" className={btn.secondary} onClick={() => void logout()}>
@@ -95,6 +96,7 @@ const TeacherHome: React.FC<{ user: User }> = ({ user }) => {
   const [openAid, setOpenAid] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [publishedNotice, setPublishedNotice] = useState<string | null>(null);
+  const [presetTargetScope, setPresetTargetScope] = useState<AssignmentTargetScope | undefined>(undefined);
 
   const reloadClasses = useCallback(
     async (select?: string) => {
@@ -142,6 +144,7 @@ const TeacherHome: React.FC<{ user: User }> = ({ user }) => {
             onClick={() => {
               setTab(t.id);
               setOpenAid(null);
+              if (t.id !== 'new') setPresetTargetScope(undefined);
             }}
             aria-current={tab === t.id ? 'page' : undefined}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold ${
@@ -171,12 +174,14 @@ const TeacherHome: React.FC<{ user: User }> = ({ user }) => {
           user={user}
           classes={classes}
           defaultClassId={selectedClass}
+          defaultTargetScope={presetTargetScope}
           onPublished={async (aid, targetClass) => {
             await reloadAssignments();
+            setPresetTargetScope(undefined);
             setPublishedNotice(
               targetClass
-                ? `✅ Đã giao bài thành công cho lớp ${targetClass.name} (mã lớp: ${targetClass.code}). Học sinh lớp này mở trang #/hoc-sinh sẽ nhận được bài ngay (lưu ý: nếu thầy/cô thử tài khoản HS trên cùng máy tính, hãy mở bằng cửa sổ ẩn danh).`
-                : '✅ Đã giao bài thành công cho lớp!',
+                ? `✅ Đã giao bài thành công cho lớp ${targetClass.name} (mã lớp: ${targetClass.code}). Học sinh thuộc đối tượng nhận bài mở trang #/hoc-sinh sẽ nhận được ngay (lưu ý: nếu thầy/cô thử tài khoản HS trên cùng máy tính, hãy mở bằng cửa sổ ẩn danh).`
+                : '✅ Đã giao bài thành công!',
             );
             setOpenAid(aid);
             setTab('list');
@@ -190,6 +195,13 @@ const TeacherHome: React.FC<{ user: User }> = ({ user }) => {
           onChanged={reloadAssignments}
           onCreateFollowUp={() => {
             setOpenAid(null);
+            setPresetTargetScope('all');
+            setTab('new');
+          }}
+          onAssignToGroups={(cid) => {
+            setSelectedClass(cid);
+            setOpenAid(null);
+            setPresetTargetScope('groups');
             setTab('new');
           }}
         />
@@ -209,10 +221,15 @@ const TeacherHome: React.FC<{ user: User }> = ({ user }) => {
                 onClick={() => setOpenAid(a.id)}
                 className="rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-xs transition hover:border-teal-400"
               >
-                <p className="text-xs font-bold text-slate-500">
-                  Lớp {a.className}
-                  {clsInfo ? ` · Mã lớp: ${clsInfo.code}` : ''}
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <p className="text-xs font-bold text-slate-500">
+                    Lớp {a.className}
+                    {clsInfo ? ` · Mã lớp: ${clsInfo.code}` : ''}
+                  </p>
+                  <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-800">
+                    🎯 {formatTargetScopeLabel(a)}
+                  </span>
+                </div>
                 <p className="mt-0.5 font-extrabold text-slate-900">{a.title}</p>
                 <p className="mt-1 text-xs text-slate-600">
                   Hạn nộp: {formatViDateTime(a.dueAt)}{' '}

@@ -178,7 +178,12 @@ const LessonLibrary: React.FC = () => {
 
   if (editing)
     return (
-      <OnlineShell title="MathDiff 5 AI · Thư viện bài học" subtitle="Soạn và sửa bài dạy phân hóa theo 3 trạm" requireFirebase={false}>
+      <OnlineShell
+        title="MathDiff 5 AI · Thư viện bài học"
+        subtitle="Soạn và sửa bài dạy phân hóa theo 3 trạm"
+        requireFirebase={false}
+        showApiKeyConfig
+      >
         <LessonEditor initial={editing.lesson} isNew={editing.isNew} onSave={save} onCancel={() => setEditing(null)} />
       </OnlineShell>
     );
@@ -229,6 +234,7 @@ const LessonLibrary: React.FC = () => {
       title="MathDiff 5 AI · Thư viện bài học"
       subtitle="Thêm, sửa, sao lưu và chia sẻ bài dạy phân hóa theo 3 trạm"
       requireFirebase={false}
+      showApiKeyConfig
       right={
         google ? (
           <button type="button" className={btn.secondary} onClick={() => void import('../online/api').then((m) => m.logout())}>

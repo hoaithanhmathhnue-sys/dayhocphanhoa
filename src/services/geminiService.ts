@@ -1598,3 +1598,127 @@ Trả về JSON đúng cấu trúc:
       .filter((e) => e.prompt.length > 0),
   };
 };
+
+export interface HomeworkGroupingItemInput {
+  uid: string;
+  code: string; // Mã ẩn danh HS01, HS02...
+  realName: string; // Chỉ giữ cục bộ trên máy GV, KHÔNG gửi lên AI
+  currentGroup: StationTier;
+  scoreSummary: string;
+  wrongDetails: string[];
+  essaySnippets: string[];
+}
+
+export interface HomeworkGroupingResult {
+  summary: string;
+  assignments: {
+    uid: string;
+    studentName: string;
+    recommendedGroup: StationTier;
+    reason: string;
+  }[];
+}
+
+/**
+ * AI phân nhóm học sinh dựa trên bài tập đã làm (đã ẩn danh HS01, HS02...):
+ * - "khoi-hanh": Nhóm HS cần hỗ trợ
+ * - "tang-toc": Nhóm HS đạt yêu cầu
+ * - "but-pha": Nhóm HS có năng lực tốt
+ */
+export const classifyStudentsFromHomeworkAI = async (params: {
+  assignmentTitle: string;
+  lessonTitle: string;
+  passingScore: number;
+  students: HomeworkGroupingItemInput[];
+}): Promise<HomeworkGroupingResult> => {
+  const codeToStudent = new Map<string, HomeworkGroupingItemInput>();
+  const safeRows = params.students.map((s) => {
+    codeToStudent.set(s.code, s);
+    return {
+      code: s.code,
+      nhomHienTai: s.currentGroup,
+      ketQua: s.scoreSummary,
+      cauChuaDung: s.wrongDetails.slice(0, 6),
+      baiTuLuan: s.essaySnippets.slice(0, 3),
+    };
+  });
+
+  const prompt = `Bạn là trợ lý sư phạm môn Toán lớp 5 hỗ trợ giáo viên phân nhóm học sinh dựa trên bài tập thực tế học sinh vừa làm.
+Bài giao: "${params.assignmentTitle}" (${params.lessonTitle}). Ngưỡng đạt chuẩn: ${params.passingScore}%.
+
+Dữ liệu bài làm của từng học sinh (đã mã hóa ẩn danh, không có tên thật):
+${JSON.stringify(safeRows)}
+
+Hãy xếp MỖI học sinh vào ĐÚNG 1 trong 3 nhóm năng lực sau:
+- "khoi-hanh" (Nhóm HS cần hỗ trợ): làm sai nhiều câu cơ bản, chưa hoàn thành bài tập SGK bắt buộc, đạt dưới ngưỡng chuẩn hoặc còn lúng túng rõ ở phần tự luận.
+- "tang-toc" (Nhóm HS đạt yêu cầu): hoàn thành tốt phần cơ bản/SGK đạt yêu cầu chuẩn, có thể còn một vài lỗi nhỏ ở câu vận dụng.
+- "but-pha" (Nhóm HS có năng lực tốt): làm chính xác rất cao (≥ 90%), trình bày tự luận chặt chẽ hoặc hoàn thành tốt thêm các câu mở rộng tư duy.
+
+Yêu cầu bắt buộc:
+- Dùng ngôn ngữ sư phạm tích cực, khách quan, tuyệt đối không gắn nhãn chê bai học sinh.
+- Phải trả đầy đủ tất cả ${safeRows.length} mã học sinh đã cung cấp.
+- Mỗi lý do ngắn gọn 1 câu (tối đa 22 từ) bám sát bài làm thực tế.
+
+Trả về JSON đúng cấu trúc:
+{
+  "summary": "Nhận xét tổng quan bức tranh phân hóa của lớp trong 2 câu",
+  "assignments": [
+    {
+      "code": "HS01",
+      "recommendedGroup": "khoi-hanh" | "tang-toc" | "but-pha",
+      "reason": "Lý do ngắn gọn bám sát kết quả bài làm"
+    }
+  ]
+}`;
+
+  const res = await generateContentWithModelFallback({
+    label: 'ai-classify-homework-groups',
+    thinkingLevel: ThinkingLevel.MEDIUM,
+    maxOutputTokens: 6144,
+    responseMimeType: 'application/json',
+    systemInstruction: SYSTEM_PEDAGOGY_TOAN5,
+    contents: prompt,
+  });
+
+  const parsed = JSON.parse(cleanJsonText(res.text)) as {
+    summary?: string;
+    assignments?: { code?: string; recommendedGroup?: StationTier; reason?: string }[];
+  };
+
+  const valid: StationTier[] = ['khoi-hanh', 'tang-toc', 'but-pha'];
+  const seen = new Set<string>();
+  const out: HomeworkGroupingResult['assignments'] = [];
+
+  for (const row of parsed.assignments ?? []) {
+    const code = String(row.code ?? '').toUpperCase().trim();
+    const st = codeToStudent.get(code);
+    if (!st || seen.has(code)) continue;
+    seen.add(code);
+    out.push({
+      uid: st.uid,
+      studentName: st.realName,
+      recommendedGroup: valid.includes(row.recommendedGroup as StationTier)
+        ? (row.recommendedGroup as StationTier)
+        : st.currentGroup,
+      reason: String(row.reason ?? '').trim() || 'Đề xuất dựa trên kết quả bài tập đã nộp.',
+    });
+  }
+
+  for (const st of params.students) {
+    if (!seen.has(st.code)) {
+      out.push({
+        uid: st.uid,
+        studentName: st.realName,
+        recommendedGroup: st.currentGroup,
+        reason: 'Giữ nguyên nhóm hiện tại để giáo viên xem xét thêm.',
+      });
+    }
+  }
+
+  return {
+    summary:
+      parsed.summary?.trim() ||
+      'AI đã phân tích bài làm đã nộp và đề xuất xếp học sinh vào 3 nhóm năng lực để thầy/cô duyệt hoặc điều chỉnh thủ công.',
+    assignments: out,
+  };
+};

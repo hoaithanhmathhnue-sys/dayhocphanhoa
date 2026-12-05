@@ -184,6 +184,25 @@ describe('App Integration Render & 5-Step Navigation', () => {
 
     expect(container.textContent).toContain('Nội dung học sinh');
     expect(container.textContent).not.toContain('Về trang dạy trên lớp');
+    expect(container.textContent).not.toContain('Cấu hình API Key');
     expect(container.querySelector('a[href="#/"]')).toBeNull();
+  });
+
+  it('OnlineShell luôn hiển thị nút Cấu hình API Key khi bật showApiKeyConfig cho giáo viên', () => {
+    act(() => {
+      root.render(
+        <OnlineShell
+          title="MathDiff 5 AI · Giao bài online"
+          subtitle="Dành cho giáo viên"
+          requireFirebase={false}
+          showApiKeyConfig
+        >
+          <div>Nội dung giáo viên</div>
+        </OnlineShell>,
+      );
+    });
+
+    expect(container.textContent).toContain('Cấu hình API Key');
+    expect(container.textContent).toContain('Về trang dạy trên lớp');
   });
 });

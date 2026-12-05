@@ -19,6 +19,7 @@ import {
   getFriendlyErrorMessage,
 } from '../../services/geminiService';
 import { STATION_META } from '../../utils/scoring';
+import { MathRichText } from '../MathRichText';
 import { SpotlightModal } from '../SpotlightModal';
 
 interface SolutionBoardTabProps {
@@ -253,7 +254,7 @@ export const SolutionBoardTab: React.FC<SolutionBoardTabProps> = ({
                 <span className="mb-1 block text-xs font-extrabold text-amber-700">
                   Câu hỏi khai thác {i + 1}:
                 </span>
-                {q}
+                <MathRichText content={q} />
               </div>
             ))}
           </div>
@@ -308,21 +309,22 @@ export const SolutionBoardTab: React.FC<SolutionBoardTabProps> = ({
                 </div>
 
                 <h3 className="mt-3 text-base font-extrabold text-slate-900 md:text-lg">
-                  {post.methodTitle}
+                  <MathRichText inline content={post.methodTitle} />
                 </h3>
                 <p className="mt-1 text-xs font-semibold text-slate-500">
                   👤 Đóng góp bởi: {post.authorName}
                 </p>
 
                 <div className="mt-3 rounded-xl border border-slate-200/80 bg-slate-50 p-3.5 text-sm leading-relaxed font-medium text-slate-800 md:text-base">
-                  {post.content}
+                  <MathRichText content={post.content} />
                 </div>
               </div>
 
               {post.teacherComment && !tvMode && (
-                <p className="mt-3 rounded-lg bg-teal-50 px-3 py-2 text-xs font-medium text-teal-900">
-                  <strong>👩‍🏫 Nhận xét định hướng GV:</strong> {post.teacherComment}
-                </p>
+                <div className="mt-3 rounded-lg bg-teal-50 px-3 py-2 text-xs font-medium text-teal-900">
+                  <strong>👩‍🏫 Nhận xét định hướng GV:</strong>{' '}
+                  <MathRichText inline content={post.teacherComment} />
+                </div>
               )}
             </article>
           );

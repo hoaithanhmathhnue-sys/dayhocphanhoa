@@ -434,9 +434,10 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
                 className="w-full rounded-xl border border-teal-300 bg-white p-3 text-base font-bold text-slate-900"
               />
               {!tvMode && (
-                <p className="text-xs text-slate-600">
-                  <strong>👩‍🏫 Gợi ý điều phối GV:</strong> {copilotResult.teacherNote}
-                </p>
+                <div className="text-xs text-slate-600">
+                  <strong>👩‍🏫 Gợi ý điều phối GV:</strong>{' '}
+                  <MathRichText inline content={copilotResult.teacherNote} />
+                </div>
               )}
             </div>
           </div>
@@ -474,13 +475,15 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
                   Quy tắc {rule.stepNumber}
                 </span>
                 <h4 className="mt-2 text-base font-extrabold text-slate-900">
-                  {rule.title}
+                  <MathRichText inline content={rule.title} />
                 </h4>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-700">
-                  {rule.content}
-                </p>
+                <MathRichText
+                  content={rule.content}
+                  className="mt-1.5 text-sm leading-relaxed text-slate-700"
+                />
                 <div className="mt-2.5 rounded-lg bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-950">
-                  Ví dụ: {rule.example}
+                  <span>Ví dụ: </span>
+                  <MathRichText inline content={rule.example} />
                 </div>
               </div>
             ))}
@@ -795,16 +798,16 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
           {aiReviewReport && (
             <div className="mt-3 space-y-2 rounded-xl border border-teal-300 bg-white p-4 text-xs animate-fade-slide">
               <p className="font-extrabold text-teal-900">🔍 AI 3 & 4 — Nhận diện lỗi & nội dung cần ôn tập:</p>
-              <p className="text-slate-800">{aiReviewReport.summary}</p>
+              <MathRichText content={aiReviewReport.summary} className="text-slate-800" />
               {aiReviewReport.errorClusters.map((c, i) => (
-                <p key={i} className="rounded-lg bg-rose-50 px-2.5 py-1.5 text-rose-950">
-                  <strong>• {c.errorType}:</strong> {c.rootCause}
-                </p>
+                <div key={i} className="rounded-lg bg-rose-50 px-2.5 py-1.5 text-rose-950">
+                  <strong>• {c.errorType}:</strong> <MathRichText inline content={c.rootCause} />
+                </div>
               ))}
               {aiReviewReport.reviewTopics.map((t, i) => (
-                <p key={i} className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-amber-950">
-                  <strong>📌 Cần ôn ({t.topic}):</strong> {t.suggestedAction}
-                </p>
+                <div key={i} className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-amber-950">
+                  <strong>📌 Cần ôn ({t.topic}):</strong> <MathRichText inline content={t.suggestedAction} />
+                </div>
               ))}
             </div>
           )}
@@ -812,15 +815,19 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
           {aiFeedback && (
             <div className="mt-3 space-y-1.5 rounded-xl border border-emerald-300 bg-white p-4 text-xs animate-fade-slide">
               <p className="font-extrabold text-emerald-900">💬 AI 5 — Giải thích & phản hồi cá nhân hóa ({aiFeedback.studentLabel}):</p>
-              <p className="text-slate-700"><strong>Điểm tốt:</strong> {aiFeedback.strengths}</p>
+              <div className="text-slate-700">
+                <strong>Điểm tốt:</strong> <MathRichText inline content={aiFeedback.strengths} />
+              </div>
               {aiFeedback.tailoredExplanation && (
-                <p className="rounded-lg bg-teal-50 p-2.5 text-slate-900">
-                  <strong>Giải thích sát lỗi:</strong> {aiFeedback.tailoredExplanation}
-                </p>
+                <div className="rounded-lg bg-teal-50 p-2.5 text-slate-900">
+                  <strong>Giải thích sát lỗi:</strong>{' '}
+                  <MathRichText inline content={aiFeedback.tailoredExplanation} />
+                </div>
               )}
-              <p className="font-semibold text-emerald-950">
-                <strong>Lời nhận xét gợi ý:</strong> {aiFeedback.encouragingFeedback}
-              </p>
+              <div className="font-semibold text-emerald-950">
+                <strong>Lời nhận xét gợi ý:</strong>{' '}
+                <MathRichText inline content={aiFeedback.encouragingFeedback} />
+              </div>
             </div>
           )}
 
@@ -838,7 +845,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
                   <Plus className="h-3.5 w-3.5" /> Duyệt & nạp ngay vào phần luyện tập
                 </button>
               </div>
-              <p className="text-slate-600">{aiNextProposal.rationale}</p>
+              <MathRichText content={aiNextProposal.rationale} className="text-slate-600" />
               <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
                 {(['khoi-hanh', 'tang-toc', 'but-pha'] as StationTier[]).map((st) => (
                   <div key={st} className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
@@ -847,7 +854,9 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
                     </p>
                     <ul className="mt-1 space-y-1 text-[11px] text-slate-700">
                       {aiNextProposal.stations[st].map((q, idx) => (
-                        <li key={idx}>• {q.text}</li>
+                        <li key={idx}>
+                          • <MathRichText inline content={q.text} />
+                        </li>
                       ))}
                     </ul>
                   </div>

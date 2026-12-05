@@ -11,12 +11,22 @@
   font-size: 112.5%;
 }
 
-/* Hiển thị công thức KaTeX & ảnh trong câu hỏi */
+/* Hiển thị công thức KaTeX & ảnh trong câu hỏi (tối ưu phân số to rõ chuẩn SGK Toán 5) */
 .katex {
-  font-size: 1.05em;
+  font-size: 1.06em;
+  line-height: 1.4;
+}
+.katex .mfrac {
+  margin: 0 0.08em;
+}
+.katex .mfrac .frac-line {
+  border-bottom-width: 0.06em;
 }
 .katex-display {
-  margin: 0.25em 0;
+  margin: 0.35em 0;
+}
+.math-rich-root {
+  line-height: 1.65;
 }
 img.qimg {
   max-width: 100%;

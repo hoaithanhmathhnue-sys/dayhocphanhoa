@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Lightbulb, Maximize2, X } from 'lucide-react';
+import { MathRichText } from './MathRichText';
 
 interface SpotlightModalProps {
   isOpen: boolean;
@@ -58,13 +59,14 @@ export const SpotlightModal: React.FC<SpotlightModalProps> = ({
             id="spotlight-title"
             className="text-2xl font-extrabold text-teal-900 md:text-3xl"
           >
-            {title}
+            <MathRichText inline content={title} />
           </h2>
 
           <div className="rounded-2xl border-2 border-teal-200 bg-teal-50/60 p-6 md:p-8">
-            <p className="text-xl leading-relaxed font-bold text-slate-900 md:text-3xl md:leading-normal">
-              {mainContent}
-            </p>
+            <MathRichText
+              content={mainContent}
+              className="text-xl leading-relaxed font-bold text-slate-900 md:text-3xl md:leading-normal"
+            />
           </div>
 
           {hints.length > 0 && (
@@ -91,7 +93,7 @@ export const SpotlightModal: React.FC<SpotlightModalProps> = ({
                     key={i}
                     className="rounded-xl border border-amber-300 bg-amber-50 px-5 py-3.5 text-lg font-semibold text-amber-950 md:text-xl animate-fade-slide"
                   >
-                    {h}
+                    <MathRichText content={h} />
                   </div>
                 ))}
               </div>

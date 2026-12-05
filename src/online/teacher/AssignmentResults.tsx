@@ -18,9 +18,11 @@ import {
   Save,
   SearchCheck,
   Send,
+  Sparkles,
   Target,
   Trash2,
   Unlock,
+  Users,
   X,
 } from 'lucide-react';
 import type {
@@ -32,6 +34,7 @@ import type {
 import { apiKeyManager } from '../../services/apiKeyManager';
 import {
   analyzeAnswersAndReviewNeedsAI,
+  classifyStudentsFromHomeworkAI,
   generatePersonalizedFeedbackAI,
   getFriendlyErrorMessage,
   proposeNextExercisesAI,
@@ -53,25 +56,33 @@ import {
   listSubmissionsForAssignment,
   setAssignmentDue,
   setAssignmentOpen,
+  updateStudent,
   type AssignmentDoc,
   type StudentDoc,
   type SubmissionDoc,
 } from '../api';
 import {
+  ABILITY_GROUP_LABEL,
+  ABILITY_GROUP_SHORT,
   ALL_FLOW_KEY,
+  STATIONS,
   STATION_EMOJI,
   STATION_LABEL,
   evaluateAllStationsFlow,
   formatStudentNumber,
+  formatTargetScopeLabel,
   formatViDateTime,
   gradeMcq,
+  isAssignmentTargetedToStudent,
   isPassed,
   resultsToCsv,
+  suggestAbilityGroupByPerformance,
   type AnswerKey,
   type ResultRow,
   type StationFlowSummary,
 } from '../model';
 import { ErrorBox, Spinner, btn, friendlyError, inputCls } from '../ui';
+import { MathRichText } from '../../components/MathRichText';
 
 interface Props {
   user: User;
@@ -79,6 +90,7 @@ interface Props {
   onBack: () => void;
   onChanged: () => Promise<void>;
   onCreateFollowUp?: () => void;
+  onAssignToGroups?: (classId: string) => void;
 }
 
 function toLocalInput(d: Date): string {
@@ -92,6 +104,7 @@ export const AssignmentResults: React.FC<Props> = ({
   onBack,
   onChanged,
   onCreateFollowUp,
+  onAssignToGroups,
 }) => {
   const [students, setStudents] = useState<StudentDoc[] | null>(null);
   const [subs, setSubs] = useState<SubmissionDoc[]>([]);
@@ -107,9 +120,17 @@ export const AssignmentResults: React.FC<Props> = ({
   const [spotlightNo, setSpotlightNo] = useState<number | null>(null);
 
   // AI Biện pháp 4: AI 3 & 4 (Lỗi sai + Ôn tập) và AI 6 (Đề xuất bài tiếp theo)
-  const [aiBusy, setAiBusy] = useState<'analyze' | 'next' | null>(null);
+  const [aiBusy, setAiBusy] = useState<'analyze' | 'next' | 'group' | null>(null);
   const [aiReport, setAiReport] = useState<AiErrorAndReviewReport | null>(null);
   const [aiNext, setAiNext] = useState<AiNextExerciseProposal | null>(null);
+
+  // Phân nhóm năng lực học sinh từ bài đã làm (AI đề xuất & GV tích chọn thủ công)
+  const [showGroupingPanel, setShowGroupingPanel] = useState(false);
+  const [groupDraft, setGroupDraft] = useState<Record<string, StationTier>>({});
+  const [groupReasons, setGroupReasons] = useState<Record<string, string>>({});
+  const [groupSummary, setGroupSummary] = useState<string | null>(null);
+  const [selectedGroupUids, setSelectedGroupUids] = useState<string[]>([]);
+  const [savingGroups, setSavingGroups] = useState(false);
 
   // Tích hợp Google Sheets (Biện pháp 4)
   const [showSheetsPanel, setShowSheetsPanel] = useState(false);
@@ -160,7 +181,10 @@ export const AssignmentResults: React.FC<Props> = ({
   }, [isAllFlow, a.allStationFlow, latestByNumber, key]);
 
   const rows: ResultRow[] = useMemo(() => {
-    const list = students ?? [];
+    const allStudents = students ?? [];
+    const list = allStudents.filter(
+      (s) => isAssignmentTargetedToStudent(a, s) || latestByNumber.has(s.number),
+    );
     const numbers = new Set(list.map((s) => s.number));
     const extra = [...latestByNumber.values()].filter((s) => !numbers.has(s.number));
     const base = [
@@ -331,7 +355,7 @@ export const AssignmentResults: React.FC<Props> = ({
   // AI 3 & AI 4: Phân tích lỗi sai phổ biến & Đề xuất nội dung cần ôn tập (Ẩn danh HS01..)
   const handleRunAiClassAnalysis = async () => {
     if (!apiKeyManager.hasAnyConfiguredKey()) {
-      setErr('Chưa có API Key Gemini. Hãy vào "Về trang dạy trên lớp" → "Cấu hình API Key" rồi quay lại.');
+      setErr('Chưa có API Key Gemini. Thầy/cô bấm nút "Cấu hình API Key" ở góc trên bên phải để nhập khóa ngay nhé.');
       return;
     }
     if (submittedRows.length === 0) {
@@ -420,7 +444,7 @@ export const AssignmentResults: React.FC<Props> = ({
   // AI 6: Đề xuất bộ bài tập tiếp theo dựa trên kết quả học tập
   const handleRunAiNextExercises = async () => {
     if (!apiKeyManager.hasAnyConfiguredKey()) {
-      setErr('Chưa có API Key Gemini. Hãy vào "Về trang dạy trên lớp" → "Cấu hình API Key" rồi quay lại.');
+      setErr('Chưa có API Key Gemini. Thầy/cô bấm nút "Cấu hình API Key" ở góc trên bên phải để nhập khóa ngay nhé.');
       return;
     }
     setAiBusy('next');
@@ -498,6 +522,194 @@ export const AssignmentResults: React.FC<Props> = ({
     }
   };
 
+  // Đồng bộ bảng dự thảo phân nhóm theo danh sách HS hiện tại của lớp
+  useEffect(() => {
+    if (!students) return;
+    setGroupDraft((prev) => {
+      const next: Record<string, StationTier> = {};
+      for (const s of students) {
+        next[s.uid] = prev[s.uid] ?? s.station;
+      }
+      return next;
+    });
+  }, [students]);
+
+  const handleQuickRuleGrouping = () => {
+    if (!students || students.length === 0) return;
+    const nextDraft: Record<string, StationTier> = {};
+    const nextReasons: Record<string, string> = {};
+    const rowByNum = new Map(rows.map((r) => [r.number, r]));
+    for (const s of students) {
+      const r = rowByNum.get(s.number);
+      const fs = flowSummaryByNumber.get(s.number);
+      const res = suggestAbilityGroupByPerformance({
+        submitted: Boolean(r?.submitted),
+        currentStation: s.station,
+        passingScore: a.passingScore,
+        mcqPercent: r?.mcq?.percent,
+        coreCompleted: fs?.coreCompleted,
+        coreTotal: fs?.coreTotal,
+        extAttempted: fs?.extAttempted,
+        essayTotal: r?.essayTotal,
+        essayMax: r?.essayMax,
+      });
+      nextDraft[s.uid] = res.group;
+      nextReasons[s.uid] = res.reason;
+    }
+    setGroupDraft(nextDraft);
+    setGroupReasons(nextReasons);
+    setGroupSummary(
+      'Đã xếp nhanh học sinh vào 3 nhóm năng lực theo kết quả bài làm vừa nộp. Thầy/cô có thể tích chọn chỉnh thủ công từng em rồi bấm "Lưu phân nhóm cho lớp".',
+    );
+    setShowGroupingPanel(true);
+  };
+
+  const handleAiClassifyGroups = async () => {
+    if (!apiKeyManager.hasAnyConfiguredKey()) {
+      setErr('Chưa có API Key Gemini. Thầy/cô bấm nút "Cấu hình API Key" ở góc trên bên phải để nhập khóa ngay nhé.');
+      return;
+    }
+    if (!students || submittedRows.length === 0) {
+      setErr('Chưa có học sinh nào nộp bài để AI phân nhóm. Thầy/cô vẫn có thể mở bảng để tích chọn phân nhóm thủ công!');
+      return;
+    }
+    setAiBusy('group');
+    setErr(null);
+    setShowGroupingPanel(true);
+    try {
+      const fk = key[ALL_FLOW_KEY] ?? {};
+      const studentByNum = new Map(students.map((s) => [s.number, s]));
+      const payload = submittedRows
+        .map((r) => {
+          const st = studentByNum.get(r.number);
+          const sub = latestByNumber.get(r.number);
+          if (!st || !sub) return null;
+          const wrongDetails: string[] = [];
+          const essaySnippets: string[] = [];
+          let scoreSummary = '';
+
+          if (isAllFlow && a.allStationFlow) {
+            const fs = flowSummaryByNumber.get(r.number);
+            scoreSummary = fs
+              ? `SGK bắt buộc: ${fs.coreCompleted}/${fs.coreTotal} trạm (${fs.corePercent}%); mở rộng tự chọn: +${fs.extAttempted} câu`
+              : 'Đã nộp bài 3 trạm';
+            a.allStationFlow.forEach((stItem, idx) => {
+              const cq = stItem.coreQuestion;
+              const cAns = (sub.answers?.[cq.id] ?? '').trim();
+              if (!cAns) wrongDetails.push(`Trạm ${idx + 1} SGK bỏ trống`);
+              else if (cq.kind === 'mcq' && cAns !== fk[cq.id]?.correct) {
+                wrongDetails.push(`Trạm ${idx + 1} SGK sai (chọn ${cAns})`);
+              } else if (cq.kind === 'text') {
+                essaySnippets.push(`Trạm ${idx + 1} SGK: ${cAns.slice(0, 120)}`);
+              }
+            });
+          } else {
+            scoreSummary = r.mcq
+              ? `Trắc nghiệm đúng ${r.mcq.correct}/${r.mcq.total} (${r.mcq.percent}%)`
+              : 'Không có trắc nghiệm';
+            const qs = a.stations[sub.station] ?? [];
+            const k = key[sub.station] ?? {};
+            qs.forEach((q, idx) => {
+              const ans = sub.answers?.[q.id];
+              if (ans !== k[q.id]?.correct) {
+                wrongDetails.push(`Câu ${idx + 1} sai (chọn ${ans ?? 'trống'})`);
+              }
+            });
+          }
+
+          if (r.essayMax && r.essayTotal !== undefined) {
+            scoreSummary += `; Tự luận GV chấm ${r.essayTotal}/${r.essayMax}`;
+          }
+          a.essays.forEach((e, idx) => {
+            const ans = (sub.essays?.[e.id] ?? '').trim();
+            if (ans) essaySnippets.push(`Tự luận ${idx + 1}: ${ans.slice(0, 120)}`);
+          });
+
+          return {
+            uid: st.uid,
+            code: `HS${formatStudentNumber(st.number)}`,
+            realName: st.name,
+            currentGroup: st.station,
+            scoreSummary,
+            wrongDetails,
+            essaySnippets,
+          };
+        })
+        .filter((x): x is NonNullable<typeof x> => x !== null);
+
+      const res = await classifyStudentsFromHomeworkAI({
+        assignmentTitle: a.title,
+        lessonTitle: a.lessonTitle || a.title,
+        passingScore: a.passingScore,
+        students: payload,
+      });
+
+      const nextDraft: Record<string, StationTier> = {};
+      const nextReasons: Record<string, string> = {};
+      for (const s of students) {
+        nextDraft[s.uid] = groupDraft[s.uid] ?? s.station;
+        nextReasons[s.uid] = groupReasons[s.uid] ?? 'Chưa nộp bài — thầy/cô có thể tích chọn nhóm thủ công.';
+      }
+      for (const item of res.assignments) {
+        nextDraft[item.uid] = item.recommendedGroup;
+        nextReasons[item.uid] = item.reason;
+      }
+      setGroupDraft(nextDraft);
+      setGroupReasons(nextReasons);
+      setGroupSummary(res.summary);
+      setInfo('✨ AI đã phân nhóm xong theo bài làm của học sinh! Thầy/cô xem lại, chỉnh thủ công nếu cần rồi bấm "Lưu phân nhóm".');
+    } catch (e) {
+      setErr(getFriendlyErrorMessage(e, apiKeyManager.getProvider()));
+    } finally {
+      setAiBusy(null);
+    }
+  };
+
+  const handleBulkSetDraftGroup = (tier: StationTier) => {
+    if (selectedGroupUids.length === 0) return;
+    setGroupDraft((prev) => {
+      const next = { ...prev };
+      for (const uid of selectedGroupUids) next[uid] = tier;
+      return next;
+    });
+    setGroupReasons((prev) => {
+      const next = { ...prev };
+      for (const uid of selectedGroupUids) next[uid] = 'Giáo viên tích chọn thủ công.';
+      return next;
+    });
+    setSelectedGroupUids([]);
+  };
+
+  const handleSaveStudentGroups = async (andGoAssign: boolean) => {
+    if (!students || students.length === 0) return;
+    setSavingGroups(true);
+    setErr(null);
+    try {
+      let changed = 0;
+      for (const s of students) {
+        const dest = groupDraft[s.uid] ?? s.station;
+        if (dest !== s.station) {
+          await updateStudent(s.uid, { station: dest });
+          changed += 1;
+        }
+      }
+      await load();
+      const countByGroup = (t: StationTier) =>
+        students.filter((s) => (groupDraft[s.uid] ?? s.station) === t).length;
+      setInfo(
+        `✅ Đã lưu phân nhóm cho lớp (${changed > 0 ? `cập nhật ${changed} HS` : 'giữ nguyên nhóm hiện tại'}): ` +
+          `Cần hỗ trợ ${countByGroup('khoi-hanh')} HS · Đạt yêu cầu ${countByGroup('tang-toc')} HS · Năng lực tốt ${countByGroup('but-pha')} HS.`,
+      );
+      if (andGoAssign && onAssignToGroups) {
+        onAssignToGroups(a.classId);
+      }
+    } catch (e) {
+      setErr(friendlyError(e));
+    } finally {
+      setSavingGroups(false);
+    }
+  };
+
   const handleRandomSpotlight = () => {
     if (submittedRows.length === 0) return;
     const chosen = submittedRows[Math.floor(Math.random() * submittedRows.length)];
@@ -524,7 +736,10 @@ export const AssignmentResults: React.FC<Props> = ({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-xs font-bold text-slate-500">
-              Lớp {a.className} · {a.lessonTitle}
+              Lớp {a.className} · {a.lessonTitle} ·{' '}
+              <span className="rounded-md bg-teal-100 px-1.5 py-0.5 text-teal-900">
+                🎯 {formatTargetScopeLabel(a)}
+              </span>
             </p>
             <h2 className="text-lg font-extrabold text-slate-900">{a.title}</h2>
           </div>
@@ -689,7 +904,9 @@ export const AssignmentResults: React.FC<Props> = ({
         {/* Kết quả AI 3 & AI 4 */}
         {aiReport && (
           <div className="mt-4 space-y-3 rounded-2xl border border-teal-300 bg-white p-4 text-xs animate-fade-slide">
-            <p className="text-sm font-extrabold text-teal-950">📊 {aiReport.summary}</p>
+            <div className="text-sm font-extrabold text-teal-950">
+              📊 <MathRichText inline content={aiReport.summary} />
+            </div>
             {aiReport.errorClusters.length > 0 && (
               <div className="space-y-2">
                 <p className="font-extrabold text-rose-800">
@@ -704,12 +921,12 @@ export const AssignmentResults: React.FC<Props> = ({
                       <p className="mt-1 text-[11px] font-semibold text-slate-700">
                         <strong>Gặp ở:</strong> {c.affectedLabels.join(', ')}
                       </p>
-                      <p className="mt-0.5 text-slate-700">
-                        <strong>Dẫn chứng:</strong> {c.evidence}
-                      </p>
-                      <p className="mt-0.5 text-slate-700">
-                        <strong>Nguyên nhân:</strong> {c.rootCause}
-                      </p>
+                      <div className="mt-0.5 text-slate-700">
+                        <strong>Dẫn chứng:</strong> <MathRichText inline content={c.evidence} />
+                      </div>
+                      <div className="mt-0.5 text-slate-700">
+                        <strong>Nguyên nhân:</strong> <MathRichText inline content={c.rootCause} />
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -726,7 +943,8 @@ export const AssignmentResults: React.FC<Props> = ({
                     <span className="mr-1.5 rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-950">
                       Ưu tiên {t.priority}
                     </span>
-                    <strong>{t.topic}</strong> ({t.targetGroup}) → {t.suggestedAction}
+                    <strong>{t.topic}</strong> ({t.targetGroup}) →{' '}
+                    <MathRichText inline content={t.suggestedAction} />
                   </div>
                 ))}
               </div>
@@ -737,7 +955,9 @@ export const AssignmentResults: React.FC<Props> = ({
                 <p className="font-extrabold">🔄 Gợi ý điều chỉnh nhóm / trạm linh hoạt:</p>
                 <ul className="mt-1 ml-4 list-disc space-y-0.5">
                   {aiReport.stationAdjustments.map((s, i) => (
-                    <li key={i}>{s}</li>
+                    <li key={i}>
+                      <MathRichText inline content={s} />
+                    </li>
                   ))}
                 </ul>
               </div>
@@ -771,13 +991,258 @@ export const AssignmentResults: React.FC<Props> = ({
                   <p className="font-extrabold text-slate-900">
                     {STATION_EMOJI[st]} {STATION_LABEL[st]} ({aiNext.stations[st].length} câu)
                   </p>
-                  <ul className="mt-1.5 space-y-1 text-[11px] text-slate-700">
-                    {aiNext.stations[st].map((q, idx) => (
-                      <li key={idx}>• {q.text}</li>
-                    ))}
-                  </ul>
+                    <ul className="mt-1.5 space-y-1 text-[11px] text-slate-700">
+                      {aiNext.stations[st].map((q, idx) => (
+                        <li key={idx}>
+                          • <MathRichText inline content={q.text} />
+                        </li>
+                      ))}
+                    </ul>
                 </div>
               ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* KHỐI PHÂN NHÓM NĂNG LỰC TỪ BÀI ĐÃ LÀM (AI ĐỀ XUẤT HOẶC GV TÍCH CHỌN THỦ CÔNG) */}
+      <div className="rounded-2xl border-2 border-emerald-200 bg-gradient-to-br from-emerald-50/70 via-white to-teal-50/60 p-4 shadow-xs md:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white shadow-xs">
+              <Users className="h-5 w-5" />
+            </span>
+            <div>
+              <h3 className="text-sm font-extrabold text-slate-900 md:text-base">
+                🧩 Phân nhóm học sinh theo kết quả bài làm (Cần hỗ trợ · Đạt yêu cầu · Năng lực tốt)
+              </h3>
+              <p className="text-xs text-slate-600">
+                AI đọc bài HS đã làm để đề xuất nhóm hoặc thầy/cô tích chọn thủ công từng em → lưu xong có thể giao bài riêng theo từng nhóm hoặc từng HS.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={Boolean(aiBusy) || submittedCount === 0}
+              onClick={() => void handleAiClassifyGroups()}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-50"
+            >
+              {aiBusy === 'group' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-amber-300" />}
+              AI phân nhóm từ bài đã làm
+            </button>
+            <button
+              type="button"
+              disabled={!students || students.length === 0}
+              onClick={handleQuickRuleGrouping}
+              className={btn.small}
+            >
+              ⚡ Xếp nhanh theo kết quả
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowGroupingPanel((v) => !v)}
+              className={btn.small}
+            >
+              {showGroupingPanel ? 'Thu gọn bảng phân nhóm' : 'Tích chọn phân nhóm thủ công'}
+            </button>
+          </div>
+        </div>
+
+        {/* Tóm tắt sĩ số 3 nhóm */}
+        {students && students.length > 0 && (
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+            {STATIONS.map((tier) => {
+              const count = students.filter((s) => (groupDraft[s.uid] ?? s.station) === tier).length;
+              const style =
+                tier === 'khoi-hanh'
+                  ? 'border-amber-200 bg-amber-50/70 text-amber-950'
+                  : tier === 'tang-toc'
+                    ? 'border-sky-200 bg-sky-50/70 text-sky-950'
+                    : 'border-emerald-200 bg-emerald-50/70 text-emerald-950';
+              return (
+                <div key={tier} className={`flex items-center justify-between rounded-xl border px-3 py-2 text-xs font-extrabold ${style}`}>
+                  <span>
+                    {STATION_EMOJI[tier]} {ABILITY_GROUP_LABEL[tier]}
+                  </span>
+                  <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-slate-900">{count} HS</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {showGroupingPanel && students && students.length > 0 && (
+          <div className="mt-4 space-y-3 rounded-2xl border border-emerald-200 bg-white p-3.5 animate-fade-slide">
+            {groupSummary && (
+              <div className="rounded-xl border border-teal-200 bg-teal-50/70 px-3 py-2 text-xs font-semibold text-teal-950">
+                🤖 <MathRichText inline content={groupSummary} />
+              </div>
+            )}
+
+            {/* Thanh tích chọn nhanh nhiều HS đưa vào nhóm */}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 text-xs">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  className={btn.small}
+                  onClick={() =>
+                    setSelectedGroupUids(
+                      selectedGroupUids.length === students.length ? [] : students.map((s) => s.uid),
+                    )
+                  }
+                >
+                  {selectedGroupUids.length === students.length ? 'Bỏ chọn tất cả' : 'Chọn tất cả HS'}
+                </button>
+                {selectedGroupUids.length > 0 && (
+                  <span className="font-bold text-teal-800">Đang tích chọn {selectedGroupUids.length} HS:</span>
+                )}
+              </div>
+              {selectedGroupUids.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {STATIONS.map((tier) => (
+                    <button
+                      key={tier}
+                      type="button"
+                      onClick={() => handleBulkSetDraftGroup(tier)}
+                      className="rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-xs font-extrabold text-teal-900 hover:bg-teal-50"
+                    >
+                      → {STATION_EMOJI[tier]} {ABILITY_GROUP_SHORT[tier]}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead className="bg-slate-50 text-left font-bold text-slate-600">
+                  <tr>
+                    <th className="w-8 px-2 py-2">
+                      <input
+                        type="checkbox"
+                        checked={students.length > 0 && selectedGroupUids.length === students.length}
+                        onChange={(e) => setSelectedGroupUids(e.target.checked ? students.map((s) => s.uid) : [])}
+                        aria-label="Chọn tất cả học sinh để phân nhóm"
+                        className="h-4 w-4 cursor-pointer accent-teal-600"
+                      />
+                    </th>
+                    <th className="px-2 py-2">Học sinh</th>
+                    <th className="px-2 py-2">Kết quả bài này</th>
+                    <th className="px-2 py-2">Chọn nhóm năng lực</th>
+                    <th className="px-2 py-2">Cơ sở / nhận xét</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {students.map((s) => {
+                    const rowInfo = rows.find((r) => r.number === s.number);
+                    const fs = flowSummaryByNumber.get(s.number);
+                    const picked = groupDraft[s.uid] ?? s.station;
+                    const checked = selectedGroupUids.includes(s.uid);
+                    const changed = picked !== s.station;
+                    return (
+                      <tr key={s.uid} className={`border-t border-slate-100 ${checked ? 'bg-teal-50/50' : ''}`}>
+                        <td className="px-2 py-2">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() =>
+                              setSelectedGroupUids((prev) =>
+                                prev.includes(s.uid) ? prev.filter((x) => x !== s.uid) : [...prev, s.uid],
+                              )
+                            }
+                            aria-label={`Chọn ${s.name}`}
+                            className="h-4 w-4 cursor-pointer accent-teal-600"
+                          />
+                        </td>
+                        <td className="px-2 py-2 font-bold text-slate-900">
+                          <span className="mr-1 font-mono text-slate-500">{formatStudentNumber(s.number)}</span>
+                          {s.name}
+                          {changed && (
+                            <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-900">
+                              Đổi nhóm
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-2 py-2 text-slate-700">
+                          {rowInfo?.submitted ? (
+                            isAllFlow && fs ? (
+                              <span>
+                                SGK {fs.coreCompleted}/{fs.coreTotal}
+                                {fs.extAttempted > 0 ? ` (+${fs.extAttempted} MR)` : ''}
+                                {rowInfo.essayTotal !== undefined ? ` · TL ${rowInfo.essayTotal}/${rowInfo.essayMax}` : ''}
+                              </span>
+                            ) : (
+                              <span>
+                                {rowInfo.mcq ? `${rowInfo.mcq.correct}/${rowInfo.mcq.total} (${rowInfo.mcq.percent}%)` : 'Đã nộp'}
+                                {rowInfo.essayTotal !== undefined ? ` · TL ${rowInfo.essayTotal}/${rowInfo.essayMax}` : ''}
+                              </span>
+                            )
+                          ) : (
+                            <span className="text-slate-400">Chưa nộp</span>
+                          )}
+                        </td>
+                        <td className="px-2 py-2">
+                          <div className="flex flex-wrap gap-1">
+                            {STATIONS.map((tier) => {
+                              const active = picked === tier;
+                              return (
+                                <button
+                                  key={tier}
+                                  type="button"
+                                  onClick={() => {
+                                    setGroupDraft((p) => ({ ...p, [s.uid]: tier }));
+                                    setGroupReasons((p) => ({
+                                      ...p,
+                                      [s.uid]: p[s.uid] || 'Giáo viên tích chọn thủ công.',
+                                    }));
+                                  }}
+                                  className={`rounded-lg border px-2 py-1 text-[11px] font-extrabold transition ${
+                                    active
+                                      ? tier === 'khoi-hanh'
+                                        ? 'border-amber-600 bg-amber-500 text-white'
+                                        : tier === 'tang-toc'
+                                          ? 'border-sky-600 bg-sky-600 text-white'
+                                          : 'border-emerald-600 bg-emerald-600 text-white'
+                                      : 'border-slate-200 bg-white text-slate-700 hover:border-teal-400'
+                                  }`}
+                                >
+                                  {STATION_EMOJI[tier]} {ABILITY_GROUP_SHORT[tier]}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </td>
+                        <td className="px-2 py-2 text-slate-600">
+                          {groupReasons[s.uid] || `Hiện tại: ${ABILITY_GROUP_SHORT[s.station]}`}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-3">
+              <button
+                type="button"
+                disabled={savingGroups}
+                onClick={() => void handleSaveStudentGroups(false)}
+                className={btn.secondary}
+              >
+                <Save className="h-4 w-4" /> {savingGroups ? 'Đang lưu…' : 'Lưu phân nhóm cho lớp'}
+              </button>
+              {onAssignToGroups && (
+                <button
+                  type="button"
+                  disabled={savingGroups}
+                  onClick={() => void handleSaveStudentGroups(true)}
+                  className={btn.primary}
+                >
+                  <Send className="h-4 w-4" /> Lưu phân nhóm & Giao bài theo nhóm này
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -1150,7 +1615,7 @@ const SubmissionDetail: React.FC<{
 
   const handleAiSuggestFeedback = async () => {
     if (!apiKeyManager.hasAnyConfiguredKey()) {
-      onError('Chưa có API Key Gemini. Hãy vào "Về trang dạy trên lớp" → "Cấu hình API Key" rồi quay lại.');
+      onError('Chưa có API Key Gemini. Thầy/cô bấm nút "Cấu hình API Key" ở góc trên bên phải để nhập khóa ngay nhé.');
       return;
     }
     setAiFbBusy(true);
@@ -1317,31 +1782,50 @@ const SubmissionDetail: React.FC<{
           {a.allStationFlow.map((st, idx) => {
             const cq = st.coreQuestion;
             const cAns = (sub.answers?.[cq.id] ?? '').trim();
+            const heading = /^Trạm\s+\d+/i.test(st.title.trim()) ? st.title : `Trạm ${idx + 1}: ${st.title}`;
             return (
               <div key={st.id} className="space-y-1.5 rounded-xl border border-teal-200 bg-white p-3">
                 <p className="text-xs font-extrabold text-teal-900">
-                  {STATION_EMOJI[st.tier]} Trạm {idx + 1}: {st.title}
+                  {STATION_EMOJI[st.tier]} {heading}
                 </p>
                 <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-2.5 text-xs">
-                  <p className="font-bold text-emerald-950">★ Câu 1 SGK (bắt buộc): {cq.text}</p>
-                  <p className="mt-1 whitespace-pre-wrap text-slate-900">
-                    <strong>HS làm:</strong> {cAns || <em className="text-slate-400">(chưa làm)</em>}
-                  </p>
+                  <div className="font-bold text-emerald-950">
+                    <span>★ Câu 1 SGK (bắt buộc): </span>
+                    <MathRichText inline content={cq.text} />
+                  </div>
+                  <div className="mt-1 whitespace-pre-wrap text-slate-900">
+                    <strong>HS làm:</strong>{' '}
+                    {cAns ? <MathRichText inline content={cAns} /> : <em className="text-slate-400">(chưa làm)</em>}
+                  </div>
                   {flowKey[cq.id]?.correct && (
-                    <p className="mt-0.5 text-emerald-800">
-                      <strong>Đáp án mẫu:</strong> {flowKey[cq.id].correct}
-                    </p>
+                    <div className="mt-1 text-emerald-800">
+                      <strong>Đáp án mẫu:</strong>{' '}
+                      <MathRichText inline content={flowKey[cq.id].correct} />
+                    </div>
                   )}
                 </div>
                 {st.extensionQuestions.map((eq, ei) => {
                   const eAns = (sub.answers?.[eq.id] ?? '').trim();
                   return (
                     <div key={eq.id} className="rounded-lg border border-dashed border-amber-300 bg-amber-50/40 p-2.5 text-xs">
-                      <p className="font-bold text-amber-950">+ Câu mở rộng {ei + 1} (tự chọn): {eq.text}</p>
-                      <p className="mt-1 whitespace-pre-wrap text-slate-900">
+                      <div className="font-bold text-amber-950">
+                        <span>+ Câu mở rộng {ei + 1} (tự chọn): </span>
+                        <MathRichText inline content={eq.text} />
+                      </div>
+                      <div className="mt-1 whitespace-pre-wrap text-slate-900">
                         <strong>HS làm:</strong>{' '}
-                        {eAns || <em className="text-slate-400">(không làm — phần tự chọn)</em>}
-                      </p>
+                        {eAns ? (
+                          <MathRichText inline content={eAns} />
+                        ) : (
+                          <em className="text-slate-400">(không làm — phần tự chọn)</em>
+                        )}
+                      </div>
+                      {flowKey[eq.id]?.correct && (
+                        <div className="mt-1 text-emerald-800">
+                          <strong>Đáp án mẫu:</strong>{' '}
+                          <MathRichText inline content={flowKey[eq.id].correct} />
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -1351,15 +1835,23 @@ const SubmissionDetail: React.FC<{
         </div>
       ) : (
         qs.length > 0 && (
-          <ol className="ml-5 list-decimal space-y-1">
+          <ol className="ml-5 list-decimal space-y-1.5">
             {qs.map((q) => {
               const ans = sub.answers?.[q.id];
               const ok = ans !== undefined && k[q.id]?.correct === ans;
               return (
                 <li key={q.id}>
-                  <span className="text-slate-800">{q.text}</span>{' '}
+                  <MathRichText inline content={q.text} className="text-slate-800" />{' '}
                   <span className={ok ? 'font-bold text-emerald-700' : 'font-bold text-rose-700'}>
-                    — Em chọn: {ans ?? '(bỏ trống)'} {ok ? '✓' : `✗ (đúng: ${k[q.id]?.correct ?? '?'})`}
+                    — Em chọn:{' '}
+                    {ans !== undefined ? <MathRichText inline content={ans} /> : '(bỏ trống)'}{' '}
+                    {ok ? (
+                      '✓'
+                    ) : (
+                      <>
+                        ✗ (đúng: <MathRichText inline content={k[q.id]?.correct ?? '?'} />)
+                      </>
+                    )}
                   </span>
                 </li>
               );
@@ -1369,9 +1861,10 @@ const SubmissionDetail: React.FC<{
       )}
       {a.essays.map((e, i) => (
         <div key={e.id} className="rounded-lg border border-slate-200 bg-white p-3">
-          <p className="text-xs font-bold text-slate-600">
-            Tự luận {i + 1}: {e.prompt}
-          </p>
+          <div className="text-xs font-bold text-slate-600">
+            <span>Tự luận {i + 1}: </span>
+            <MathRichText inline content={e.prompt} />
+          </div>
           <p className="mt-1 whitespace-pre-wrap text-slate-900">
             {sub.essays?.[e.id] || <em className="text-slate-400">(bỏ trống)</em>}
           </p>
@@ -1433,17 +1926,19 @@ const SubmissionDetail: React.FC<{
 
         {aiFb && (
           <div className="space-y-1.5 rounded-xl border border-emerald-300 bg-white p-3 text-xs animate-fade-slide">
-            <p className="text-slate-700">
-              <strong>🌟 Điểm mạnh:</strong> {aiFb.strengths}
-            </p>
+            <div className="text-slate-700">
+              <strong>🌟 Điểm mạnh:</strong> <MathRichText inline content={aiFb.strengths} />
+            </div>
             {aiFb.tailoredExplanation && (
-              <p className="rounded-lg bg-teal-50 p-2 text-slate-900">
-                <strong>💡 Lời giải thích sát lỗi sai:</strong> {aiFb.tailoredExplanation}
-              </p>
+              <div className="rounded-lg bg-teal-50 p-2 text-slate-900">
+                <strong>💡 Lời giải thích sát lỗi sai:</strong>{' '}
+                <MathRichText inline content={aiFb.tailoredExplanation} />
+              </div>
             )}
-            <p className="text-emerald-950">
-              <strong>💬 Bản nhận xét đã điền sẵn bên dưới:</strong> {aiFb.encouragingFeedback}
-            </p>
+            <div className="text-emerald-950">
+              <strong>💬 Bản nhận xét đã điền sẵn bên dưới:</strong>{' '}
+              <MathRichText inline content={aiFb.encouragingFeedback} />
+            </div>
             <button
               type="button"
               onClick={() => setFeedback(buildCombinedFeedbackText(aiFb))}

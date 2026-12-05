@@ -47,20 +47,44 @@ interface DocxWindow extends Window {
 
 const loadedScripts = new Map<string, Promise<void>>();
 
-export function loadPublicScript(src: string): Promise<void> {
+export function loadPublicScript(src: string, isReady?: () => boolean): Promise<void> {
   if (typeof document === 'undefined') return Promise.resolve();
+  if (isReady?.()) return Promise.resolve();
   const existing = loadedScripts.get(src);
   if (existing) return existing;
 
   const p = new Promise<void>((resolve, reject) => {
-    if (document.querySelector(`script[src="${src}"]`)) {
-      resolve();
+    const domScript = document.querySelector<HTMLScriptElement>(`script[src="${src}"]`);
+    if (domScript) {
+      if (isReady?.() || domScript.dataset.loaded === '1') {
+        resolve();
+        return;
+      }
+      domScript.addEventListener(
+        'load',
+        () => {
+          domScript.dataset.loaded = '1';
+          resolve();
+        },
+        { once: true },
+      );
+      domScript.addEventListener(
+        'error',
+        () => {
+          loadedScripts.delete(src);
+          reject(new Error(`Không tải được thư viện ${src}`));
+        },
+        { once: true },
+      );
       return;
     }
     const s = document.createElement('script');
     s.src = src;
     s.async = false;
-    s.onload = () => resolve();
+    s.onload = () => {
+      s.dataset.loaded = '1';
+      resolve();
+    };
     s.onerror = () => {
       loadedScripts.delete(src);
       reject(new Error(`Không tải được thư viện ${src}`));
@@ -74,11 +98,11 @@ export function loadPublicScript(src: string): Promise<void> {
 export async function ensureKatexLoaded(): Promise<boolean> {
   if (typeof window === 'undefined') return false;
   const w = window as unknown as DocxWindow;
-  if (w.renderMathInElement) return true;
+  if (w.katex && w.renderMathInElement) return true;
   try {
-    await loadPublicScript('/katex/katex.min.js');
-    await loadPublicScript('/katex/auto-render.min.js');
-    return Boolean(w.renderMathInElement);
+    await loadPublicScript('/katex/katex.min.js', () => Boolean(w.katex));
+    await loadPublicScript('/katex/auto-render.min.js', () => Boolean(w.renderMathInElement));
+    return Boolean(w.katex && w.renderMathInElement);
   } catch {
     return false;
   }

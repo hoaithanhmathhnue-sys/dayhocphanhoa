@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { SAMPLE_LESSONS } from '../data/sampleLessons';
 import {
   emptyStations,
+  formatTargetScopeLabel,
   generateClassCode,
   generatePin,
   gradeMcq,
   homeworkEssaysFromLesson,
   homeworkStationsFromLesson,
+  isAssignmentTargetedToStudent,
   isPassed,
   isValidPin,
   loginKey,
@@ -18,9 +20,11 @@ import {
   stationFlowFromLesson,
   stationsFromLesson,
   studentEmail,
+  suggestAbilityGroupByPerformance,
   validateDraft,
   type AssignmentDraft,
 } from '../online/model';
+import { normalizeMathMarkup } from '../components/MathRichText';
 
 const seq = (values: number[]) => {
   let i = 0;
@@ -174,5 +178,85 @@ describe('Xuất bảng điểm CSV', () => {
     expect(csv).toContain('01,');
     expect(csv).toContain('3/3,100,Đạt');
     expect(csv).toContain('02,Trần Bình,Trạm Bứt phá,Chưa');
+  });
+});
+
+describe('Phân nhóm năng lực, đối tượng giao bài và chuẩn hóa KaTeX', () => {
+  it('lọc đúng đối tượng nhận bài cho cả lớp, theo từng nhóm và từng học sinh', () => {
+    const hsHoTro = { uid: 'u1', station: 'khoi-hanh' as const };
+    const hsDat = { uid: 'u2', station: 'tang-toc' as const };
+    const hsTot = { uid: 'u3', station: 'but-pha' as const };
+
+    expect(isAssignmentTargetedToStudent({}, hsHoTro)).toBe(true);
+    expect(isAssignmentTargetedToStudent({ targetScope: 'all' }, hsTot)).toBe(true);
+
+    const byGroup = { targetScope: 'groups' as const, targetGroups: ['khoi-hanh' as const, 'tang-toc' as const] };
+    expect(isAssignmentTargetedToStudent(byGroup, hsHoTro)).toBe(true);
+    expect(isAssignmentTargetedToStudent(byGroup, hsDat)).toBe(true);
+    expect(isAssignmentTargetedToStudent(byGroup, hsTot)).toBe(false);
+    expect(formatTargetScopeLabel(byGroup)).toBe('Theo nhóm: Cần hỗ trợ, Đạt yêu cầu');
+
+    const byStudent = { targetScope: 'students' as const, targetStudentUids: ['u1', 'u3'] };
+    expect(isAssignmentTargetedToStudent(byStudent, hsHoTro)).toBe(true);
+    expect(isAssignmentTargetedToStudent(byStudent, hsDat)).toBe(false);
+    expect(isAssignmentTargetedToStudent(byStudent, hsTot)).toBe(true);
+    expect(formatTargetScopeLabel(byStudent)).toBe('Riêng 2 học sinh');
+  });
+
+  it('validateDraft báo lỗi nếu chọn giao theo nhóm/HS nhưng chưa tích chọn ai', () => {
+    const lesson = SAMPLE_LESSONS[0];
+    const base: AssignmentDraft = {
+      title: 'BTVN',
+      lessonTitle: lesson.lessonCode,
+      instructions: '',
+      classId: 'c1',
+      dueAt: new Date('2030-01-02T20:00:00'),
+      passingScore: 75,
+      stations: stationsFromLesson(lesson),
+      essays: [],
+    };
+    const now = new Date('2029-12-31T10:00:00');
+    expect(validateDraft({ ...base, targetScope: 'groups', targetGroups: [] }, now)).toContain(
+      'Chưa chọn nhóm học sinh nào để giao bài.',
+    );
+    expect(validateDraft({ ...base, targetScope: 'students', targetStudentUids: [] }, now)).toContain(
+      'Chưa chọn học sinh nào để giao bài.',
+    );
+  });
+
+  it('gợi ý phân nhóm nhanh theo kết quả bài làm vào đúng 3 nhóm năng lực', () => {
+    expect(
+      suggestAbilityGroupByPerformance({
+        submitted: true,
+        currentStation: 'tang-toc',
+        passingScore: 75,
+        mcqPercent: 50,
+      }).group,
+    ).toBe('khoi-hanh');
+
+    expect(
+      suggestAbilityGroupByPerformance({
+        submitted: true,
+        currentStation: 'khoi-hanh',
+        passingScore: 75,
+        mcqPercent: 80,
+      }).group,
+    ).toBe('tang-toc');
+
+    expect(
+      suggestAbilityGroupByPerformance({
+        submitted: true,
+        currentStation: 'tang-toc',
+        passingScore: 75,
+        mcqPercent: 95,
+      }).group,
+    ).toBe('but-pha');
+  });
+
+  it('chuẩn hóa công thức KaTeX gộp hỗn số, nâng \\frac thành \\dfrac và tách 1 000 đẹp', () => {
+    expect(normalizeMathMarkup('3,2 m = 3 $\\frac{2}{10}$ m')).toBe('3,2 m = $3\\dfrac{2}{10}$ m');
+    expect(normalizeMathMarkup('Phân số $\\frac{172}{1000}$ và $\\frac{4}{10};\\ \\frac{5}{10}$')).toBe(
+      'Phân số $\\dfrac{172}{1\\,000}$ và $\\dfrac{4}{10};\\; \\dfrac{5}{10}$',
+    );
   });
 });

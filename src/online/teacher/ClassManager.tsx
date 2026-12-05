@@ -14,7 +14,7 @@ import {
   type PinSlip,
   type StudentDoc,
 } from '../api';
-import { STATIONS, STATION_EMOJI, STATION_LABEL, formatStudentNumber, parseNameList } from '../model';
+import { ABILITY_GROUP_LABEL, ABILITY_GROUP_SHORT, STATIONS, STATION_EMOJI, STATION_LABEL, formatStudentNumber, parseNameList } from '../model';
 import { ErrorBox, Spinner, btn, friendlyError, inputCls } from '../ui';
 import { ClassFileUpload } from '../../components/ClassFileUpload';
 import { PinSlips } from './PinSlips';
@@ -224,8 +224,8 @@ export const ClassManager: React.FC<Props> = ({ user, classes, onClassesChanged,
         );
         setNotice(
           mode === 'next'
-            ? `✅ Đã đưa ${moved} học sinh sang trạm kế tiếp!`
-            : `✅ Đã chuyển ${moved} học sinh sang ${STATION_LABEL[mode]}!`,
+            ? `✅ Đã đưa ${moved} học sinh sang nhóm/trạm kế tiếp!`
+            : `✅ Đã đưa ${moved} học sinh vào ${ABILITY_GROUP_LABEL[mode]} (${STATION_LABEL[mode]})!`,
         );
       } else {
         setNotice('Các học sinh được chọn đều đang ở trạm đích rồi.');
@@ -337,11 +337,11 @@ export const ClassManager: React.FC<Props> = ({ user, classes, onClassesChanged,
                   />
                   <div className="space-y-2">
                     <label className="block text-xs font-bold text-slate-600">
-                      Xếp vào trạm
+                      Xếp vào nhóm năng lực / trạm
                       <select className={`${inputCls} mt-1`} value={station} onChange={(e) => setStation(e.target.value as StationTier)}>
                         {STATIONS.map((s) => (
                           <option key={s} value={s}>
-                            {STATION_EMOJI[s]} {STATION_LABEL[s]}
+                            {STATION_EMOJI[s]} {ABILITY_GROUP_LABEL[s]} ({STATION_LABEL[s]})
                           </option>
                         ))}
                       </select>
@@ -431,7 +431,7 @@ export const ClassManager: React.FC<Props> = ({ user, classes, onClassesChanged,
                           className={btn.small}
                           onClick={() => selectByStation(t)}
                         >
-                          {STATION_EMOJI[t]} {STATION_LABEL[t].replace('Trạm ', '')} (
+                          {STATION_EMOJI[t]} {ABILITY_GROUP_SHORT[t]} (
                           {students.filter((s) => s.station === t).length})
                         </button>
                       ))}
@@ -455,7 +455,7 @@ export const ClassManager: React.FC<Props> = ({ user, classes, onClassesChanged,
                             onClick={() => void bulkMoveStudents(t)}
                             className={btn.small}
                           >
-                            → {STATION_EMOJI[t]} {STATION_LABEL[t].replace('Trạm ', '')}
+                            → {STATION_EMOJI[t]} {ABILITY_GROUP_SHORT[t]}
                           </button>
                         ))}
                       </div>
@@ -476,7 +476,7 @@ export const ClassManager: React.FC<Props> = ({ user, classes, onClassesChanged,
                         </th>
                         <th className="px-3 py-2">STT</th>
                         <th className="px-3 py-2">Họ và tên</th>
-                        <th className="px-3 py-2">Trạm (bài giao về nhà)</th>
+                        <th className="px-3 py-2">Nhóm năng lực / Trạm</th>
                         <th className="px-3 py-2">Được đăng nhập</th>
                         <th className="px-3 py-2"></th>
                       </tr>
@@ -505,11 +505,11 @@ export const ClassManager: React.FC<Props> = ({ user, classes, onClassesChanged,
                                 className="rounded-lg border border-slate-300 px-2 py-1 text-xs"
                                 value={s.station}
                                 onChange={(e) => void patch(s, { station: e.target.value as StationTier })}
-                                aria-label={`Trạm của ${s.name}`}
+                                aria-label={`Nhóm năng lực của ${s.name}`}
                               >
                                 {STATIONS.map((t) => (
                                   <option key={t} value={t}>
-                                    {STATION_EMOJI[t]} {STATION_LABEL[t]}
+                                    {STATION_EMOJI[t]} {ABILITY_GROUP_LABEL[t]} ({STATION_LABEL[t]})
                                   </option>
                                 ))}
                               </select>
