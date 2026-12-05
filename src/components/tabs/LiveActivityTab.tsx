@@ -323,47 +323,63 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
           {/* 3 Thẻ Hình ảnh Tình huống */}
           {lesson.situationItems.length > 0 && (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              {lesson.situationItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="group overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 shadow-xs transition hover:border-teal-400 hover:shadow-md"
-                >
-                  {item.imageUrl ? (
-                    <div className="relative h-44 w-full overflow-hidden bg-slate-200">
-                      <img
-                        src={item.imageUrl}
-                        alt={`${item.title} — ${item.valueLabel}`}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                      />
-                      {item.location && (
-                        <span className="absolute top-2.5 left-2.5 rounded-full bg-slate-900/75 px-3 py-1 text-xs font-bold text-white backdrop-blur-xs">
-                          📍 <MathRichText inline content={item.location} />
+              {lesson.situationItems.map((item) => {
+                const titleMatch = item.title.match(/^(.*?)\s*(\([^()]+\))$/);
+                const mainTitle = titleMatch ? titleMatch[1] : item.title;
+                const subParen = titleMatch ? titleMatch[2] : null;
+                return (
+                  <div
+                    key={item.id}
+                    className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:border-teal-400 hover:shadow-md"
+                  >
+                    {item.imageUrl ? (
+                      <div className="relative h-44 w-full overflow-hidden bg-slate-200">
+                        <img
+                          src={item.imageUrl}
+                          alt={`${item.title} — ${item.valueLabel}`}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                        />
+                        {item.location && (
+                          <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-slate-900/80 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-xs">
+                            <span>📍</span>
+                            <MathRichText inline content={item.location} />
+                          </span>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="flex h-24 items-center justify-between bg-gradient-to-r from-teal-50 to-emerald-50 px-4">
+                        <span className="text-xs font-bold text-teal-800">
+                          📍 <MathRichText inline content={item.location || 'Dữ kiện thực tế'} />
                         </span>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="flex h-24 items-center justify-between bg-gradient-to-r from-teal-50 to-emerald-50 px-4">
-                      <span className="text-xs font-bold text-teal-800">
-                        📍 <MathRichText inline content={item.location || 'Dữ kiện thực tế'} />
-                      </span>
-                      <span className="text-2xl">📐</span>
-                    </div>
-                  )}
+                        <span className="text-2xl">📐</span>
+                      </div>
+                    )}
 
-                  <div className="flex items-center justify-between p-4">
-                    <div>
-                      <h3 className="text-base font-extrabold text-slate-900 md:text-lg">
-                        <MathRichText inline content={item.title} />
-                      </h3>
-                      <p className="text-xs text-slate-500">Số liệu đo thực tế</p>
+                    <div className="flex flex-1 items-center justify-between gap-3 p-4">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-base leading-snug font-extrabold text-slate-900">
+                          <span className="block">
+                            <MathRichText inline content={mainTitle} />
+                          </span>
+                          {subParen && (
+                            <>
+                              {' '}
+                              <span className="mt-0.5 block text-sm font-bold text-slate-600">
+                                <MathRichText inline content={subParen} />
+                              </span>
+                            </>
+                          )}
+                        </h3>
+                        <p className="mt-1 text-xs text-slate-500">Số liệu đo thực tế</p>
+                      </div>
+                      <span className="shrink-0 whitespace-nowrap rounded-xl bg-teal-600 px-3.5 py-2 text-base font-extrabold text-white shadow-xs md:text-lg">
+                        <MathRichText inline content={item.valueLabel} className="whitespace-nowrap" />
+                      </span>
                     </div>
-                    <span className="rounded-xl bg-teal-600 px-3.5 py-1.5 text-lg font-extrabold text-white shadow-xs md:text-xl">
-                      <MathRichText inline content={item.valueLabel} />
-                    </span>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
