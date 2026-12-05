@@ -232,10 +232,10 @@ export const GroupStationShowcase: React.FC<GroupStationShowcaseProps> = ({
           </span>
           <div>
             <h4 className="text-base font-extrabold text-slate-900">
-              Bảng Kết Quả Các Nhóm Hỗn Hợp tại {meta.emoji} {meta.name} ({groupNames.length} nhóm)
+              Bảng kết quả các nhóm hỗn hợp tại {meta.emoji} {meta.name} ({groupNames.length} nhóm)
             </h4>
             <p className="text-xs text-slate-600">
-              Phù hợp lớp chưa đủ máy cho từng HS: ghi nhận nhanh hoặc chụp ảnh phiếu bài làm nhóm → Show toàn bộ lên Tivi → Chọn 1 nhóm chữa bài trước khi sang trạm tiếp!
+              Phù hợp lớp chưa đủ máy cho từng HS: ghi nhận nhanh hoặc chụp ảnh phiếu bài làm nhóm → chiếu toàn bộ lên Tivi → chọn 1 nhóm chữa bài trước khi sang trạm tiếp theo.
             </p>
           </div>
         </div>
@@ -246,7 +246,7 @@ export const GroupStationShowcase: React.FC<GroupStationShowcaseProps> = ({
             onClick={() => setShowCompareModal(true)}
             className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-indigo-700"
           >
-            <Monitor className="h-4 w-4" /> Show kết quả tất cả các nhóm (Tivi)
+            <Monitor className="h-4 w-4" /> Hiển thị kết quả tất cả các nhóm (Tivi)
           </button>
 
           <button
@@ -268,7 +268,7 @@ export const GroupStationShowcase: React.FC<GroupStationShowcaseProps> = ({
             ) : (
               <SearchCheck className="h-4 w-4 text-teal-700" />
             )}
-            AI Phân tích lỗi sai & Cần chốt (AI 3 & 4)
+            AI phân tích lỗi sai & cần chốt (AI 3 & 4)
           </button>
         </div>
       </div>
@@ -408,7 +408,7 @@ export const GroupStationShowcase: React.FC<GroupStationShowcaseProps> = ({
         <div className="mt-4 space-y-3 rounded-2xl border-2 border-teal-400 bg-white p-4 shadow-sm animate-fade-slide">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-700 px-3 py-1 text-xs font-extrabold text-white">
-              <Sparkles className="h-3.5 w-3.5" /> Báo cáo AI 3 & AI 4: Phân tích Lỗi sai & Trọng tâm Cần chốt ({meta.name})
+              <Sparkles className="h-3.5 w-3.5" /> Báo cáo AI 3 & AI 4: Phân tích lỗi sai & trọng tâm cần chốt ({meta.name})
             </span>
             <button
               type="button"
@@ -440,7 +440,7 @@ export const GroupStationShowcase: React.FC<GroupStationShowcaseProps> = ({
 
           {aiReport.reviewTopics.length > 0 && (
             <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs">
-              <p className="font-extrabold text-amber-950">📌 Nội dung AI đề xuất GV chốt / ôn tập ngay trước khi sang Trạm tiếp:</p>
+              <p className="font-extrabold text-amber-950">📌 Nội dung AI đề xuất GV chốt / ôn tập ngay trước khi sang trạm tiếp theo:</p>
               <ul className="mt-1.5 space-y-1">
                 {aiReport.reviewTopics.map((t, i) => (
                   <li key={i} className="text-slate-800">
@@ -468,8 +468,8 @@ export const GroupStationShowcase: React.FC<GroupStationShowcaseProps> = ({
             >
               <div className={`flex items-center justify-between bg-gradient-to-r ${meta.headerGradient} px-6 py-4 text-white`}>
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider opacity-90">
-                    📺 Chế độ Trình chiếu Kết quả Các Nhóm — {lesson.lessonCode}
+                  <span className="text-xs font-bold tracking-wider opacity-90">
+                    📺 Chế độ trình chiếu kết quả các nhóm — {lesson.lessonCode}
                   </span>
                   <h3 className="text-xl font-extrabold md:text-2xl">
                     Tổng hợp kết quả tại {meta.emoji} {meta.name}
@@ -594,7 +594,7 @@ export const GroupStationShowcase: React.FC<GroupStationShowcaseProps> = ({
             >
               <div className="flex items-center justify-between bg-gradient-to-r from-amber-500 to-orange-600 px-6 py-4 text-white">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-amber-100">
+                  <span className="text-xs font-bold tracking-wider text-amber-100">
                     🎤 Chữa bài đại diện trước lớp — {meta.emoji} {meta.name}
                   </span>
                   <h3 className="text-2xl font-extrabold">
@@ -650,7 +650,7 @@ export const GroupStationShowcase: React.FC<GroupStationShowcaseProps> = ({
 
                 {reviewRes.errorNote.trim() && (
                   <div className="rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm font-bold text-rose-900">
-                    ⚠️ Vướng mắc / Lỗi cần cùng lớp mổ xẻ: {reviewRes.errorNote}
+                    ⚠️ Vướng mắc / lỗi cần cùng lớp mổ xẻ: {reviewRes.errorNote}
                   </div>
                 )}
 
@@ -667,7 +667,7 @@ export const GroupStationShowcase: React.FC<GroupStationShowcaseProps> = ({
                     ) : (
                       <MessageSquareHeart className="h-4 w-4" />
                     )}
-                    AI 5: Đề xuất lời giải thích & Phản hồi đúng lỗi nhóm này
+                    AI 5: Đề xuất lời giải thích & phản hồi đúng lỗi nhóm này
                   </button>
 
                   <button
@@ -678,7 +678,7 @@ export const GroupStationShowcase: React.FC<GroupStationShowcaseProps> = ({
                     }}
                     className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-indigo-300 bg-indigo-50 px-4 py-2 text-xs font-extrabold text-indigo-900 hover:bg-indigo-100"
                   >
-                    <Pin className="h-4 w-4" /> Ghim sang Bước 4 (Đa Cách Giải)
+                    <Pin className="h-4 w-4" /> Ghim sang Bước 4 (đa cách giải)
                   </button>
 
                   {onAwardGroupStars && (
@@ -697,8 +697,8 @@ export const GroupStationShowcase: React.FC<GroupStationShowcaseProps> = ({
 
                 {groupFeedback && (
                   <div className="space-y-2 rounded-2xl border-2 border-emerald-300 bg-emerald-50/70 p-4 text-sm animate-fade-slide">
-                    <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase text-emerald-900">
-                      <CheckCircle2 className="h-4 w-4" /> Đề xuất của AI 5 — Giáo viên thẩm định trước khi nói với HS:
+                    <p className="flex items-center gap-1.5 text-xs font-extrabold text-emerald-900">
+                      <CheckCircle2 className="h-4 w-4" /> Đề xuất của AI 5 — giáo viên thẩm định trước khi nói với HS:
                     </p>
                     <p className="text-slate-800">
                       <strong>🌟 Điểm tốt:</strong> {groupFeedback.strengths}

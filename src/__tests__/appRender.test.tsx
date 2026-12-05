@@ -46,19 +46,19 @@ describe('App Integration Render & 5-Step Navigation', () => {
     act(() => {
       navButtons[0].click();
     });
-    expect(container.textContent).toContain('Bước 1: Quản lý Lớp 5A & Phân Trạm Linh Hoạt');
+    expect(container.textContent).toContain('Bước 1: Quản lý lớp 5A & phân trạm linh hoạt');
 
-    // Chuyển sang Bước 4: Bức tường Đa Cách Giải
+    // Chuyển sang Bước 4: Bức tường đa cách giải
     act(() => {
       navButtons[3].click();
     });
-    expect(container.textContent).toContain('Bước 4: Bức Tường Đa Cách Giải');
+    expect(container.textContent).toContain('Bước 4: Bức tường đa cách giải');
 
-    // Chuyển sang Bước 5: AI Ứng biến nóng & Luyện tập
+    // Chuyển sang Bước 5: AI ứng biến nóng & luyện tập
     act(() => {
       navButtons[4].click();
     });
-    expect(container.textContent).toContain('Bước 5: Trợ Lý "AI Ứng Biến Nóng"');
+    expect(container.textContent).toContain('Bước 5: Trợ lý "AI ứng biến nóng"');
   });
 
   it('chuyển mượt qua cả 3 tiết Bài 10 và Bài 14 với học cụ phần nghìn, bức tường và luyện tập', () => {

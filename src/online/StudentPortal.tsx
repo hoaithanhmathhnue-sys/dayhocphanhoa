@@ -167,7 +167,7 @@ const StudentHome: React.FC<{ user: User }> = ({ user }) => {
     return (
       <div className="mx-auto max-w-lg space-y-3 rounded-2xl border border-amber-300 bg-amber-50 p-6 text-center text-sm">
         <p className="font-bold">Tài khoản này hiện không dùng được.</p>
-        <p>Có thể thầy/cô đã cấp mã PIN mới hoặc tạm khoá đăng nhập. Em hỏi thầy/cô để nhận phiếu mới nhé.</p>
+        <p>Có thể thầy/cô đã cấp mã PIN mới hoặc tạm khóa đăng nhập. Em hỏi thầy/cô để nhận phiếu mới nhé.</p>
         <button type="button" className={btn.primary} onClick={() => void logout()}>
           Đăng xuất
         </button>
@@ -265,7 +265,7 @@ const DoAssignment: React.FC<{ a: AssignmentDoc; me: StudentDoc; onBack: () => v
       await onSubmitted();
     } catch (e) {
       const code = (e as { code?: string }).code ?? '';
-      setErr(code.includes('permission-denied') ? 'Không nộp được: bài đã hết hạn, đã bị khoá hoặc em đã nộp rồi.' : friendlyError(e));
+      setErr(code.includes('permission-denied') ? 'Không nộp được: bài đã hết hạn, đã bị khóa hoặc em đã nộp rồi.' : friendlyError(e));
       setBusy(false);
     }
   };
@@ -285,7 +285,7 @@ const DoAssignment: React.FC<{ a: AssignmentDoc; me: StudentDoc; onBack: () => v
       )}
       {qs.map((q, i) => (
         <fieldset key={q.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <legend className="px-1 text-xs font-bold uppercase text-teal-700">Câu {i + 1}</legend>
+          <legend className="px-1 text-xs font-bold text-teal-700">Câu {i + 1}</legend>
           <MathRichText content={q.text} className="text-lg font-bold text-slate-900" />
           <div className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2">
             {q.options.map((o, oi) => {
@@ -310,7 +310,7 @@ const DoAssignment: React.FC<{ a: AssignmentDoc; me: StudentDoc; onBack: () => v
       ))}
       {a.essays.map((e, i) => (
         <div key={e.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <p className="text-xs font-bold uppercase text-teal-700">Tự luận {i + 1}</p>
+          <p className="text-xs font-bold text-teal-700">Tự luận {i + 1}</p>
           <p className="mt-1 text-lg font-bold text-slate-900">{e.prompt}</p>
           <textarea
             className={`${inputCls} mt-3 text-base`}

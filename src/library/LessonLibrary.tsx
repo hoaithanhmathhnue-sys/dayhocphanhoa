@@ -70,7 +70,7 @@ const LessonLibrary: React.FC = () => {
       const { syncLessons } = await import('../online/lessonSync');
       const r = await syncLessons(user.uid);
       setMine(loadCustomLessons());
-      setInfo(`Đã đồng bộ với tài khoản: ${r.total} bài (lấy về ${r.pulled}, gửi lên ${r.pushed}${r.deleted ? `, xoá ${r.deleted}` : ''}).`);
+      setInfo(`Đã đồng bộ với tài khoản: ${r.total} bài (lấy về ${r.pulled}, gửi lên ${r.pushed}${r.deleted ? `, xóa ${r.deleted}` : ''}).`);
     } catch (e) {
       setErr(`Chưa đồng bộ được: ${friendlyError(e)}`);
     } finally {
@@ -116,9 +116,9 @@ const LessonLibrary: React.FC = () => {
   };
 
   const remove = async (l: DifferentiatedLesson) => {
-    if (!window.confirm(`Xoá bài "${l.lessonCode}: ${l.title}"?${google ? ' Bài cũng bị xoá khỏi tài khoản.' : ''} Nên xuất tệp lưu trữ trước nếu còn cần.`)) return;
+    if (!window.confirm(`Xóa bài "${l.lessonCode}: ${l.title}"?${google ? ' Bài cũng bị xóa khỏi tài khoản.' : ''} Nên xuất tệp lưu trữ trước nếu còn cần.`)) return;
     removeLesson(l.id);
-    setInfo(`Đã xoá "${l.title}".`);
+    setInfo(`Đã xóa "${l.title}".`);
     await afterLocalChange(undefined, l.id);
   };
 
@@ -150,7 +150,7 @@ const LessonLibrary: React.FC = () => {
 
   if (editing)
     return (
-      <OnlineShell title="MathDiff 5 AI · Thư viện bài học" subtitle="Soạn và sửa bài dạy phân hoá theo 3 trạm" requireFirebase={false}>
+      <OnlineShell title="MathDiff 5 AI · Thư viện bài học" subtitle="Soạn và sửa bài dạy phân hóa theo 3 trạm" requireFirebase={false}>
         <LessonEditor initial={editing.lesson} isNew={editing.isNew} onSave={save} onCancel={() => setEditing(null)} />
       </OnlineShell>
     );
@@ -187,7 +187,7 @@ const LessonLibrary: React.FC = () => {
             <Download className="h-3.5 w-3.5" /> Xuất tệp
           </button>
           {!sample && (
-            <button type="button" className={btn.danger} onClick={() => void remove(l)} aria-label={`Xoá bài ${l.title}`}>
+            <button type="button" className={btn.danger} onClick={() => void remove(l)} aria-label={`Xóa bài ${l.title}`}>
               <Trash2 className="h-3.5 w-3.5" />
             </button>
           )}
@@ -199,7 +199,7 @@ const LessonLibrary: React.FC = () => {
   return (
     <OnlineShell
       title="MathDiff 5 AI · Thư viện bài học"
-      subtitle="Thêm, sửa, sao lưu và chia sẻ bài dạy phân hoá theo 3 trạm"
+      subtitle="Thêm, sửa, sao lưu và chia sẻ bài dạy phân hóa theo 3 trạm"
       requireFirebase={false}
       right={
         google ? (
@@ -252,7 +252,7 @@ const LessonLibrary: React.FC = () => {
         {info && <p className="rounded-xl bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-900">{info}</p>}
 
         <section>
-          <h2 className="mb-2 text-sm font-extrabold uppercase text-slate-600">Bài của tôi ({mine.length})</h2>
+          <h2 className="mb-2 text-sm font-extrabold text-slate-700">Bài của tôi ({mine.length})</h2>
           {mine.length === 0 ? (
             <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500">
               Chưa có bài nào. Bấm "Tự soạn bài mới", "Soạn bằng AI", nhân bản một bài mẫu, hoặc nhập tệp bài học của đồng nghiệp.
@@ -262,7 +262,7 @@ const LessonLibrary: React.FC = () => {
           )}
         </section>
         <section>
-          <h2 className="mb-2 text-sm font-extrabold uppercase text-slate-600">Bài mẫu có sẵn</h2>
+          <h2 className="mb-2 text-sm font-extrabold text-slate-700">Bài mẫu có sẵn</h2>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">{SAMPLE_LESSONS.map((l) => card(l, true))}</div>
         </section>
       </div>

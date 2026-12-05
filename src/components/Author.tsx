@@ -59,7 +59,7 @@ export const AuthorModal: React.FC<{ open: boolean; onClose: () => void }> = ({ 
             height={160}
             className="h-40 w-40 rounded-full border-4 border-white object-cover shadow-lg"
           />
-          <p className="mt-4 text-xs font-bold uppercase tracking-wider text-teal-700">Tác giả</p>
+          <p className="mt-4 text-xs font-bold tracking-wider text-teal-700">Tác giả</p>
           <h2 id="author-title" className="mt-1 text-2xl font-extrabold text-slate-900">
             {AUTHOR.name}
           </h2>
@@ -68,7 +68,7 @@ export const AuthorModal: React.FC<{ open: boolean; onClose: () => void }> = ({ 
             {AUTHOR.role}
           </p>
           <p className="mt-4 rounded-2xl bg-teal-50 px-4 py-3 text-sm leading-relaxed text-teal-950">
-            Thiết kế ứng dụng <strong>MathDiff 5 AI</strong> hỗ trợ tổ chức dạy học phân hoá môn Toán lớp 5 (bộ sách Kết nối
+            Thiết kế ứng dụng <strong>MathDiff 5 AI</strong> hỗ trợ tổ chức dạy học phân hóa môn Toán lớp 5 (bộ sách Kết nối
             tri thức với cuộc sống).
           </p>
         </div>

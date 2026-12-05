@@ -193,10 +193,10 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
             </div>
             <div>
               <h2 id="api-modal-title" className="text-lg font-bold">
-                Cấu hình Kết nối Trí tuệ Nhân tạo (AI)
+                Cấu hình kết nối trí tuệ nhân tạo (AI)
               </h2>
               <p className="text-xs text-teal-100">
-                Hỗ trợ chuẩn Gemini API & Agent Platform API • Tự động chống quá tải 503
+                Hỗ trợ chuẩn Gemini API & Agent Platform API • tự động chống quá tải 503
               </p>
             </div>
           </div>
@@ -227,10 +227,10 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
                 }`}
               >
                 <span className="text-sm font-bold text-slate-900">
-                  ✨ Gemini API (Khuyên dùng)
+                  ✨ Gemini API (khuyên dùng)
                 </span>
                 <span className="mt-1 text-xs text-slate-600">
-                  Google AI Studio • Mặc định <code>gemini-3.8-flash</code> tốc độ cao
+                  Google AI Studio • mặc định <code>gemini-3.8-flash</code> tốc độ cao
                 </span>
               </button>
 
@@ -247,7 +247,7 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
                   ☁️ Agent Platform API
                 </span>
                 <span className="mt-1 text-xs text-slate-600">
-                  Google Cloud Endpoint • Mặc định <code>gemini-2.5-flash</code>
+                  Google Cloud Endpoint • mặc định <code>gemini-2.5-flash</code>
                 </span>
               </button>
             </div>
@@ -345,7 +345,7 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
                         {item.status === 'active'
                           ? 'Đang hoạt động'
                           : item.status === 'cooldown'
-                            ? 'Tạm nghỉ (Quota)'
+                            ? 'Tạm nghỉ (hết lượt)'
                             : 'Lỗi xác thực'}
                       </span>
                     </div>
@@ -378,10 +378,10 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
             )}
           </div>
 
-          {/* Bước 3: Chọn Model */}
+          {/* Bước 3: Chọn model */}
           <div>
             <label htmlFor="model-select" className="mb-1.5 block text-sm font-bold text-slate-800">
-              3. Chọn Model ưu tiên (tự động chuyển model dự phòng nếu quá tải)
+              3. Chọn model ưu tiên (tự động chuyển model dự phòng nếu quá tải)
             </label>
             <select
               id="model-select"
@@ -391,7 +391,7 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
             >
               {availableModels.map((m, idx) => (
                 <option key={m} value={m}>
-                  {m} {idx === 0 ? '— Khuyên dùng mặc định' : ''}
+                  {m} {idx === 0 ? '— khuyên dùng mặc định' : ''}
                 </option>
               ))}
             </select>

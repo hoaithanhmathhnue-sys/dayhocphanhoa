@@ -102,11 +102,11 @@ export const SolutionBoardTab: React.FC<SolutionBoardTabProps> = ({
           <div className="flex items-center gap-2">
             <MessagesSquare className="h-5 w-5 text-teal-600" />
             <h2 className="text-lg font-extrabold text-slate-900 md:text-xl">
-              Bước 4: Bức Tường Đa Cách Giải & Thảo Luận Sâu ({posts.length} ý tưởng)
+              Bước 4: Bức tường đa cách giải & thảo luận sâu ({posts.length} ý tưởng)
             </h2>
           </div>
           <p className="mt-1 text-xs text-slate-600 md:text-sm">
-            Ghi nhận các hướng tiếp cận khác nhau của 3 Trạm trên Màn hình Tivi để cả lớp nhận xét, đối chiếu ưu/nhược điểm và sửa sai lầm.
+            Ghi nhận các hướng tiếp cận khác nhau của 3 trạm trên màn hình Tivi để cả lớp nhận xét, đối chiếu ưu/nhược điểm và sửa sai lầm.
           </p>
         </div>
 
@@ -130,24 +130,24 @@ export const SolutionBoardTab: React.FC<SolutionBoardTabProps> = ({
             ) : (
               <Sparkles className="h-4 w-4 text-amber-600" />
             )}
-            AI Gợi ý Câu hỏi Khai thác sâu
+            AI gợi ý câu hỏi khai thác sâu
           </button>
         </div>
       </div>
 
-      {/* Form ghim nhanh cách giải mới của học sinh lên bảng Padlet */}
+      {/* Form ghim nhanh cách giải mới của học sinh lên bảng */}
       {showAddForm && (
         <form
           onSubmit={handleSubmitNewPost}
           className="rounded-2xl border-2 border-teal-300 bg-teal-50/50 p-5 shadow-sm animate-fade-slide"
         >
           <h3 className="text-base font-extrabold text-teal-950">
-            📌 Ghim ý tưởng / bài giải của nhóm lên Bức tường chung
+            📌 Ghim ý tưởng / bài giải của nhóm lên bức tường chung
           </h3>
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
             <div>
               <label className="mb-1 block text-xs font-bold text-slate-700">
-                Tên nhóm / Học sinh trình bày
+                Tên nhóm / học sinh trình bày
               </label>
               <input
                 type="text"
@@ -159,22 +159,22 @@ export const SolutionBoardTab: React.FC<SolutionBoardTabProps> = ({
 
             <div>
               <label className="mb-1 block text-xs font-bold text-slate-700">
-                Thuộc Trạm học tập
+                Thuộc trạm học tập
               </label>
               <select
                 value={station}
                 onChange={(e) => setStation(e.target.value as StationTier)}
                 className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold"
               >
-                <option value="khoi-hanh">🌱 Trạm Khởi Hành</option>
-                <option value="tang-toc">🚀 Trạm Tăng Tốc</option>
-                <option value="but-pha">🌟 Trạm Bứt Phá</option>
+                <option value="khoi-hanh">🌱 Trạm Khởi hành</option>
+                <option value="tang-toc">🚀 Trạm Tăng tốc</option>
+                <option value="but-pha">🌟 Trạm Bứt phá</option>
               </select>
             </div>
 
             <div>
               <label className="mb-1 block text-xs font-bold text-slate-700">
-                Tên cách giải / Ý tưởng
+                Tên cách giải / ý tưởng
               </label>
               <input
                 type="text"
@@ -224,7 +224,7 @@ export const SolutionBoardTab: React.FC<SolutionBoardTabProps> = ({
                 type="submit"
                 className="min-h-[40px] rounded-xl bg-teal-600 px-5 py-2 text-xs font-extrabold text-white hover:bg-teal-700"
               >
-                Ghim lên Bức tường
+                Ghim lên bức tường
               </button>
             </div>
           </div>
@@ -241,8 +241,8 @@ export const SolutionBoardTab: React.FC<SolutionBoardTabProps> = ({
 
       {aiProbes.length > 0 && (
         <div className="rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 p-5 shadow-xs animate-fade-slide">
-          <h3 className="text-sm font-extrabold text-amber-950 uppercase">
-            🤖 Gợi ý 3 Câu hỏi Điều phối Thảo luận Sâu cho Giáo viên:
+          <h3 className="text-sm font-extrabold text-amber-950">
+            🤖 Gợi ý 3 câu hỏi điều phối thảo luận sâu cho giáo viên:
           </h3>
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
             {aiProbes.map((q, i) => (
@@ -333,7 +333,7 @@ export const SolutionBoardTab: React.FC<SolutionBoardTabProps> = ({
       <SpotlightModal
         isOpen={Boolean(spotlightPost)}
         onClose={() => setSpotlightPost(null)}
-        badgeText={spotlightPost?.authorName || 'Góc Chia Sẻ Cách Giải'}
+        badgeText={spotlightPost?.authorName || 'Góc chia sẻ cách giải'}
         title={spotlightPost?.methodTitle || ''}
         mainContent={spotlightPost?.content || ''}
         hints={

@@ -226,11 +226,11 @@ export const AssignmentResults: React.FC<Props> = ({
       await navigator.clipboard.writeText(tsv);
       setInfo(
         anonymizedOnly
-          ? '📋 Đã copy bảng dữ liệu ĐÃ MÃ HÓA (HS01, HS02...) chuẩn Biện pháp 4! Mở Google Sheets và bấm Ctrl+V vào ô A1.'
-          : '📋 Đã copy toàn bộ bảng kết quả kèm chi tiết câu sai! Mở Google Sheets và bấm Ctrl+V vào ô A1.',
+          ? '📋 Đã sao chép bảng dữ liệu đã mã hóa (HS01, HS02...) chuẩn Biện pháp 4! Mở Google Sheets và bấm Ctrl+V vào ô A1.'
+          : '📋 Đã sao chép toàn bộ bảng kết quả kèm chi tiết câu sai! Mở Google Sheets và bấm Ctrl+V vào ô A1.',
       );
     } catch {
-      setErr('Trình duyệt không cho phép copy tự động. Hãy dùng nút Xuất CSV rồi mở bằng Google Sheets.');
+      setErr('Trình duyệt không cho phép sao chép tự động. Hãy dùng nút "Xuất CSV" rồi mở bằng Google Sheets.');
     }
   };
 
@@ -407,7 +407,7 @@ export const AssignmentResults: React.FC<Props> = ({
   };
 
   const remove = async () => {
-    if (!window.confirm('Xoá bài giao này cùng toàn bộ bài nộp? Không thể hoàn tác.')) return;
+    if (!window.confirm('Xóa bài giao này cùng toàn bộ bài nộp? Không thể hoàn tác.')) return;
     try {
       await deleteAssignment(a.id, user.uid);
       await onChanged();
@@ -438,11 +438,11 @@ export const AssignmentResults: React.FC<Props> = ({
         </p>
       )}
 
-      {/* Header kết quả + Nút Show Tivi + Xuất CSV / Google Sheets */}
+      {/* Header kết quả + nút trình chiếu Tivi + xuất CSV / Google Sheets */}
       <div className="rounded-2xl border border-teal-200 bg-white p-4 shadow-xs">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase text-slate-500">
+            <p className="text-xs font-bold text-slate-500">
               Lớp {a.className} · {a.lessonTitle}
             </p>
             <h2 className="text-lg font-extrabold text-slate-900">{a.title}</h2>
@@ -454,7 +454,7 @@ export const AssignmentResults: React.FC<Props> = ({
             onClick={() => setShowTvBoard(true)}
             className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-indigo-700 disabled:opacity-50"
           >
-            <Monitor className="h-4 w-4" /> Show kết quả tất cả các nhóm / HS (Chế độ Tivi)
+            <Monitor className="h-4 w-4" /> Hiển thị kết quả tất cả các nhóm / HS (chế độ Tivi)
           </button>
         </div>
 
@@ -468,7 +468,7 @@ export const AssignmentResults: React.FC<Props> = ({
           </button>
           <button type="button" className={btn.small} onClick={toggleOpen}>
             {isOpen ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}{' '}
-            {isOpen ? 'Khoá nhận bài' : 'Mở lại nhận bài'}
+            {isOpen ? 'Khóa nhận bài' : 'Mở lại nhận bài'}
           </button>
           <button type="button" className={btn.small} onClick={exportCsv} disabled={!students}>
             <Download className="h-3.5 w-3.5" /> Xuất CSV
@@ -479,7 +479,7 @@ export const AssignmentResults: React.FC<Props> = ({
             onClick={() => void copyForGoogleSheets(false)}
             disabled={!students}
           >
-            <ClipboardCopy className="h-3.5 w-3.5 text-emerald-700" /> Copy dán Google Sheets
+            <ClipboardCopy className="h-3.5 w-3.5 text-emerald-700" /> Sao chép dán Google Sheets
           </button>
           <button
             type="button"
@@ -489,14 +489,14 @@ export const AssignmentResults: React.FC<Props> = ({
             <CloudUpload className="h-3.5 w-3.5 text-sky-700" /> Đồng bộ Google Sheets
           </button>
           <button type="button" className={btn.danger} onClick={remove}>
-            <Trash2 className="h-3.5 w-3.5" /> Xoá bài giao
+            <Trash2 className="h-3.5 w-3.5" /> Xóa bài giao
           </button>
         </div>
 
         <p className="mt-3 text-sm text-slate-700">
           Đã nộp <strong>{submittedCount}</strong>/{rows.length} · Đạt phần trắc nghiệm (≥ {a.passingScore}%):{' '}
           <strong>{passedCount}</strong>
-          {!isOpen && <span className="ml-2 rounded bg-slate-200 px-2 py-0.5 text-xs font-bold">Đã khoá nhận bài</span>}
+          {!isOpen && <span className="ml-2 rounded bg-slate-200 px-2 py-0.5 text-xs font-bold">Đã khóa nhận bài</span>}
         </p>
 
         {/* Bảng cấu hình kết nối Google Sheets (Biện pháp 4) */}
@@ -504,14 +504,14 @@ export const AssignmentResults: React.FC<Props> = ({
           <div className="mt-4 space-y-3 rounded-xl border border-sky-200 bg-sky-50/70 p-4 text-xs animate-fade-slide">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="font-extrabold text-sky-950">
-                📊 Tích hợp Google Sheets (Chuẩn Biện pháp 4 — lưu & theo dõi tiến bộ qua nhiều đợt)
+                📊 Tích hợp Google Sheets (chuẩn Biện pháp 4 — lưu và theo dõi tiến bộ qua nhiều đợt)
               </p>
               <button
                 type="button"
                 className={btn.small}
                 onClick={() => void copyForGoogleSheets(true)}
               >
-                <ClipboardCopy className="h-3.5 w-3.5" /> Copy bản MÃ HÓA (HS01..) dán vào Sheets
+                <ClipboardCopy className="h-3.5 w-3.5" /> Sao chép bản mã hóa (HS01..) dán vào Sheets
               </button>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row">
@@ -534,12 +534,12 @@ export const AssignmentResults: React.FC<Props> = ({
             </div>
             <details className="rounded-lg border border-sky-200 bg-white p-2.5">
               <summary className="cursor-pointer font-bold text-sky-900">
-                Hướng dẫn cài đặt Google Sheets Webhook trong 1 phút (mở xem mã Apps Script)
+                Hướng dẫn cài đặt đồng bộ Google Sheets trong 1 phút (mở xem mã Apps Script)
               </summary>
               <ol className="mt-2 ml-4 list-decimal space-y-1 text-slate-700">
                 <li>Mở Google Sheets của thầy/cô → chọn <strong>Tiện ích mở rộng → Apps Script</strong>.</li>
                 <li>Xóa mã cũ, dán đoạn mã bên dưới → bấm <strong>Triển khai (Deploy) → Tùy chọn triển khai mới → Ứng dụng web</strong> (Ai có quyền truy cập: <em>Bất kỳ ai</em>).</li>
-                <li>Copy URL Web App dán vào ô phía trên và bấm <strong>Đẩy thẳng sang Google Sheets</strong>!</li>
+                <li>Sao chép đường dẫn ứng dụng web dán vào ô phía trên và bấm <strong>Đẩy thẳng sang Google Sheets</strong>.</li>
               </ol>
               <pre className="mt-2 overflow-x-auto rounded-lg bg-slate-900 p-2.5 text-[11px] text-emerald-300">
                 {GOOGLE_APPS_SCRIPT_TEMPLATE}
@@ -549,7 +549,7 @@ export const AssignmentResults: React.FC<Props> = ({
         )}
       </div>
 
-      {/* KHỐI AI PHÂN TÍCH KẾT QUẢ BTVN CHUẨN BIỆN PHÁP 4 (AI 3 · AI 4 · AI 6) */}
+      {/* Khối AI phân tích kết quả BTVN chuẩn Biện pháp 4 (AI 3 · AI 4 · AI 6) */}
       <div className="rounded-2xl border-2 border-indigo-200 bg-gradient-to-br from-indigo-50/70 via-white to-teal-50/70 p-4 shadow-xs md:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -558,10 +558,10 @@ export const AssignmentResults: React.FC<Props> = ({
             </span>
             <div>
               <h3 className="text-sm font-extrabold text-slate-900 md:text-base">
-                🤖 Phân tích Dữ liệu BTVN bằng AI (Chuẩn Biện pháp 4 — Tự động ẩn danh HS01..)
+                🤖 Phân tích dữ liệu BTVN bằng AI (chuẩn Biện pháp 4 — tự động ẩn danh HS01..)
               </h3>
               <p className="text-xs text-slate-600">
-                AI đọc toàn bộ câu sai & tự luận (đã mã hóa không gửi họ tên thật) → nhận diện lỗi sai phổ biến, đề xuất nội dung ôn tập & bài tập tiếp nối!
+                AI đọc toàn bộ câu sai và tự luận (đã mã hóa không gửi họ tên thật) → nhận diện lỗi sai phổ biến, đề xuất nội dung ôn tập và bài tập tiếp nối.
               </p>
             </div>
           </div>
@@ -578,7 +578,7 @@ export const AssignmentResults: React.FC<Props> = ({
               ) : (
                 <SearchCheck className="h-4 w-4" />
               )}
-              AI 3 & 4: Phân tích lỗi sai & Nội dung cần ôn
+              AI 3 & 4: Phân tích lỗi sai & nội dung cần ôn
             </button>
 
             <button
@@ -603,7 +603,7 @@ export const AssignmentResults: React.FC<Props> = ({
             <p className="text-sm font-extrabold text-teal-950">📊 {aiReport.summary}</p>
             {aiReport.errorClusters.length > 0 && (
               <div className="space-y-2">
-                <p className="font-extrabold uppercase text-rose-800">
+                <p className="font-extrabold text-rose-800">
                   🔍 AI 3 — Các cụm lỗi sai phổ biến học sinh hay gặp:
                 </p>
                 <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
@@ -629,12 +629,12 @@ export const AssignmentResults: React.FC<Props> = ({
 
             {aiReport.reviewTopics.length > 0 && (
               <div className="space-y-1.5 rounded-xl border border-amber-200 bg-amber-50/60 p-3">
-                <p className="font-extrabold uppercase text-amber-950">
+                <p className="font-extrabold text-amber-950">
                   📌 AI 4 — Nội dung cần ôn tập trọng tâm ở tiết tiếp theo:
                 </p>
                 {aiReport.reviewTopics.map((t, idx) => (
                   <div key={idx} className="rounded-lg bg-white p-2.5 text-slate-800">
-                    <span className="mr-1.5 rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-amber-950">
+                    <span className="mr-1.5 rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-950">
                       Ưu tiên {t.priority}
                     </span>
                     <strong>{t.topic}</strong> ({t.targetGroup}) → {t.suggestedAction}
@@ -672,7 +672,7 @@ export const AssignmentResults: React.FC<Props> = ({
                   onClick={handleLaunchFollowUpAssignment}
                   className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-emerald-700"
                 >
-                  <Send className="h-3.5 w-3.5" /> Duyệt & Tạo bài giao tiếp nối ngay
+                  <Send className="h-3.5 w-3.5" /> Duyệt & tạo bài giao tiếp nối ngay
                 </button>
               )}
             </div>
@@ -700,10 +700,10 @@ export const AssignmentResults: React.FC<Props> = ({
           <Spinner />
         ) : (
           <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+            <thead className="bg-slate-50 text-left text-xs font-bold text-slate-600">
               <tr>
                 <th className="px-3 py-2">STT</th>
-                <th className="px-3 py-2">Họ và tên / Nhóm</th>
+                <th className="px-3 py-2">Họ và tên / nhóm</th>
                 <th className="px-3 py-2">Trạm</th>
                 <th className="px-3 py-2">Nộp lúc</th>
                 <th className="px-3 py-2">Trắc nghiệm</th>
@@ -796,7 +796,7 @@ export const AssignmentResults: React.FC<Props> = ({
             >
               <div className="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-indigo-700 to-teal-600 px-6 py-4 text-white">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-indigo-100">
+                  <span className="text-xs font-bold tracking-wider text-indigo-100">
                     📺 Trình chiếu Tivi • Lớp {a.className} • Đã nộp {submittedCount}/{rows.length}
                   </span>
                   <h3 className="text-xl font-extrabold">{a.title}</h3>
@@ -909,7 +909,7 @@ export const AssignmentResults: React.FC<Props> = ({
             >
               <div className="flex items-center justify-between bg-gradient-to-r from-amber-500 to-orange-600 px-6 py-4 text-white">
                 <div>
-                  <span className="text-xs font-bold uppercase text-amber-100">
+                  <span className="text-xs font-bold text-amber-100">
                     🎤 Chữa bài đại diện trước lớp • {STATION_LABEL[spotlightRow.station]}
                   </span>
                   <h3 className="text-2xl font-extrabold">{spotlightRow.name}</h3>
@@ -1008,7 +1008,7 @@ const SubmissionDetail: React.FC<{
   };
 
   const retry = async () => {
-    if (!window.confirm(`Xoá bài nộp của ${sub.studentName} để em làm lại?`)) return;
+    if (!window.confirm(`Xóa bài nộp của ${sub.studentName} để em làm lại?`)) return;
     try {
       await allowRetry(sub.id);
       await onSaved();
@@ -1071,7 +1071,7 @@ const SubmissionDetail: React.FC<{
             className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1 text-xs font-extrabold text-white hover:bg-emerald-700 disabled:opacity-60"
           >
             {aiFbBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <MessageSquareHeart className="h-3.5 w-3.5" />}
-            {aiFbBusy ? 'AI đang đọc lỗi sai...' : 'AI Gợi ý phản hồi cá nhân hóa'}
+            {aiFbBusy ? 'AI đang đọc lỗi sai...' : 'AI gợi ý phản hồi cá nhân hóa'}
           </button>
         </div>
 
@@ -1100,7 +1100,7 @@ const SubmissionDetail: React.FC<{
               }
               className="mt-1 inline-flex items-center gap-1 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-teal-700"
             >
-              <CheckCircle2 className="h-3.5 w-3.5" /> Áp dụng vào ô nhận xét bên dưới (GV chỉnh sửa rồi Lưu)
+              <CheckCircle2 className="h-3.5 w-3.5" /> Áp dụng vào ô nhận xét bên dưới (GV chỉnh sửa rồi lưu)
             </button>
           </div>
         )}

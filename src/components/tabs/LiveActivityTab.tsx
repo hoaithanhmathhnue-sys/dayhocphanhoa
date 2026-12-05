@@ -256,8 +256,8 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
       <section className="overflow-hidden rounded-3xl border-2 border-teal-200 bg-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 px-5 py-3.5 text-white md:px-6">
           <div>
-            <span className="text-xs font-bold tracking-wider text-teal-100 uppercase">
-              Bước 3 • Tình huống Học tập Chung trên Màn hình Tương tác
+            <span className="text-xs font-bold tracking-wider text-teal-100">
+              Bước 3 • Tình huống học tập chung trên màn hình tương tác
             </span>
             <h2 className="text-lg font-extrabold md:text-xl">
               {lesson.lessonCode}: {lesson.title}
@@ -302,7 +302,7 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
               type="button"
               onClick={() =>
                 setSpotlightData({
-                  badgeText: `${lesson.lessonCode} • Câu hỏi Trung tâm`,
+                  badgeText: `${lesson.lessonCode} • Câu hỏi trung tâm`,
                   title: lesson.title,
                   mainContent: lesson.centralQuestion,
                   hints: [],
@@ -369,7 +369,7 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
 
           {/* Câu hỏi trung tâm */}
           <div className="rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-amber-50 to-yellow-50 p-4 md:p-5">
-            <p className="text-xs font-extrabold tracking-wider text-amber-800 uppercase">
+            <p className="text-xs font-extrabold tracking-wider text-amber-800">
               🎯 Câu hỏi khám phá chung cho cả lớp:
             </p>
             <p className="mt-1 text-lg font-extrabold text-slate-900 md:text-2xl">
@@ -379,15 +379,15 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
         </div>
       </section>
 
-      {/* KHỐI 2: CHẠY TRẠM PHÂN HÓA 3 MỨC (SGK → MR1 → MR2) & SHOW KẾT QUẢ CÁC NHÓM */}
+      {/* Khối 2: Chạy trạm phân hóa 3 mức & hiển thị kết quả các nhóm */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-lg font-extrabold text-slate-900 md:text-xl">
-              🏁 Trạm Học Tập Phân Hóa 3 Mức Độ (Câu 1 SGK · Câu 2 MR1 · Câu 3 MR2)
+              🏁 Trạm học tập phân hóa 3 mức độ (Câu 1 SGK · Câu 2 MR1 · Câu 3 MR2)
             </h3>
             <p className="text-xs text-slate-600 md:text-sm">
-              Mỗi nhóm hỗn hợp (Giỏi–Khá–TB) làm theo khả năng, HSG hỗ trợ giải đáp vướng mắc → GV Show kết quả tất cả các nhóm → Chọn 1 nhóm chữa bài → Chuyển Trạm tiếp theo.
+              Mỗi nhóm hỗn hợp (Giỏi – Khá – TB) làm theo khả năng, HSG hỗ trợ giải đáp vướng mắc → GV chiếu kết quả tất cả các nhóm → chọn 1 nhóm chữa bài → chuyển sang trạm tiếp theo.
             </p>
           </div>
 
@@ -401,7 +401,7 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                   : 'text-slate-700 hover:bg-slate-100'
               }`}
             >
-              🏁 Chạy từng Trạm tuần tự
+              🏁 Chạy từng trạm tuần tự
             </button>
             <button
               type="button"
@@ -412,12 +412,12 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                   : 'text-slate-700 hover:bg-slate-100'
               }`}
             >
-              Xem song song 3 Trạm
+              Xem song song 3 trạm
             </button>
           </div>
         </div>
 
-        {/* Thanh Tiến trình 3 Trạm khi ở chế độ tuần tự */}
+        {/* Thanh tiến trình 3 trạm khi ở chế độ tuần tự */}
         {flowMode === 'sequential' && (
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             {stations.map((tier, idx) => {
@@ -438,7 +438,7 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                   }`}
                 >
                   <div>
-                    <span className="text-[11px] font-bold uppercase opacity-90">
+                    <span className="text-[11px] font-bold opacity-90">
                       Trạm {idx + 1} / 3 {isDone ? '· ✓ Đã chữa xong' : isCurrent ? '· Đang thực hiện' : ''}
                     </span>
                     <p className="text-sm font-extrabold md:text-base">
@@ -503,7 +503,7 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                             hints: task.progressiveHints,
                           })
                         }
-                        title="Phóng to nhiệm vụ 3 mức của Trạm này lên Tivi"
+                        title="Phóng to nhiệm vụ 3 mức của trạm này lên Tivi"
                         className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 text-white transition hover:bg-white/30"
                       >
                         <Maximize2 className="h-4 w-4" />
@@ -604,7 +604,7 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                                   className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-50"
                                 >
                                   <Eye className="h-3.5 w-3.5 text-teal-600" />
-                                  {isAnsOpen ? 'Ẩn đáp án' : 'Chữa bài / Đáp án'}
+                                  {isAnsOpen ? 'Ẩn đáp án' : 'Chữa bài / đáp án'}
                                 </button>
                               </div>
 
@@ -629,7 +629,7 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                       <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5">
                         <div className="mb-2 flex items-center justify-between">
                           <span className="text-xs font-extrabold text-emerald-900">
-                            🧮 Bảng Tách Hàng Trực Quan (Chạm để xem từng số):
+                            🧮 Bảng tách hàng trực quan (chạm để xem từng số):
                           </span>
                           <button
                             type="button"
@@ -730,7 +730,7 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                     {tier === 'tang-toc' && lesson.situationItems.length >= 2 && (
                       <div className="rounded-xl border border-sky-200 bg-sky-50/50 p-3.5">
                         <p className="mb-2 text-xs font-extrabold text-sky-900">
-                          👆 Tương tác trên Tivi: Chạm lần lượt theo thứ tự từ LỚN NHẤT → BÉ NHẤT:
+                          👆 Tương tác trên Tivi: chạm lần lượt theo thứ tự từ lớn nhất → bé nhất:
                         </p>
                         <div className="flex flex-wrap gap-2">
                           {lesson.situationItems.map((item) => {
@@ -798,7 +798,7 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                       <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/50 p-3.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="inline-flex items-center gap-1 text-xs font-extrabold text-amber-950">
-                            <Ruler className="h-4 w-4 text-amber-700" /> Trục Số Tương Tác ({minLine} → {maxLine} {lesson.situationItems[0]?.unit || ''})
+                            <Ruler className="h-4 w-4 text-amber-700" /> Trục số tương tác ({minLine} → {maxLine} {lesson.situationItems[0]?.unit || ''})
                           </span>
                           <button
                             type="button"
@@ -931,7 +931,7 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-amber-800">
-                          💡 Gợi ý dẫn dắt chung của Trạm ({hintCount}/{task.progressiveHints.length}):
+                          💡 Gợi ý dẫn dắt chung của trạm ({hintCount}/{task.progressiveHints.length}):
                         </span>
                         {hintCount < task.progressiveHints.length && (
                           <button
@@ -980,8 +980,8 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-300 bg-emerald-50/70 p-4">
                           <p className="text-xs font-bold text-emerald-950 md:text-sm">
                             {tier === 'but-pha'
-                              ? '🎉 Đã hoàn thành cả 3 Trạm! Bấm để chuyển sang Bước 4: Bức tường Đa Cách Giải tổng hợp.'
-                              : `Sau khi Show kết quả các nhóm và chữa bài xong tại ${meta.name}, bấm để chuyển sang Trạm tiếp theo:`}
+                              ? '🎉 Đã hoàn thành cả 3 trạm! Bấm để chuyển sang Bước 4: Bức tường đa cách giải tổng hợp.'
+                              : `Sau khi hiển thị kết quả các nhóm và chữa bài xong tại ${meta.name}, bấm để chuyển sang trạm tiếp theo:`}
                           </p>
                           <button
                             type="button"
@@ -989,10 +989,10 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                             className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-2.5 text-sm font-extrabold text-white shadow-md transition hover:from-emerald-700 hover:to-teal-700"
                           >
                             {tier === 'khoi-hanh'
-                              ? '✅ Chốt Khởi Hành → Sang Trạm Tăng Tốc'
+                              ? '✅ Chốt trạm Khởi hành → Sang trạm Tăng tốc'
                               : tier === 'tang-toc'
-                                ? '✅ Chốt Tăng Tốc → Sang Trạm Bứt Phá'
-                                : '✅ Hoàn thành 3 Trạm → Sang Bước 4 Đa Cách Giải'}
+                                ? '✅ Chốt trạm Tăng tốc → Sang trạm Bứt phá'
+                                : '✅ Hoàn thành 3 trạm → Sang Bước 4: Đa cách giải'}
                             <ArrowRight className="h-4 w-4" />
                           </button>
                         </div>
@@ -1022,10 +1022,10 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
             </div>
             <div>
               <h3 className="text-base font-extrabold text-slate-900 md:text-lg">
-                📊 Live Dashboard Theo Dõi Tiến Độ Học Tập Real-time
+                📊 Bảng theo dõi tiến độ học tập trực tiếp
               </h3>
               <p className="text-xs text-slate-600">
-                Giáo viên đi quan sát lớp và chạm 1-click vào tên học sinh trên màn hình để cập nhật trạng thái tức thời.
+                Giáo viên đi quan sát lớp và chạm 1 lần vào tên học sinh trên màn hình để cập nhật trạng thái tức thời.
               </p>
             </div>
           </div>
@@ -1043,7 +1043,7 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
               <Sparkles className="h-4 w-4" />
               {isSimulatingLive
                 ? '⏹ Dừng mô phỏng tiến độ'
-                : '▶ Mô phỏng Tiến độ Real-time (Demo)'}
+                : '▶ Mô phỏng tiến độ trực tiếp (thử nghiệm)'}
             </button>
           </div>
         </div>
@@ -1120,7 +1120,7 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                         key={hs.id}
                         type="button"
                         onClick={() => onCycleStudentStatus(hs.id)}
-                        title={`${hs.name}: ${st.label} (Chạm để chuyển trạng thái)`}
+                        title={`${hs.name}: ${st.label} (chạm để chuyển trạng thái)`}
                         className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold transition ${st.pillClass}`}
                       >
                         <span>{st.icon}</span>
@@ -1136,7 +1136,7 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                     onClick={() => onSetStationStatusAll(tier, 'completed')}
                     className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:underline"
                   >
-                    <CheckCircle2 className="h-3.5 w-3.5" /> Đánh dấu cả Trạm xong
+                    <CheckCircle2 className="h-3.5 w-3.5" /> Đánh dấu cả trạm xong
                   </button>
                 </div>
               </div>

@@ -167,23 +167,23 @@ describe('Tích hợp UI: 6 Năng lực AI, Quản lý nhiều lớp & Tiến tr
     });
 
     // Thanh tổng quan 6 năng lực AI sư phạm
-    expect(container.textContent).toContain('6 Năng lực AI Sư phạm');
+    expect(container.textContent).toContain('6 năng lực AI sư phạm');
 
-    // Bước 3 mặc định: Tiến trình tuần tự từng Trạm + 3 câu hỏi phân hóa + Bảng kết quả các nhóm
+    // Bước 3 mặc định: tiến trình tuần tự từng trạm + 3 câu hỏi phân hóa + bảng kết quả các nhóm
     expect(container.textContent).toContain('Câu 1');
     expect(container.textContent).toContain('Câu 2');
     expect(container.textContent).toContain('Câu 3');
-    expect(container.textContent).toContain('Show kết quả tất cả các nhóm');
-    expect(container.textContent).toContain('Chốt Khởi Hành → Sang Trạm Tăng Tốc');
+    expect(container.textContent).toContain('Hiển thị kết quả tất cả các nhóm');
+    expect(container.textContent).toContain('Chốt trạm Khởi hành → Sang trạm Tăng tốc');
 
-    // Chuyển sang Bước 1: Quản lý nhiều lớp, nút xóa HS & chia nhóm hỗn hợp Giỏi-Khá-TB + AI 2
+    // Chuyển sang Bước 1: quản lý nhiều lớp, nút xóa HS & chia nhóm hỗn hợp Giỏi – Khá – TB + AI 2
     const navButtons = Array.from(container.querySelectorAll<HTMLButtonElement>('nav button'));
     act(() => {
       navButtons[0].click();
     });
     expect(container.textContent).toContain('Thêm lớp khác');
     expect(container.textContent).toContain('Xóa hết HS');
-    expect(container.textContent).toContain('Chia ngẫu nhiên Giỏi–Khá–TB');
+    expect(container.textContent).toContain('Chia ngẫu nhiên Giỏi – Khá – TB');
     expect(container.textContent).toContain('AI 2');
 
     // Chuyển sang Bước 2: AI 1 tự tạo câu hỏi & nhập file Word .docx

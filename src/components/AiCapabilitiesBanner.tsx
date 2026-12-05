@@ -43,8 +43,8 @@ export const AiCapabilitiesBanner: React.FC<AiCapabilitiesBannerProps> = ({
     },
     {
       num: 'AI 2',
-      title: 'Phân tích dữ liệu & Đề xuất nhóm',
-      desc: 'Ẩn danh dữ liệu HS, phân tích nhu cầu học tập & đề xuất nhóm hỗn hợp Giỏi–Khá–TB hoặc 3 Trạm.',
+      title: 'Phân tích dữ liệu & đề xuất nhóm',
+      desc: 'Ẩn danh dữ liệu HS, phân tích nhu cầu học tập và đề xuất nhóm hỗn hợp Giỏi – Khá – TB hoặc 3 trạm.',
       where: 'Bước 1',
       icon: <Users className="h-4 w-4 text-sky-700" />,
       onClick: () => onJumpToTab('step-1'),
@@ -67,7 +67,7 @@ export const AiCapabilitiesBanner: React.FC<AiCapabilitiesBannerProps> = ({
     },
     {
       num: 'AI 5',
-      title: 'Giải thích & Phản hồi theo lỗi từng HS',
+      title: 'Giải thích & phản hồi theo lỗi từng HS',
       desc: 'Sinh lời giải thích trực quan đánh đúng chỗ hiểu nhầm và nhận xét khích lệ cho từng em.',
       where: 'Bước 3 · Bước 5 · BTVN',
       icon: <MessageSquareHeart className="h-4 w-4 text-emerald-700" />,
@@ -85,7 +85,7 @@ export const AiCapabilitiesBanner: React.FC<AiCapabilitiesBannerProps> = ({
 
   return (
     <section
-      aria-label="6 năng lực Trí tuệ nhân tạo sư phạm"
+      aria-label="6 năng lực trí tuệ nhân tạo sư phạm"
       className="mx-auto mt-3 max-w-7xl px-4 md:px-6"
     >
       <div className="rounded-2xl border border-indigo-200/80 bg-gradient-to-r from-indigo-50/90 via-white to-teal-50/90 px-4 py-2.5 shadow-2xs">
@@ -96,10 +96,10 @@ export const AiCapabilitiesBanner: React.FC<AiCapabilitiesBannerProps> = ({
             </span>
             <div>
               <p className="text-xs font-extrabold text-slate-900 md:text-sm">
-                Trung tâm 6 Năng lực AI Sư phạm (Nổi bật bản chất Trí tuệ nhân tạo — Biện pháp 3)
+                Trung tâm 6 năng lực AI sư phạm (nổi bật bản chất trí tuệ nhân tạo — Biện pháp 3)
               </p>
               <p className="text-[11px] text-slate-600">
-                AI phân tích ẩn danh & đề xuất sư phạm · Giáo viên thẩm định & quyết định — không chỉ là trình chiếu công nghệ.
+                AI phân tích ẩn danh và đề xuất sư phạm · giáo viên thẩm định và quyết định — không chỉ là trình chiếu công nghệ.
               </p>
             </div>
           </div>

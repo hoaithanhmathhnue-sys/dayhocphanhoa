@@ -56,7 +56,7 @@ export const Header: React.FC<HeaderProps> = ({
               <AuthorButton compact />
             </div>
             <p className="text-xs text-slate-600">
-              Điều phối dạy học phân hóa trên lớp (1 Máy tính GV + Màn hình tương tác/Tivi)
+              Điều phối dạy học phân hóa trên lớp (1 máy tính GV + màn hình tương tác/Tivi)
             </p>
           </div>
         </div>
@@ -75,7 +75,7 @@ export const Header: React.FC<HeaderProps> = ({
             >
               {lessons.map((l) => (
                 <option key={l.id} value={l.id}>
-                  {l.lessonCode}: {l.title} {l.isApprovedByTeacher ? '✓' : '(Chờ GV duyệt)'}
+                  {l.lessonCode}: {l.title} {l.isApprovedByTeacher ? '✓' : '(chờ GV duyệt)'}
                 </option>
               ))}
             </select>
@@ -93,7 +93,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Thư viện bài học: thêm, sửa, sao lưu, chia sẻ bài */}
           <a
             href="#/bai-hoc"
-            title="Thêm bài mới (tự soạn hoặc bằng AI), sửa, nhân bản, xoá, xuất/nhập tệp bài học"
+            title="Thêm bài mới (tự soạn hoặc bằng AI), sửa, nhân bản, xóa, xuất/nhập tệp bài học"
             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100 md:text-sm"
           >
             <Library className="h-4 w-4 text-teal-600" />
@@ -110,12 +110,12 @@ export const Header: React.FC<HeaderProps> = ({
             <span>Giao bài online</span>
           </a>
 
-          {/* Chế độ Màn hình Tivi */}
+          {/* Chế độ màn hình Tivi */}
           <button
             type="button"
             onClick={onToggleTvMode}
             aria-pressed={tvMode}
-            title="Chế độ trình chiếu Tivi: Phóng to cỡ chữ cho học sinh cuối lớp & ẩn ghi chú riêng của giáo viên"
+            title="Chế độ trình chiếu Tivi: phóng to cỡ chữ cho học sinh cuối lớp và ẩn ghi chú riêng của giáo viên"
             className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition md:text-sm ${
               tvMode
                 ? 'border-indigo-600 bg-indigo-600 text-white shadow-md'
@@ -123,10 +123,10 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
           >
             {tvMode ? <Tv className="h-4 w-4" /> : <Monitor className="h-4 w-4" />}
-            <span>{tvMode ? 'Đang bật Chế độ Tivi' : 'Chế độ Tivi'}</span>
+            <span>{tvMode ? 'Đang bật chế độ Tivi' : 'Chế độ Tivi'}</span>
           </button>
 
-          {/* Nút Cài đặt API Key */}
+          {/* Nút cài đặt API Key */}
           <button
             type="button"
             onClick={onOpenApiModal}
@@ -146,7 +146,7 @@ export const Header: React.FC<HeaderProps> = ({
                 ? `${provider === 'agent-platform' ? 'Agent' : 'Gemini'}: ${activeModel}`
                 : 'Cấu hình API Key'}
             </span>
-            <span className="xl:hidden">{hasApiKey ? 'AI Sẵn sàng' : 'Nhập API Key'}</span>
+            <span className="xl:hidden">{hasApiKey ? 'AI sẵn sàng' : 'Nhập API Key'}</span>
           </button>
         </div>
       </div>

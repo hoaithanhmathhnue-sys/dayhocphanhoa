@@ -45,7 +45,7 @@ describe('Kiểm tra và chuẩn hoá bài học', () => {
     const c = checkLesson(newBlankLesson());
     expect(c.errors).toContain('Chưa nhập số hiệu bài (ví dụ: Bài 24).');
     expect(c.errors).toContain('Chưa nhập tên bài.');
-    expect(c.warnings.some((w) => w.includes('Trạm Khởi Hành: chưa có nhiệm vụ'))).toBe(true);
+    expect(c.warnings.some((w) => w.includes('Trạm Khởi hành: chưa có nhiệm vụ'))).toBe(true);
     expect(c.warnings.some((w) => w.includes('chưa có câu luyện tập'))).toBe(true);
   });
 
@@ -64,13 +64,13 @@ describe('Kiểm tra và chuẩn hoá bài học', () => {
     l.practiceQuestions[1].options = ['2', '2', '3'];
     l.practiceQuestions[1].correctAnswer = '3';
     const e = checkLesson(l).errors;
-    expect(e.some((x) => x.includes('Trạm Khởi Hành, câu luyện tập 1: chưa chọn đáp án đúng'))).toBe(true);
-    expect(e.some((x) => x.includes('Trạm Tăng Tốc, câu luyện tập 1: có phương án trùng nhau'))).toBe(true);
+    expect(e.some((x) => x.includes('Trạm Khởi hành, câu luyện tập 1: chưa chọn đáp án đúng'))).toBe(true);
+    expect(e.some((x) => x.includes('Trạm Tăng tốc, câu luyện tập 1: có phương án trùng nhau'))).toBe(true);
   });
 
-  it('chuẩn hoá dữ liệu lạ (thiếu trường, sai kiểu) mà không lỗi', () => {
+  it('chuẩn hóa dữ liệu lạ (thiếu trường, sai kiểu) mà không lỗi', () => {
     const l = sanitizeLesson({ title: 'X', lessonCode: 'Bài 1', practiceQuestions: [{ text: 'a', station: 'sai', options: [1, 2], correctAnswer: 1 }] });
-    expect(l.stationTasks['but-pha'].stationName).toBe('Trạm Bứt Phá');
+    expect(l.stationTasks['but-pha'].stationName).toBe('Trạm Bứt phá');
     expect(l.practiceQuestions[0].station).toBe('tang-toc');
     expect(l.practiceQuestions[0].options).toEqual(['1', '2']);
     expect(l.passingScore).toBe(75);

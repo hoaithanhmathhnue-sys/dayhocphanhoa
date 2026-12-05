@@ -23,7 +23,7 @@ export const PinSlips: React.FC<{ slips: PinSlip[]; link: string; onClose: () =>
     <div className="print-area grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {slips.map((s) => (
         <div key={`${s.number}-${s.pin}`} className="slip rounded-xl border-2 border-dashed border-slate-400 bg-white p-4">
-          <p className="text-xs font-bold uppercase text-slate-500">Phiếu đăng nhập làm bài · {s.className}</p>
+          <p className="text-xs font-bold text-slate-500">Phiếu đăng nhập làm bài · {s.className}</p>
           <p className="mt-1 text-lg font-extrabold text-slate-900">{s.name}</p>
           <table className="mt-2 w-full text-sm">
             <tbody>

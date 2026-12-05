@@ -60,7 +60,7 @@ const QUICK_TOAN5_PRESETS = [
     objectives:
       'Biết cách tìm tỉ số phần trăm của hai số và vận dụng tính tỉ lệ cây trồng sống tốt hoặc tỉ lệ hoàn thành kế hoạch nhỏ.',
     contextIdea:
-      'Phong trào Kế hoạch nhỏ của 3 Tổ lớp 5A thu gom giấy vụn so với chỉ tiêu đề ra.',
+      'Phong trào Kế hoạch nhỏ của 3 tổ lớp 5A thu gom giấy vụn so với chỉ tiêu đề ra.',
   },
 ];
 
@@ -107,7 +107,7 @@ export const AiLessonStudioTab: React.FC<AiLessonStudioTabProps> = ({
       return;
     }
     if (!title.trim() || !objectivesInput.trim()) {
-      setErrorMsg('Vui lòng nhập Tên bài học và Yêu cầu cần đạt trước khi gọi AI.');
+      setErrorMsg('Vui lòng nhập tên bài học và yêu cầu cần đạt trước khi gọi AI.');
       return;
     }
 
@@ -320,7 +320,7 @@ export const AiLessonStudioTab: React.FC<AiLessonStudioTabProps> = ({
               </div>
               <div>
                 <h2 className="text-lg font-extrabold text-slate-900">
-                  Bước 2: Xưởng AI Thiết Kế Bài Dạy Phân Hóa
+                  Bước 2: Xưởng AI thiết kế bài dạy phân hóa
                 </h2>
                 <p className="text-xs text-slate-600">
                   Từ 1 yêu cầu cần đạt chung → Gemini sinh tình huống & 3 gói nhiệm vụ
@@ -421,24 +421,24 @@ export const AiLessonStudioTab: React.FC<AiLessonStudioTabProps> = ({
                 {isGenerating ? (
                   <>
                     <Loader2 className="h-5 w-5 animate-spin" />
-                    Đang thiết kế tình huống & câu hỏi 3 Trạm...
+                    Đang thiết kế tình huống & câu hỏi 3 trạm...
                   </>
                 ) : (
                   <>
                     <Sparkles className="h-5 w-5" />
-                    Gemini AI Thiết kế Kịch bản Phân hóa 3 Trạm
+                    Gemini AI thiết kế kịch bản phân hóa 3 trạm
                   </>
                 )}
               </button>
             </div>
           </div>
 
-          {/* THẺ AI 1: AI TỰ TẠO CÂU HỎI THEO YÊU CẦU & NHẬP FILE WORD (.DOCX) */}
+          {/* Thẻ AI 1: Tự tạo câu hỏi theo yêu cầu & nhập file Word (.docx) */}
           <div className="rounded-2xl border-2 border-indigo-200 bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <h3 className="flex items-center gap-1.5 text-base font-extrabold text-indigo-950">
-                  <Sparkles className="h-4 w-4 text-amber-500" /> AI 1: Tự Tạo Câu Hỏi Theo Yêu Cầu
+                  <Sparkles className="h-4 w-4 text-amber-500" /> AI 1: Tự tạo câu hỏi theo yêu cầu
                 </h3>
                 <p className="text-xs text-slate-600">
                   Áp dụng trực tiếp cho bài đang mở: <strong>{activeLesson.lessonCode}</strong>
@@ -478,9 +478,9 @@ export const AiLessonStudioTab: React.FC<AiLessonStudioTabProps> = ({
                     onChange={(e) => setCustomTargetStation(e.target.value as StationTier)}
                     className="mt-1 min-h-[40px] w-full rounded-xl border border-slate-300 bg-white px-2.5 text-xs font-bold"
                   >
-                    <option value="khoi-hanh">🌱 Trạm Khởi Hành</option>
-                    <option value="tang-toc">🚀 Trạm Tăng Tốc</option>
-                    <option value="but-pha">🌟 Trạm Bứt Phá</option>
+                    <option value="khoi-hanh">🌱 Trạm Khởi hành</option>
+                    <option value="tang-toc">🚀 Trạm Tăng tốc</option>
+                    <option value="but-pha">🌟 Trạm Bứt phá</option>
                   </select>
                 </label>
 
@@ -492,7 +492,7 @@ export const AiLessonStudioTab: React.FC<AiLessonStudioTabProps> = ({
                     className="mt-1 min-h-[40px] w-full rounded-xl border border-slate-300 bg-white px-2.5 text-xs font-bold"
                   >
                     <option value="leveled-3">3 câu 3 mức (SGK → MR1 → MR2)</option>
-                    <option value="mcq">3 câu Trắc nghiệm + Giải thích</option>
+                    <option value="mcq">3 câu trắc nghiệm + giải thích</option>
                   </select>
                 </label>
               </div>
@@ -516,7 +516,7 @@ export const AiLessonStudioTab: React.FC<AiLessonStudioTabProps> = ({
                 ) : (
                   <Sparkles className="h-4 w-4 text-amber-300" />
                 )}
-                {customBusy ? 'AI đang soạn câu hỏi theo yêu cầu...' : 'AI Tạo câu hỏi theo yêu cầu của GV'}
+                {customBusy ? 'AI đang soạn câu hỏi theo yêu cầu...' : 'AI tạo câu hỏi theo yêu cầu của GV'}
               </button>
 
               {customNotice && (
@@ -536,7 +536,7 @@ export const AiLessonStudioTab: React.FC<AiLessonStudioTabProps> = ({
                       onClick={handleApplyDraftLeveled}
                       className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-extrabold text-white hover:bg-emerald-700"
                     >
-                      <Plus className="h-3.5 w-3.5" /> Duyệt & Gắn vào {STATION_META[customTargetStation].name}
+                      <Plus className="h-3.5 w-3.5" /> Duyệt & gắn vào {STATION_META[customTargetStation].name}
                     </button>
                   </div>
                   {draftLeveled.map((q) => (
@@ -562,7 +562,7 @@ export const AiLessonStudioTab: React.FC<AiLessonStudioTabProps> = ({
                       onClick={handleApplyDraftMcqs}
                       className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-extrabold text-white hover:bg-emerald-700"
                     >
-                      <Plus className="h-3.5 w-3.5" /> Duyệt & Thêm vào bài học
+                      <Plus className="h-3.5 w-3.5" /> Duyệt & thêm vào bài học
                     </button>
                   </div>
                   {draftMcqs.map((q, idx) => (
@@ -590,10 +590,10 @@ export const AiLessonStudioTab: React.FC<AiLessonStudioTabProps> = ({
                 <Edit3 className="h-5 w-5 text-amber-600" />
                 <div>
                   <h3 className="text-base font-extrabold text-slate-900 md:text-lg">
-                    Bàn Thẩm định & Điều chỉnh của Giáo viên: {activeLesson.lessonCode} — {activeLesson.title}
+                    Bàn thẩm định & điều chỉnh của giáo viên: {activeLesson.lessonCode} — {activeLesson.title}
                   </h3>
                   <p className="text-xs text-slate-600">
-                    Giáo viên giữ vai trò chủ đạo kiểm tra nội dung AI trước khi chiếu lên Màn hình Tivi lớp học.
+                    Giáo viên giữ vai trò chủ đạo kiểm tra nội dung AI trước khi chiếu lên màn hình Tivi lớp học.
                   </p>
                 </div>
               </div>
@@ -611,7 +611,7 @@ export const AiLessonStudioTab: React.FC<AiLessonStudioTabProps> = ({
                   </>
                 ) : (
                   <>
-                    <ShieldAlert className="h-4 w-4" /> Bản nháp AI — Chờ GV duyệt
+                    <ShieldAlert className="h-4 w-4" /> Bản nháp AI — chờ GV duyệt
                   </>
                 )}
               </span>
@@ -657,7 +657,7 @@ export const AiLessonStudioTab: React.FC<AiLessonStudioTabProps> = ({
                       </div>
 
                       <label className="mb-1 block text-xs font-semibold text-slate-600">
-                        Nhiệm vụ giao riêng cho Trạm:
+                        Nhiệm vụ giao riêng cho trạm:
                       </label>
                       <textarea
                         rows={2}
@@ -667,7 +667,7 @@ export const AiLessonStudioTab: React.FC<AiLessonStudioTabProps> = ({
                       />
 
                       <label className="mb-1 block text-xs font-semibold text-slate-600">
-                        Gợi ý mở khóa từng bước (mỗi dòng 1 bước — đảm bảo KHÔNG ghi sẵn đáp án cuối):
+                        Gợi ý mở khóa từng bước (mỗi dòng 1 bước — đảm bảo không ghi sẵn đáp án cuối):
                       </label>
                       <textarea
                         rows={2}
@@ -687,7 +687,7 @@ export const AiLessonStudioTab: React.FC<AiLessonStudioTabProps> = ({
                   className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 px-6 py-3 text-sm font-extrabold text-white shadow-md transition hover:from-amber-600 hover:to-orange-700"
                 >
                   <Send className="h-4 w-4" />
-                  Duyệt Kịch Bản & Phát Nhiệm Vụ Lên Màn Hình Tivi (Sang Bước 3)
+                  Duyệt kịch bản & phát nhiệm vụ lên màn hình Tivi (sang Bước 3)
                 </button>
               </div>
             </div>

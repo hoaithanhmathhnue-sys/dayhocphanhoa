@@ -57,19 +57,19 @@ export const STATION_META: Record<
   }
 > = {
   'khoi-hanh': {
-    name: 'Trạm Khởi Hành',
+    name: 'Trạm Khởi hành',
     emoji: '🌱',
-    shortDesc: 'Tiếp cận trực quan • Gợi ý từng bước',
-    pedagogyFocus: 'Hỗ trợ học sinh nắm chắc kiến thức nền qua mô hình trực quan & câu hỏi dẫn dắt',
+    shortDesc: 'Tiếp cận trực quan • gợi ý từng bước',
+    pedagogyFocus: 'Hỗ trợ học sinh nắm chắc kiến thức nền qua mô hình trực quan và câu hỏi dẫn dắt',
     badgeBg: 'bg-emerald-100 text-emerald-800 border-emerald-300',
     cardBorder: 'border-emerald-300',
     headerGradient: 'from-emerald-600 to-teal-600',
     accentText: 'text-emerald-700',
   },
   'tang-toc': {
-    name: 'Trạm Tăng Tốc',
+    name: 'Trạm Tăng tốc',
     emoji: '🚀',
-    shortDesc: 'Tự khám phá • Vận dụng quy tắc',
+    shortDesc: 'Tự khám phá • vận dụng quy tắc',
     pedagogyFocus: 'Học sinh chủ động xác định dữ kiện, giải thích và bảo vệ cách làm',
     badgeBg: 'bg-sky-100 text-sky-800 border-sky-300',
     cardBorder: 'border-sky-300',
@@ -77,10 +77,10 @@ export const STATION_META: Record<
     accentText: 'text-sky-700',
   },
   'but-pha': {
-    name: 'Trạm Bứt Phá',
+    name: 'Trạm Bứt phá',
     emoji: '🌟',
-    shortDesc: 'Đa cách giải • Mở rộng thực tiễn',
-    pedagogyFocus: 'Thử thách biểu diễn trục số, đổi đơn vị, thay đổi dữ kiện & sáng tạo đề toán mới',
+    shortDesc: 'Đa cách giải • mở rộng thực tiễn',
+    pedagogyFocus: 'Thử thách biểu diễn trục số, đổi đơn vị, thay đổi dữ kiện và sáng tạo đề toán mới',
     badgeBg: 'bg-amber-100 text-amber-900 border-amber-300',
     cardBorder: 'border-amber-300',
     headerGradient: 'from-amber-500 to-orange-600',
@@ -99,7 +99,7 @@ export const STATUS_META: Record<
   }
 > = {
   working: {
-    label: 'Đang suy nghĩ / Thảo luận',
+    label: 'Đang suy nghĩ / thảo luận',
     shortLabel: 'Đang làm',
     icon: '⏳',
     pillClass: 'bg-sky-100 text-sky-800 border-sky-300',

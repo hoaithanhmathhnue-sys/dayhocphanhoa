@@ -126,7 +126,7 @@ export const ClassManager: React.FC<Props> = ({ user, classes, onClassesChanged,
   };
 
   const handleRemove = async (st: StudentDoc) => {
-    if (!window.confirm(`Xoá ${st.name} khỏi lớp? Học sinh này sẽ không đăng nhập được nữa (bài đã nộp vẫn được giữ).`)) return;
+    if (!window.confirm(`Xóa ${st.name} khỏi lớp? Học sinh này sẽ không đăng nhập được nữa (bài đã nộp vẫn được giữ).`)) return;
     setBusy(`rm:${st.uid}`);
     try {
       await removeStudent(st);
@@ -142,7 +142,7 @@ export const ClassManager: React.FC<Props> = ({ user, classes, onClassesChanged,
     if (!cls) return;
     if (
       !window.confirm(
-        `Xoá lớp "${cls.name}" (${cls.code}) cùng toàn bộ tài khoản học sinh trong lớp này? Không thể hoàn tác.`,
+        `Xóa lớp "${cls.name}" (${cls.code}) cùng toàn bộ tài khoản học sinh trong lớp này? Không thể hoàn tác.`,
       )
     )
       return;
@@ -163,10 +163,10 @@ export const ClassManager: React.FC<Props> = ({ user, classes, onClassesChanged,
       name: `Nhóm ${idx + 1}`,
       station,
     }));
-    setImportLabel(`(${count} tài khoản Nhóm dùng chung thiết bị trên lớp)`);
+    setImportLabel(`(${count} tài khoản nhóm dùng chung thiết bị trên lớp)`);
     setLocalImport(entries);
     setNotice(
-      `Đã chuẩn bị ${count} tài khoản Nhóm (Nhóm 1 → Nhóm ${count}) để mỗi nhóm dùng 1 máy tính bảng/điện thoại làm bài trên lớp. Bấm "Tạo tài khoản và in phiếu PIN" để cấp mã!`,
+      `Đã chuẩn bị ${count} tài khoản nhóm (Nhóm 1 → Nhóm ${count}) để mỗi nhóm dùng 1 máy tính bảng/điện thoại làm bài trên lớp. Bấm "Tạo tài khoản và in phiếu PIN" để cấp mã.`,
     );
   };
 
@@ -228,18 +228,18 @@ export const ClassManager: React.FC<Props> = ({ user, classes, onClassesChanged,
         <ErrorBox msg={err} onClose={() => setErr(null)} />
         {!cls ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-            Chọn hoặc tạo một lớp để quản lí học sinh.
+            Chọn hoặc tạo một lớp để quản lý học sinh.
           </div>
         ) : (
           <>
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-200 bg-white p-4 shadow-xs">
               <div>
-                <p className="text-xs font-bold uppercase text-slate-500">Lớp</p>
+                <p className="text-xs font-bold text-slate-500">Lớp</p>
                 <p className="text-xl font-extrabold text-slate-900">{cls.name}</p>
               </div>
               <div className="flex items-center gap-3 text-right">
                 <div>
-                  <p className="text-xs font-bold uppercase text-slate-500">Mã lớp</p>
+                  <p className="text-xs font-bold text-slate-500">Mã lớp</p>
                   <p className="font-mono text-2xl font-extrabold tracking-widest text-teal-700">{cls.code}</p>
                 </div>
                 <button
@@ -247,9 +247,9 @@ export const ClassManager: React.FC<Props> = ({ user, classes, onClassesChanged,
                   className={btn.danger}
                   disabled={Boolean(busy)}
                   onClick={() => void handleDeleteClass()}
-                  title="Xoá lớp học này"
+                  title="Xóa lớp học này"
                 >
-                  <Trash2 className="h-3.5 w-3.5" /> Xoá lớp
+                  <Trash2 className="h-3.5 w-3.5" /> Xóa lớp
                 </button>
               </div>
             </div>
@@ -263,7 +263,7 @@ export const ClassManager: React.FC<Props> = ({ user, classes, onClassesChanged,
                   Sẽ thêm <strong>{localImport.length}</strong> học sinh {importLabel} (giữ nguyên trạm của từng em; em nào chưa ghi trạm xếp vào {STATION_LABEL[station]}).
                   <span className="mt-1 block text-xs text-slate-600">{localImport.map((e) => e.name).join(', ')}</span>
                   <button type="button" className="ml-2 text-xs font-bold text-teal-800 underline" onClick={() => setLocalImport(null)}>
-                    Huỷ
+                    Hủy
                   </button>
                 </div>
               ) : (
@@ -306,14 +306,14 @@ export const ClassManager: React.FC<Props> = ({ user, classes, onClassesChanged,
                       className={btn.small}
                       onClick={() => handlePrepareGroupAccounts(4)}
                     >
-                      👥 Tạo nhanh 4 tài khoản Nhóm (làm nhóm trên lớp)
+                      👥 Tạo nhanh 4 tài khoản nhóm (làm nhóm trên lớp)
                     </button>
                     <button
                       type="button"
                       className={btn.small}
                       onClick={() => handlePrepareGroupAccounts(6)}
                     >
-                      👥 Tạo nhanh 6 tài khoản Nhóm
+                      👥 Tạo nhanh 6 tài khoản nhóm
                     </button>
                     <ClassFileUpload
                       onError={(m) => setErr(m)}
@@ -352,7 +352,7 @@ export const ClassManager: React.FC<Props> = ({ user, classes, onClassesChanged,
                 <p className="p-6 text-center text-sm text-slate-500">Lớp chưa có học sinh.</p>
               ) : (
                 <table className="w-full text-sm">
-                  <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+                  <thead className="bg-slate-50 text-left text-xs font-bold text-slate-600">
                     <tr>
                       <th className="px-3 py-2">STT</th>
                       <th className="px-3 py-2">Họ và tên</th>

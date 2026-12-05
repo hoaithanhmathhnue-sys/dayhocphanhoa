@@ -3,9 +3,9 @@ import type { DifferentiatedLesson, Question, StationTier } from '../types/educa
 
 export const STATIONS: StationTier[] = ['khoi-hanh', 'tang-toc', 'but-pha'];
 export const STATION_LABEL: Record<StationTier, string> = {
-  'khoi-hanh': 'Trạm Khởi Hành',
-  'tang-toc': 'Trạm Tăng Tốc',
-  'but-pha': 'Trạm Bứt Phá',
+  'khoi-hanh': 'Trạm Khởi hành',
+  'tang-toc': 'Trạm Tăng tốc',
+  'but-pha': 'Trạm Bứt phá',
 };
 export const STATION_EMOJI: Record<StationTier, string> = {
   'khoi-hanh': '🌱',

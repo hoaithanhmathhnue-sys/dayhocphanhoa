@@ -59,7 +59,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
             prompt: 'Giữa hai số 0 và 1 có bao nhiêu số thập phân? Hãy giải thích vì sao.',
             hint: 'Ngoài các số phần mười (0,1; 0,2; ...), còn có các số phần trăm (0,01; 0,02; ...), phần nghìn (0,001; ...) và có thể chia nhỏ mãi không?',
             expectedAnswer:
-              'Giữa hai số 0 và 1 có VÔ SỐ số thập phân (vì có thể chia nhỏ đoạn từ 0 đến 1 thành 10 phần, 100 phần, 1 000 phần, 10 000 phần... không dừng lại).',
+              'Giữa hai số 0 và 1 có vô số số thập phân (vì có thể chia nhỏ đoạn từ 0 đến 1 thành 10 phần, 100 phần, 1 000 phần, 10 000 phần... không dừng lại).',
             peerSupportTip:
               'HSG dẫn dắt nhóm tự nêu ví dụ số phần trăm, phần nghìn nằm giữa 0 và 1 để cả nhóm tự rút ra kết luận.',
           },
@@ -88,7 +88,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
             prompt: 'Khi chuyển đổi số đo đại lượng, điều quan trọng nhất chúng ta cần xác định là gì?',
             hint: 'Trước khi đổi từ kg sang tấn hay từ m sang mm, em phải nhớ ngay dữ kiện gì giữa hai đơn vị đó?',
             expectedAnswer:
-              'Điều quan trọng nhất cần xác định là MỐI QUAN HỆ (số lần hơn kém: 10, 100 hay 1 000 lần) giữa hai đơn vị đo và chiều chuyển đổi (từ lớn sang bé hay từ bé sang lớn).',
+              'Điều quan trọng nhất cần xác định là mối quan hệ (số lần hơn kém: 10, 100 hay 1 000 lần) giữa hai đơn vị đo và chiều chuyển đổi (từ lớn sang bé hay từ bé sang lớn).',
             peerSupportTip:
               'HSG cho bạn so sánh hai ví dụ 1 cm = 10 mm và 1 m = 1 000 mm để tự rút ra quy tắc.',
           },
@@ -120,7 +120,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
             expectedAnswer:
               'a) 13,2 cm (phần nguyên là 13, phần thập phân là 2).\nb) 1,65 m (phần nguyên là 1, phần thập phân là 65).',
             peerSupportTip:
-              'HSG kiểm tra xem các bạn đã trả lời đủ cả 2 ý chưa: đổi số thập phân VÀ nêu phần nguyên, phần thập phân.',
+              'HSG kiểm tra xem các bạn đã trả lời đủ cả 2 ý chưa: đổi số thập phân và nêu phần nguyên, phần thập phân.',
           },
           {
             id: 'b10t1-bp-lv2',
@@ -139,7 +139,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
             level: 3,
             label: 'Câu 3 — Mở rộng mức 2',
             prompt:
-              'Hãy viết độ dài cái bút máy 132 mm dưới dạng MÉT (m) và tự nêu một số đo thực tế (chiều cao hoặc cân nặng của em) dưới dạng số thập phân, chỉ rõ phần nguyên và phần thập phân.',
+              'Hãy viết độ dài cái bút máy 132 mm dưới dạng mét (m) và tự nêu một số đo thực tế (chiều cao hoặc cân nặng của em) dưới dạng số thập phân, chỉ rõ phần nguyên và phần thập phân.',
             hint: 'Vì 1 m = 1 000 mm nên 132 mm = $\\frac{132}{1000}$ m = ? m.',
             expectedAnswer:
               '132 mm = 0,132 m (phần nguyên 0, phần thập phân 132). Ví dụ thực tế: Em cao 142 cm = 1,42 m (phần nguyên 1, phần thập phân 42).',
@@ -166,7 +166,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
         {
           id: 'hw-b10t1-kh-2',
           station: 'khoi-hanh',
-          text: '[Nhiệm vụ 2] Cho số thập phân 8,35. Khẳng định nào sau đây ĐÚNG hoàn toàn?',
+          text: '[Nhiệm vụ 2] Cho số thập phân 8,35. Khẳng định nào sau đây đúng hoàn toàn?',
           type: 'multiple-choice',
           options: [
             'Phần nguyên là 8; phần thập phân là 35; chữ số 3 thuộc hàng phần mười; chữ số 5 thuộc hàng phần trăm',
@@ -305,7 +305,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
     stations: {
       'khoi-hanh': {
         sgkImageUrl: '/images/sgk/b10t2-bai1-bang-doc-viet.png',
-        sgkImageCaption: 'Bài 1 (SGK Toán 5 KNTT — Tiết 2): Bảng Viết, đọc số thập phân theo mẫu',
+        sgkImageCaption: 'Bài 1 (SGK Toán 5 KNTT — Tiết 2): Bảng viết, đọc số thập phân theo mẫu',
         leveledQuestions: [
           {
             id: 'b10t2-kh-lv1',
@@ -367,7 +367,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
               '• Trong số `327,106`, nếu bỏ chữ số 0 ở phần thập phân thì số viết được có còn giữ nguyên giá trị không? Vì sao?\n• Nêu giá trị của các chữ số 2 trong các số thập phân ở câu a (`327,106`; `49,251`; `9,362`).',
             hint: 'So sánh hàng của chữ số 6 trong 327,106 và 327,16; xác định hàng của từng chữ số 2 trong ba số câu a.',
             expectedAnswer:
-              '• KHÔNG giữ nguyên giá trị: nếu bỏ chữ số 0 thành 327,16 thì chữ số 6 nhảy từ hàng phần nghìn ($\\frac{6}{1000}$) lên hàng phần trăm ($\\frac{6}{100}$).\n• Giá trị chữ số 2: ở 327,106 là 20 (hàng chục); ở 49,251 là $\\frac{2}{10}$ (0,2); ở 9,362 là $\\frac{2}{1000}$ (0,002).',
+              '• Không giữ nguyên giá trị: nếu bỏ chữ số 0 thành 327,16 thì chữ số 6 nhảy từ hàng phần nghìn ($\\frac{6}{1000}$) lên hàng phần trăm ($\\frac{6}{100}$).\n• Giá trị chữ số 2: ở 327,106 là 20 (hàng chục); ở 49,251 là $\\frac{2}{10}$ (0,2); ở 9,362 là $\\frac{2}{1000}$ (0,002).',
             peerSupportTip:
               'HSG nhấn mạnh: cùng là chữ số 2 nhưng đứng ở 3 hàng khác nhau nên có 3 giá trị hoàn toàn khác nhau!',
           },
@@ -379,7 +379,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
               'Các số `4,05`; `12,004`; `8,03`; `25,009` có đặc điểm gì đáng chú ý? Khi đọc các số có chữ số 0 ở phần thập phân, cần chú ý điều gì?',
             hint: 'Quan sát vị trí các chữ số 0 ngay sau dấu phẩy: nếu đọc lướt bỏ chữ số 0 thì sẽ nhầm sang số nào?',
             expectedAnswer:
-              'Đặc điểm: các số đều có một hoặc hai chữ số 0 đứng ngay sau dấu phẩy (ở hàng phần mười, phần trăm). Chú ý: khi đọc PHẢI đọc đầy đủ từng chữ số 0 đó để phân biệt với 4,5; 12,4; 8,3; 25,9.',
+              'Đặc điểm: các số đều có một hoặc hai chữ số 0 đứng ngay sau dấu phẩy (ở hàng phần mười, phần trăm). Chú ý: khi đọc phải đọc đầy đủ từng chữ số 0 đó để phân biệt với 4,5; 12,4; 8,3; 25,9.',
             peerSupportTip:
               'HSG kiểm chứng bằng cách đố ngược bạn: nếu cô đọc "Tám phẩy không ba" và "Tám phẩy ba", viết ra khác nhau thế nào?',
           },
@@ -689,7 +689,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
             expectedAnswer:
               'Vì chữ số hàng chục phải khác 0 nên lập được đúng 4 số: `20,7`; `27,0`; `70,2`; `72,0`.',
             peerSupportTip:
-              'HSG giải thích cho nhóm vì sao KHÔNG viết `02,7` hay `07,2` (phần nguyên có 2 chữ số thì hàng chục khác 0).',
+              'HSG giải thích cho nhóm vì sao không viết `02,7` hay `07,2` (phần nguyên có 2 chữ số thì hàng chục khác 0).',
           },
         ],
       },
@@ -722,7 +722,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
             label: 'Câu 2 — Mở rộng mức 1',
             prompt:
               'Viết số thập phân khi đổi thứ tự các hàng:\na) 2 phần trăm, 5 chục, 3 phần mười.\nb) 21 phần trăm, 5 chục, 3 phần nghìn.',
-            hint: 'Kẻ thứ tự hàng Chục – Đơn vị – , – Phần mười – Phần trăm – Phần nghìn; lưu ý 21 phần trăm = 2 phần mười + 1 phần trăm.',
+            hint: 'Kẻ thứ tự các hàng: chục – đơn vị – , – phần mười – phần trăm – phần nghìn; lưu ý 21 phần trăm = 2 phần mười + 1 phần trăm.',
             expectedAnswer: 'a) 50,32.\nb) 50,213.',
             peerSupportTip:
               'HSG nhắc bạn không quên hàng đơn vị bị khuyết (5 chục = 50, không phải 5).',
@@ -790,10 +790,10 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
             level: 1,
             label: 'Câu 1 — Bài tập SGK (Bài 3)',
             prompt:
-              'Quan sát bảng cân nặng 1 l chất lỏng (Nước biển 1,026; Rượu 0,79; Mật ong 1,36; Dầu ăn 0,9; Thuỷ ngân 13,56; Hi-đrô lỏng 0,07085) rồi làm tròn:\na) Đến số tự nhiên gần nhất: dầu ăn, thuỷ ngân.\nb) Đến hàng phần mười: rượu, mật ong.\nc) Đến hàng phần trăm: nước biển, hi-đrô lỏng.',
+              'Quan sát bảng cân nặng 1 l chất lỏng (nước biển 1,026; rượu 0,79; mật ong 1,36; dầu ăn 0,9; thủy ngân 13,56; hi-đrô lỏng 0,07085) rồi làm tròn:\na) Đến số tự nhiên gần nhất: dầu ăn, thủy ngân.\nb) Đến hàng phần mười: rượu, mật ong.\nc) Đến hàng phần trăm: nước biển, hi-đrô lỏng.',
             hint: 'Gạch chân hàng cần làm tròn, khoanh chữ số đứng ngay bên phải nó rồi so sánh với mốc 5.',
             expectedAnswer:
-              'a) Dầu ăn 0,9 → 1 kg; Thuỷ ngân 13,56 → 14 kg.\nb) Rượu 0,79 → 0,8 kg; Mật ong 1,36 → 1,4 kg.\nc) Nước biển 1,026 → 1,03 kg; Hi-đrô lỏng 0,07085 → 0,07 kg.',
+              'a) Dầu ăn 0,9 → 1 kg; thủy ngân 13,56 → 14 kg.\nb) Rượu 0,79 → 0,8 kg; mật ong 1,36 → 1,4 kg.\nc) Nước biển 1,026 → 1,03 kg; hi-đrô lỏng 0,07085 → 0,07 kg.',
             peerSupportTip:
               'HSG lưu ý bạn số 0,07085: làm tròn đến hàng phần trăm chỉ xét hàng phần nghìn (chữ số 0 < 5), không nhìn sang chữ số 8!',
           },
@@ -802,7 +802,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
             level: 2,
             label: 'Câu 2 — Mở rộng mức 1',
             prompt:
-              'Sắp xếp tất cả các số thập phân ở Bài 3 (`1,026`; `0,79`; `1,36`; `0,9`; `13,56`; `0,07085`) theo thứ tự từ LỚN ĐẾN BÉ.',
+              'Sắp xếp tất cả các số thập phân ở Bài 3 (`1,026`; `0,79`; `1,36`; `0,9`; `13,56`; `0,07085`) theo thứ tự từ lớn đến bé.',
             hint: 'So sánh phần nguyên trước (13 > 1 > 0), sau đó so sánh lần lượt hàng phần mười của các số cùng phần nguyên!',
             expectedAnswer: '13,56 > 1,36 > 1,026 > 0,9 > 0,79 > 0,07085.',
             peerSupportTip:
@@ -816,7 +816,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
               'Một bạn làm tròn số `9,996`: đến hàng phần mười được `10,0`; đến hàng phần trăm được `9,99`. Kết quả nào đúng, kết quả nào sai? Hãy giải thích.',
             hint: 'Khi cộng thêm 1 vào chữ số 9 ở hàng phần trăm, ta nhớ 1 sang hàng phần mười và tiếp tục nhớ sang hàng đơn vị!',
             expectedAnswer:
-              '10,0 ĐÚNG; 9,99 SAI — kết quả đúng khi làm tròn 9,996 đến hàng phần trăm là `10,00` (vì chữ số hàng phần nghìn là 6 ≥ 5 nên phải tăng hàng phần trăm thêm 1 và nhớ liên tiếp).',
+              '10,0 đúng; 9,99 sai — kết quả đúng khi làm tròn 9,996 đến hàng phần trăm là `10,00` (vì chữ số hàng phần nghìn là 6 ≥ 5 nên phải tăng hàng phần trăm thêm 1 và nhớ liên tiếp).',
             peerSupportTip:
               'HSG hướng dẫn nhóm thực hiện phép cộng nhớ 9,99 + 0,01 = 10,00 để thấy rõ bản chất.',
           },
@@ -881,7 +881,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
         {
           id: 'hw-b14-tt-2',
           station: 'tang-toc',
-          text: '[Nhiệm vụ 2] Sắp xếp các số `4,08; 4,8; 4,18; 4,801; 4,1` theo thứ tự TỪ BÉ ĐẾN LỚN:',
+          text: '[Nhiệm vụ 2] Sắp xếp các số `4,08; 4,8; 4,18; 4,801; 4,1` theo thứ tự từ bé đến lớn:',
           type: 'multiple-choice',
           options: [
             '4,08 ; 4,1 ; 4,18 ; 4,8 ; 4,801',
@@ -923,7 +923,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
         {
           id: 'hw-b14-bp-1',
           station: 'but-pha',
-          text: '[Nhiệm vụ 1] Từ các chữ số `5; 1; 7; 0` và dấu phẩy (mỗi chữ số chỉ dùng một lần), lập được tất cả bao nhiêu số thập phân BÉ HƠN 1?',
+          text: '[Nhiệm vụ 1] Từ các chữ số `5; 1; 7; 0` và dấu phẩy (mỗi chữ số chỉ dùng một lần), lập được tất cả bao nhiêu số thập phân bé hơn 1?',
           type: 'multiple-choice',
           options: [
             '6 số: 0,157 ; 0,175 ; 0,517 ; 0,571 ; 0,715 ; 0,751',
@@ -948,7 +948,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
         {
           id: 'hw-b14-bp-3',
           station: 'but-pha',
-          text: '[Nhiệm vụ 3] Một bạn làm tròn số `9,996`: đến hàng phần mười được `10,0`; đến hàng phần trăm được `9,99`. Nhận xét nào ĐÚNG?',
+          text: '[Nhiệm vụ 3] Một bạn làm tròn số `9,996`: đến hàng phần mười được `10,0`; đến hàng phần trăm được `9,99`. Nhận xét nào đúng?',
           type: 'multiple-choice',
           options: [
             '10,0 đúng; 9,99 sai (kết quả đúng khi làm tròn đến hàng phần trăm là 10,00)',
@@ -972,7 +972,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
             'Chai A lớn nhất · A: 1,26 kg; B: 1,30 kg; C: 1,28 kg',
           ],
           correctAnswer: 'Chai B lớn nhất · A: 1,26 kg; B: 1,30 kg; C: 1,28 kg',
-          explanation: 'Viết cùng 3 chữ số thập phân: 1,300 > 1,275 > 1,256 nên Chai B nặng nhất. Làm tròn đến hàng phần trăm: A → 1,26; B → 1,30; C → 1,28.',
+          explanation: 'Viết cùng 3 chữ số thập phân: 1,300 > 1,275 > 1,256 nên chai B nặng nhất. Làm tròn đến hàng phần trăm: A → 1,26; B → 1,30; C → 1,28.',
           difficulty: 3,
         },
       ],
@@ -1002,9 +1002,9 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
             label: 'Câu 1 — Bài tập SGK',
             prompt:
               'Quan sát chiều dài 3 cây cầu: Cầu Long Biên (2,29 km), Cầu An Đông (3,5 km), Cầu Cần Thơ (2,75 km). Nêu phần nguyên của mỗi số và cho biết cây cầu nào dài nhất.',
-            hint: 'Dùng Bảng Tách Hàng để so sánh phần nguyên của 2,29; 3,5 và 2,75.',
+            hint: 'Dùng bảng tách hàng để so sánh phần nguyên của 2,29; 3,5 và 2,75.',
             expectedAnswer: 'Phần nguyên lần lượt là 2; 3; 2. Vì 3 > 2 nên Cầu An Đông (3,5 km) dài nhất.',
-            peerSupportTip: 'HSG nhắc bạn luôn nhìn PHẦN NGUYÊN trước, không đếm số chữ số.',
+            peerSupportTip: 'HSG nhắc bạn luôn nhìn phần nguyên trước, không đếm số chữ số.',
           },
           {
             id: 'b21-kh-lv2',
@@ -1035,7 +1035,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
             prompt: 'Sắp xếp chiều dài 3 cây cầu (`2,29 km`; `3,5 km`; `2,75 km`) theo thứ tự từ dài nhất đến ngắn nhất và giải thích cách so sánh 2,29 với 2,75.',
             hint: '2,29 và 2,75 có cùng phần nguyên là 2 nên xét sang hàng phần mười (2 và 7).',
             expectedAnswer: '3,5 km > 2,75 km > 2,29 km (vì cùng phần nguyên 2, ở hàng phần mười 7 > 2 nên 2,75 > 2,29).',
-            peerSupportTip: 'HSG cho bạn thực hành bấm sắp xếp trực tiếp trên học cụ Trạm Tăng Tốc.',
+            peerSupportTip: 'HSG cho bạn thực hành bấm sắp xếp trực tiếp trên học cụ trạm Tăng tốc.',
           },
           {
             id: 'b21-tt-lv2',
@@ -1066,14 +1066,14 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
             prompt: 'Đặt 3 số `2,29`; `2,75`; `3,5` lên trục số và kiểm chứng bằng cách đổi cả ba độ dài cây cầu ra mét (m).',
             hint: '1 km = 1 000 m; số nào nằm xa hơn về phía bên phải trục số thì lớn hơn.',
             expectedAnswer: '2,29 km = 2 290 m; 2,75 km = 2 750 m; 3,5 km = 3 500 m. Trên trục số: 2,29 ở bên trái nhất, 3,5 ở bên phải nhất.',
-            peerSupportTip: 'HSG hướng dẫn bạn đặt điểm trên Trục số tương tác.',
+            peerSupportTip: 'HSG hướng dẫn bạn đặt điểm trên trục số tương tác.',
           },
           {
             id: 'b21-bp-lv2',
             level: 2,
             label: 'Câu 2 — Mở rộng mức 1',
             prompt: 'Trong giải chạy 60 m, Hùng hết 9,42 giây, Minh hết 9,38 giây, Khoa hết 9,4 giây. Bạn nào chạy nhanh nhất? Giải thích.',
-            hint: 'Cùng quãng đường, người chạy nhanh nhất là người hết ÍT thời gian nhất!',
+            hint: 'Cùng quãng đường, người chạy nhanh nhất là người hết ít thời gian nhất!',
             expectedAnswer: 'Minh chạy nhanh nhất vì 9,38 < 9,40 < 9,42.',
             peerSupportTip: 'HSG nhắc cả nhóm tránh nhầm "số lớn hơn là nhanh hơn".',
           },
@@ -1081,7 +1081,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
             id: 'b21-bp-lv3',
             level: 3,
             label: 'Câu 3 — Mở rộng mức 2',
-            prompt: 'Có bao nhiêu số thập phân có HAI chữ số ở phần thập phân lớn hơn `2,5` và bé hơn `2,6`? Hãy liệt kê đầy đủ.',
+            prompt: 'Có bao nhiêu số thập phân có hai chữ số ở phần thập phân lớn hơn `2,5` và bé hơn `2,6`? Hãy liệt kê đầy đủ.',
             hint: 'Viết 2,5 = 2,50 và 2,6 = 2,60.',
             expectedAnswer: 'Có 9 số: 2,51; 2,52; 2,53; 2,54; 2,55; 2,56; 2,57; 2,58; 2,59.',
             peerSupportTip: 'HSG đặt câu hỏi nâng cao: nếu không giới hạn 2 chữ số thập phân thì có bao nhiêu số ở giữa 2,5 và 2,6?',

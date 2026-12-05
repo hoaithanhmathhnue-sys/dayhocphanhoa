@@ -196,7 +196,7 @@ export const getFriendlyErrorMessage = (
   const category = parseApiError(error);
   switch (category) {
     case 'INVALID_API_KEY':
-      return 'API Key không hợp lệ hoặc đã hết hạn. Vui lòng kiểm tra lại trong phần Cài đặt API Key.';
+      return 'API Key không hợp lệ hoặc đã hết hạn. Vui lòng kiểm tra lại trong phần cấu hình API Key.';
     case 'PERMISSION_DENIED':
       return provider === 'agent-platform'
         ? 'Google đã nhận API Key nhưng dự án chưa bật quyền Agent Platform API, billing hoặc quyền gọi model này.'
@@ -471,9 +471,9 @@ const cleanJsonText = (raw: string): string => {
 const SYSTEM_PEDAGOGY_TOAN5 = `Bạn là Chuyên gia Sư phạm Tiểu học môn Toán lớp 5 (bộ sách Kết nối tri thức với cuộc sống), chuyên sâu về Dạy học phân hóa trên lớp học có 1 máy tính giáo viên và Màn hình tương tác/Tivi.
 Nguyên tắc bắt buộc:
 1. Ba trạm học tập mang tên tích cực (không gắn nhãn yếu/kém):
-   - "khoi-hanh" (Trạm Khởi Hành - Cần hỗ trợ): câu hỏi trực quan, chia nhỏ từng bước, gợi ý dẫn dắt, tuyệt đối KHÔNG đưa sẵn đáp án cuối cùng trong phần gợi ý.
-   - "tang-toc" (Trạm Tăng Tốc - Đạt yêu cầu): tự quan sát dữ kiện, khám phá quy tắc và giải thích cách làm.
-   - "but-pha" (Trạm Bứt Phá - Năng lực tốt): tìm nhiều cách giải khác nhau, biểu diễn trục số/đổi đơn vị, bài toán mở thay đổi dữ kiện.
+   - "khoi-hanh" (Trạm Khởi hành - Cần hỗ trợ): câu hỏi trực quan, chia nhỏ từng bước, gợi ý dẫn dắt, tuyệt đối KHÔNG đưa sẵn đáp án cuối cùng trong phần gợi ý.
+   - "tang-toc" (Trạm Tăng tốc - Đạt yêu cầu): tự quan sát dữ kiện, khám phá quy tắc và giải thích cách làm.
+   - "but-pha" (Trạm Bứt phá - Năng lực tốt): tìm nhiều cách giải khác nhau, biểu diễn trục số/đổi đơn vị, bài toán mở thay đổi dữ kiện.
 2. Cùng hướng tới MỘT yêu cầu cần đạt cốt lõi của bài học Toán lớp 5.
 3. Ngôn ngữ trong sáng, gần gũi với học sinh lớp 5 Việt Nam; dùng dấu phẩy cho số thập phân (ví dụ: 2,29 km; 3,5 km).`;
 
@@ -549,7 +549,7 @@ Cấu trúc JSON bắt buộc khớp chính xác schema sau:
   "stationTasks": {
     "khoi-hanh": {
       "station": "khoi-hanh",
-      "stationName": "Trạm Khởi Hành",
+      "stationName": "Trạm Khởi hành",
       "subtitle": "Hướng dẫn trực quan từng bước",
       "corePrompt": "Nhiệm vụ vừa sức cho nhóm cần hỗ trợ",
       "progressiveHints": [
@@ -562,7 +562,7 @@ Cấu trúc JSON bắt buộc khớp chính xác schema sau:
     },
     "tang-toc": {
       "station": "tang-toc",
-      "stationName": "Trạm Tăng Tốc",
+      "stationName": "Trạm Tăng tốc",
       "subtitle": "Tự khám phá và giải thích quy tắc",
       "corePrompt": "Nhiệm vụ cho nhóm đạt yêu cầu",
       "progressiveHints": ["Gợi ý mở 1", "Gợi ý mở 2"],
@@ -571,7 +571,7 @@ Cấu trúc JSON bắt buộc khớp chính xác schema sau:
     },
     "but-pha": {
       "station": "but-pha",
-      "stationName": "Trạm Bứt Phá",
+      "stationName": "Trạm Bứt phá",
       "subtitle": "Đa cách giải & Mở rộng thực tiễn",
       "corePrompt": "Nhiệm vụ thử thách tư duy cho nhóm năng lực tốt",
       "progressiveHints": ["Gợi ý hướng tiếp cận khác 1", "Gợi ý kiểm chứng 2"],
@@ -586,7 +586,7 @@ Cấu trúc JSON bắt buộc khớp chính xác schema sau:
   "initialBoardPosts": [
     {
       "id": "post-1",
-      "authorName": "Nhóm đại diện Trạm Tăng Tốc",
+      "authorName": "Nhóm đại diện Trạm Tăng tốc",
       "station": "tang-toc",
       "methodTitle": "Cách 1: ...",
       "content": "Trình bày cách giải thứ nhất",
@@ -595,7 +595,7 @@ Cấu trúc JSON bắt buộc khớp chính xác schema sau:
     },
     {
       "id": "post-2",
-      "authorName": "Nhóm đại diện Trạm Bứt Phá",
+      "authorName": "Nhóm đại diện Trạm Bứt phá",
       "station": "but-pha",
       "methodTitle": "Cách 2: ...",
       "content": "Trình bày cách giải thứ hai sáng tạo",
@@ -616,7 +616,7 @@ Cấu trúc JSON bắt buộc khớp chính xác schema sau:
     {
       "id": "q-1",
       "station": "khoi-hanh",
-      "text": "Câu hỏi trắc nghiệm mức độ cơ bản cho Trạm Khởi Hành",
+      "text": "Câu hỏi trắc nghiệm mức độ cơ bản cho Trạm Khởi hành",
       "type": "multiple-choice",
       "options": ["Đáp án A", "Đáp án B", "Đáp án C", "Đáp án D"],
       "correctAnswer": "Đáp án A",
@@ -627,7 +627,7 @@ Cấu trúc JSON bắt buộc khớp chính xác schema sau:
     {
       "id": "q-2",
       "station": "khoi-hanh",
-      "text": "Câu hỏi thứ 2 cho Trạm Khởi Hành",
+      "text": "Câu hỏi thứ 2 cho Trạm Khởi hành",
       "type": "multiple-choice",
       "options": ["Đáp án A", "Đáp án B", "Đáp án C", "Đáp án D"],
       "correctAnswer": "Đáp án B",
@@ -638,7 +638,7 @@ Cấu trúc JSON bắt buộc khớp chính xác schema sau:
     {
       "id": "q-3",
       "station": "tang-toc",
-      "text": "Câu hỏi vận dụng chuẩn cho Trạm Tăng Tốc",
+      "text": "Câu hỏi vận dụng chuẩn cho Trạm Tăng tốc",
       "type": "multiple-choice",
       "options": ["Đáp án A", "Đáp án B", "Đáp án C", "Đáp án D"],
       "correctAnswer": "Đáp án C",
@@ -649,7 +649,7 @@ Cấu trúc JSON bắt buộc khớp chính xác schema sau:
     {
       "id": "q-4",
       "station": "tang-toc",
-      "text": "Câu hỏi thứ 2 cho Trạm Tăng Tốc",
+      "text": "Câu hỏi thứ 2 cho Trạm Tăng tốc",
       "type": "multiple-choice",
       "options": ["Đáp án A", "Đáp án B", "Đáp án C", "Đáp án D"],
       "correctAnswer": "Đáp án A",
@@ -660,7 +660,7 @@ Cấu trúc JSON bắt buộc khớp chính xác schema sau:
     {
       "id": "q-5",
       "station": "but-pha",
-      "text": "Câu hỏi vận dụng cao / mở rộng thực tế cho Trạm Bứt Phá",
+      "text": "Câu hỏi vận dụng cao / mở rộng thực tế cho Trạm Bứt phá",
       "type": "multiple-choice",
       "options": ["Đáp án A", "Đáp án B", "Đáp án C", "Đáp án D"],
       "correctAnswer": "Đáp án D",
@@ -671,7 +671,7 @@ Cấu trúc JSON bắt buộc khớp chính xác schema sau:
     {
       "id": "q-6",
       "station": "but-pha",
-      "text": "Câu hỏi thứ 2 cho Trạm Bứt Phá",
+      "text": "Câu hỏi thứ 2 cho Trạm Bứt phá",
       "type": "multiple-choice",
       "options": ["Đáp án A", "Đáp án B", "Đáp án C", "Đáp án D"],
       "correctAnswer": "Đáp án B",
@@ -746,9 +746,9 @@ Cấu trúc JSON bắt buộc khớp chính xác schema sau:
     contextStory: parsed.contextStory || params.contextIdea,
     situationItems: Array.isArray(parsed.situationItems) ? parsed.situationItems : [],
     stationTasks: {
-      'khoi-hanh': ensureStation('khoi-hanh', 'Trạm Khởi Hành', 'general'),
-      'tang-toc': ensureStation('tang-toc', 'Trạm Tăng Tốc', 'general'),
-      'but-pha': ensureStation('but-pha', 'Trạm Bứt Phá', 'general'),
+      'khoi-hanh': ensureStation('khoi-hanh', 'Trạm Khởi hành', 'general'),
+      'tang-toc': ensureStation('tang-toc', 'Trạm Tăng tốc', 'general'),
+      'but-pha': ensureStation('but-pha', 'Trạm Bứt phá', 'general'),
     },
     coreRules: Array.isArray(parsed.coreRules) ? parsed.coreRules : [],
     initialBoardPosts: Array.isArray(parsed.initialBoardPosts)
@@ -841,7 +841,7 @@ export const generateBoardDiscussionProbesAI = async (params: {
     .map((p, i) => `${i + 1}. [${p.methodTitle}]: ${p.content}`)
     .join('\n');
 
-  const prompt = `Dưới đây là các cách giải và ý kiến của học sinh lớp 5 trên Bức tường Đa Cách Giải trong bài "${params.lessonTitle}":
+  const prompt = `Dưới đây là các cách giải và ý kiến của học sinh lớp 5 trên Bức tường đa cách giải trong bài "${params.lessonTitle}":
 ${summary}
 
 Hãy đóng vai trợ lý sư phạm gợi ý cho Giáo viên đúng 3 câu hỏi thảo luận ngắn gọn, sắc sảo để hỏi cả lớp nhằm:
@@ -993,10 +993,10 @@ export const generateCustomMcqAI = async (params: {
 }): Promise<{ text: string; options: string[]; correct: string; explanation: string; hint?: string }[]> => {
   const stationLabel =
     params.station === 'khoi-hanh'
-      ? 'Trạm Khởi Hành (Cơ bản)'
+      ? 'Trạm Khởi hành (Cơ bản)'
       : params.station === 'tang-toc'
-        ? 'Trạm Tăng Tốc (Vận dụng)'
-        : 'Trạm Bứt Phá (Mở rộng / Tư duy cao)';
+        ? 'Trạm Tăng tốc (Vận dụng)'
+        : 'Trạm Bứt phá (Mở rộng / Tư duy cao)';
 
   const prompt = `Soạn ${params.count} câu hỏi trắc nghiệm (4 phương án A, B, C, D; đúng 1 đáp án) cho học sinh lớp 5 (Toán 5 — Kết nối tri thức với cuộc sống), bài "${params.lessonTitle}", mức độ ${stationLabel}.
 Yêu cầu riêng của giáo viên: "${params.customRequirement}"
@@ -1354,9 +1354,9 @@ ${params.focusNote ? `- Yêu cầu thêm của GV: ${params.focusNote}` : ''}
 
 Yêu cầu sản phẩm:
 - Mỗi trạm ("khoi-hanh", "tang-toc", "but-pha") gồm đúng 2 câu trắc nghiệm (4 phương án, đáp án đúng trùng nguyên văn 1 phương án, có hint không lộ đáp án và explanation chi tiết).
-  + Trạm Khởi Hành: đánh trực tiếp vào lỗi sai nền tảng vừa phát hiện, số liệu đơn giản, gợi ý rõ.
-  + Trạm Tăng Tốc: luyện vận dụng chính xác, tránh bẫy chữ số 0 / đổi đơn vị.
-  + Trạm Bứt Phá: bài toán phát hiện lỗi sai hoặc tình huống thực tế nâng cao.
+  + Trạm Khởi hành: đánh trực tiếp vào lỗi sai nền tảng vừa phát hiện, số liệu đơn giản, gợi ý rõ.
+  + Trạm Tăng tốc: luyện vận dụng chính xác, tránh bẫy chữ số 0 / đổi đơn vị.
+  + Trạm Bứt phá: bài toán phát hiện lỗi sai hoặc tình huống thực tế nâng cao.
 - Kèm 1 câu tự luận yêu cầu học sinh giải thích cách làm hoặc sửa lỗi sai.
 - Tự kiểm tra toán học thật chính xác, dùng dấu phẩy cho số thập phân.
 

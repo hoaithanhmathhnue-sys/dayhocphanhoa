@@ -218,7 +218,7 @@ export const ClassStationTab: React.FC<ClassStationTabProps> = ({
     onReplaceAllStudents(
       updated,
       `✅ Đã áp dụng đề xuất phân nhóm của AI (${
-        aiSuggestion.mode === 'mixed-groups' ? 'Nhóm hỗn hợp Giỏi–Khá–TB' : '3 Trạm theo nhu cầu học tập'
+        aiSuggestion.mode === 'mixed-groups' ? 'nhóm hỗn hợp Giỏi – Khá – TB' : '3 trạm theo nhu cầu học tập'
       })!`,
     );
     setViewMode(aiSuggestion.mode === 'mixed-groups' ? 'mixed-groups' : 'stations');
@@ -243,12 +243,12 @@ export const ClassStationTab: React.FC<ClassStationTabProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <Users className="h-5 w-5 text-teal-600" />
               <h2 className="text-lg font-extrabold text-slate-900 md:text-xl">
-                Bước 1: Quản lý {classroomName} & Phân Trạm Linh Hoạt ({students.length} Học sinh)
+                Bước 1: Quản lý {classroomName.replace(/^Lớp /, 'lớp ')} & phân trạm linh hoạt ({students.length} học sinh)
               </h2>
             </div>
             {!tvMode && (
               <p className="mt-1 text-sm text-slate-600">
-                Hỗ trợ cả 2 mô hình: <strong>Chia nhóm hỗn hợp (Giỏi – Khá – TB, HSG hỗ trợ bạn)</strong> & <strong>Phân 3 Trạm theo nhu cầu học tập</strong> — quản lý nhiều lớp, thêm/xóa học sinh dễ dàng.
+                Hỗ trợ cả 2 mô hình: <strong>chia nhóm hỗn hợp (Giỏi – Khá – TB, HSG hỗ trợ bạn)</strong> và <strong>phân 3 trạm theo nhu cầu học tập</strong> — quản lý nhiều lớp, thêm/xóa học sinh dễ dàng.
               </p>
             )}
           </div>
@@ -345,7 +345,7 @@ export const ClassStationTab: React.FC<ClassStationTabProps> = ({
                   : 'text-slate-700 hover:bg-white'
               }`}
             >
-              🌱 3 Trạm Năng Lượng
+              🌱 3 trạm năng lượng
             </button>
           </div>
 
@@ -371,17 +371,17 @@ export const ClassStationTab: React.FC<ClassStationTabProps> = ({
                 onClick={handleAutoShuffleMixedGroups}
                 className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1 text-xs font-extrabold text-white hover:bg-indigo-700"
               >
-                <Shuffle className="h-3.5 w-3.5" /> Chia ngẫu nhiên Giỏi–Khá–TB
+                <Shuffle className="h-3.5 w-3.5" /> Chia ngẫu nhiên Giỏi – Khá – TB
               </button>
             </div>
 
-            {/* AI 2: Phân tích dữ liệu & Đề xuất nhóm */}
+            {/* AI 2: Phân tích dữ liệu & đề xuất nhóm */}
             <button
               type="button"
               onClick={() => setShowAiGroupBox((v) => !v)}
               className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-xs transition hover:from-amber-600 hover:to-orange-700"
             >
-              <Brain className="h-4 w-4" /> AI 2: Phân tích & Đề xuất nhóm
+              <Brain className="h-4 w-4" /> AI 2: Phân tích & đề xuất nhóm
             </button>
 
             <button
@@ -398,7 +398,7 @@ export const ClassStationTab: React.FC<ClassStationTabProps> = ({
                 onClick={() => {
                   if (
                     window.confirm(
-                      `Xóa TOÀN BỘ ${students.length} học sinh hiện có trong "${classroomName}" để nạp danh sách mới?`,
+                      `Xóa toàn bộ ${students.length} học sinh hiện có trong "${classroomName}" để nạp danh sách mới?`,
                     )
                   ) {
                     onClearAllStudents();
@@ -423,13 +423,13 @@ export const ClassStationTab: React.FC<ClassStationTabProps> = ({
         </div>
       </div>
 
-      {/* BẢNG AI 2: PHÂN TÍCH DỮ LIỆU & ĐỀ XUẤT NHÓM HỌC SINH (ẨN DANH HS01..) */}
+      {/* Bảng AI 2: Phân tích dữ liệu & đề xuất nhóm học sinh (ẩn danh HS01..) */}
       {showAiGroupBox && (
         <div className="space-y-4 rounded-2xl border-2 border-amber-300 bg-amber-50/50 p-5 shadow-sm animate-fade-slide">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="flex items-center gap-2 text-base font-extrabold text-amber-950">
-                <Brain className="h-5 w-5 text-amber-700" /> AI 2: Phân Tích Dữ Liệu Học Tập & Đề Xuất Nhóm Học Sinh
+                <Brain className="h-5 w-5 text-amber-700" /> AI 2: Phân tích dữ liệu học tập & đề xuất nhóm học sinh
               </h3>
               <p className="mt-0.5 text-xs text-slate-700">
                 Hệ thống tự động <strong>ẩn danh họ tên thành mã HS01, HS02...</strong> trước khi gửi dữ liệu (sao, XP, số lần cần gợi ý, ghi chú biểu hiện) tới Gemini AI — bảo mật tuyệt đối quyền riêng tư học sinh.
@@ -456,13 +456,13 @@ export const ClassStationTab: React.FC<ClassStationTabProps> = ({
                   👥 Nhóm hỗn hợp (Giỏi – Khá – TB, có HSG hỗ trợ)
                 </option>
                 <option value="three-stations">
-                  🌱 Phân 3 Trạm theo nhu cầu học tập (Biện pháp 1 & 3)
+                  🌱 Phân 3 trạm theo nhu cầu học tập (Biện pháp 1 & 3)
                 </option>
               </select>
             </label>
 
             <label className="text-xs font-bold text-slate-700 md:col-span-2">
-              Ghi chú khảo sát đầu vào / Biểu hiện cần AI chú ý (tùy chọn — không ghi tên thật):
+              Ghi chú khảo sát đầu vào / biểu hiện cần AI chú ý (tùy chọn — không ghi tên thật):
               <input
                 type="text"
                 value={extraNote}
@@ -488,7 +488,7 @@ export const ClassStationTab: React.FC<ClassStationTabProps> = ({
               className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-slate-900 px-5 py-2 text-xs font-extrabold text-white hover:bg-slate-800 disabled:opacity-60"
             >
               {aiBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-amber-400" />}
-              {aiBusy ? 'AI đang phân tích dữ liệu lớp...' : 'Phân tích dữ liệu & Đề xuất chia nhóm bằng AI'}
+              {aiBusy ? 'AI đang phân tích dữ liệu lớp...' : 'Phân tích dữ liệu & đề xuất chia nhóm bằng AI'}
             </button>
           </div>
 
@@ -496,7 +496,7 @@ export const ClassStationTab: React.FC<ClassStationTabProps> = ({
             <div className="space-y-3 rounded-2xl border-2 border-emerald-400 bg-white p-4 shadow-sm animate-fade-slide">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-3 py-1 text-xs font-extrabold text-white">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Đề xuất của AI — Giáo viên thẩm định trước khi áp dụng
+                  <CheckCircle2 className="h-3.5 w-3.5" /> Đề xuất của AI — giáo viên thẩm định trước khi áp dụng
                 </span>
                 <button
                   type="button"
@@ -572,16 +572,16 @@ export const ClassStationTab: React.FC<ClassStationTabProps> = ({
             <div className="flex flex-col justify-between space-y-3">
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700">
-                  Xếp vào Trạm ban đầu (nếu file không ghi cột Trạm):
+                  Xếp vào trạm ban đầu (nếu file không ghi cột Trạm):
                 </label>
                 <select
                   value={bulkStation}
                   onChange={(e) => setBulkStation(e.target.value as StationTier)}
                   className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold"
                 >
-                  <option value="khoi-hanh">🌱 Trạm Khởi Hành</option>
-                  <option value="tang-toc">🚀 Trạm Tăng Tốc</option>
-                  <option value="but-pha">🌟 Trạm Bứt Phá</option>
+                  <option value="khoi-hanh">🌱 Trạm Khởi hành</option>
+                  <option value="tang-toc">🚀 Trạm Tăng tốc</option>
+                  <option value="but-pha">🌟 Trạm Bứt phá</option>
                 </select>
                 <p className="mt-1.5 text-xs text-slate-500">
                   Avatar ngộ nghĩnh ({AVATAR_POOL.slice(0, 5).join(' ')}) được gán tự động và lưu bền vững theo từng lớp.
@@ -634,8 +634,8 @@ export const ClassStationTab: React.FC<ClassStationTabProps> = ({
               {pickedStudent.student.avatar}
             </span>
             <div>
-              <span className="text-xs font-bold tracking-wider text-amber-800 uppercase">
-                🎉 Xin mời đại diện {pickedStudent.label} lên Màn hình Tương tác!
+              <span className="text-xs font-bold tracking-wider text-amber-800">
+                🎉 Xin mời đại diện {pickedStudent.label} lên màn hình tương tác!
               </span>
               <p className="text-xl font-extrabold text-slate-900 md:text-2xl">
                 {pickedStudent.student.name}{' '}
@@ -654,7 +654,7 @@ export const ClassStationTab: React.FC<ClassStationTabProps> = ({
               }}
               className="min-h-[44px] rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white shadow-xs transition hover:bg-emerald-700"
             >
-              🌟 Thưởng +2 Sao lên bảng giỏi
+              🌟 Thưởng +2 sao lên bảng giỏi
             </button>
             <button
               type="button"
@@ -859,7 +859,7 @@ export const ClassStationTab: React.FC<ClassStationTabProps> = ({
                       onClick={() => onAwardStationBonus(tier, 1)}
                       className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-slate-900 shadow-xs transition hover:bg-amber-50"
                     >
-                      <Sparkles className="h-3.5 w-3.5 text-amber-500" /> +1⭐ Cả trạm
+                      <Sparkles className="h-3.5 w-3.5 text-amber-500" /> +1⭐ cả trạm
                     </button>
                   </div>
                 </div>
@@ -974,8 +974,8 @@ export const ClassStationTab: React.FC<ClassStationTabProps> = ({
             </div>
 
             <div className="mt-4">
-              <p className="mb-2 text-xs font-bold tracking-wider text-slate-500 uppercase">
-                🌟 Tặng huy hiệu khích lệ (ClassDojo Tiểu học):
+              <p className="mb-2 text-xs font-bold tracking-wider text-slate-500">
+                🌟 Tặng huy hiệu khích lệ (ClassDojo tiểu học):
               </p>
               <div className="grid grid-cols-1 gap-1.5">
                 {CLASSDOJO_BADGES.map((b) => (
@@ -1001,7 +1001,7 @@ export const ClassStationTab: React.FC<ClassStationTabProps> = ({
 
             <div className="mt-4 border-t border-slate-200 pt-3">
               <p className="mb-2 text-xs font-bold text-slate-600">
-                🔄 Điều chuyển Trạm linh hoạt theo sự tiến bộ:
+                🔄 Điều chuyển trạm linh hoạt theo sự tiến bộ:
               </p>
               <div className="grid grid-cols-3 gap-2">
                 {stationsOrder.map((t) => (

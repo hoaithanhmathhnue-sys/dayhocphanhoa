@@ -16,7 +16,7 @@ export const ACTIVE_LESSON_KEY = 'mathdiff5_active_lesson_v1';
 export const OPEN_TAB_KEY = 'mathdiff5_open_tab_v1';
 export const TEXTBOOK_DEFAULT = 'Toán 5 — Kết nối tri thức với cuộc sống';
 const TIERS: StationTier[] = ['khoi-hanh', 'tang-toc', 'but-pha'];
-const STATION_NAME: Record<StationTier, string> = { 'khoi-hanh': 'Trạm Khởi Hành', 'tang-toc': 'Trạm Tăng Tốc', 'but-pha': 'Trạm Bứt Phá' };
+const STATION_NAME: Record<StationTier, string> = { 'khoi-hanh': 'Trạm Khởi hành', 'tang-toc': 'Trạm Tăng tốc', 'but-pha': 'Trạm Bứt phá' };
 const DIFFICULTY: Record<StationTier, 1 | 2 | 3> = { 'khoi-hanh': 1, 'tang-toc': 2, 'but-pha': 3 };
 
 export const isSampleLesson = (id: string) => SAMPLE_LESSONS.some((l) => l.id === id);
@@ -105,7 +105,7 @@ export function sanitizeLesson(raw: unknown): DifferentiatedLesson {
       stars: Number.isFinite(Number(p.stars)) ? Number(p.stars) : 0,
       isMisconception: Boolean(p.isMisconception),
       teacherComment: str(p.teacherComment) || undefined,
-      createdAt: str(p.createdAt, 'Hoạt động Khám phá') || 'Hoạt động Khám phá',
+      createdAt: str(p.createdAt, 'Hoạt động khám phá') || 'Hoạt động khám phá',
     })),
     practiceQuestions: arr<Partial<Question>>(r.practiceQuestions).map((q, i) => {
       const s = tier(q.station);
@@ -218,7 +218,7 @@ export function saveCustomLessons(list: DifferentiatedLesson[]): void {
   try {
     localStorage.setItem(CUSTOM_LESSONS_KEY, JSON.stringify(list));
   } catch {
-    throw new LessonStorageFullError('Bộ nhớ trình duyệt đã đầy (thường do ảnh quá lớn). Hãy xoá bớt ảnh hoặc bài không dùng.');
+    throw new LessonStorageFullError('Bộ nhớ trình duyệt đã đầy (thường do ảnh quá lớn). Hãy xóa bớt ảnh hoặc bài không dùng.');
   }
 }
 
@@ -309,7 +309,7 @@ export function compressImage(file: File, maxSide = 800, quality = 0.8): Promise
       c.width = Math.round(img.width * k);
       c.height = Math.round(img.height * k);
       const ctx = c.getContext('2d');
-      if (!ctx) return reject(new Error('Trình duyệt không hỗ trợ xử lí ảnh.'));
+      if (!ctx) return reject(new Error('Trình duyệt không hỗ trợ xử lý ảnh.'));
       ctx.fillStyle = '#fff';
       ctx.fillRect(0, 0, c.width, c.height);
       ctx.drawImage(img, 0, 0, c.width, c.height);

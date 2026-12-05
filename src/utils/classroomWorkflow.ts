@@ -20,7 +20,7 @@ export const ABILITY_META: Record<
   { label: string; short: string; badgeCls: string }
 > = {
   gioi: {
-    label: 'Giỏi (Hỗ trợ nhóm)',
+    label: 'Giỏi (hỗ trợ nhóm)',
     short: 'Giỏi',
     badgeCls: 'bg-amber-100 text-amber-900 border-amber-300',
   },
@@ -30,7 +30,7 @@ export const ABILITY_META: Record<
     badgeCls: 'bg-sky-100 text-sky-900 border-sky-300',
   },
   tb: {
-    label: 'Trung bình (Cần hỗ trợ)',
+    label: 'Trung bình (cần hỗ trợ)',
     short: 'TB',
     badgeCls: 'bg-emerald-100 text-emerald-900 border-emerald-300',
   },
@@ -168,7 +168,7 @@ export function resolveStationLeveledQuestions(task: StationTask): StationLevelQ
       label: 'Câu 3 — Mở rộng mức 2',
       prompt: `Tìm thêm một cách làm/kiểm chứng khác hoặc tự đặt một tình huống thực tế tương tự ${task.stationName}.`,
       hint: task.progressiveHints[2] ?? 'Hãy thử thay đổi số liệu hoặc liên hệ với đồ vật quen thuộc xung quanh em.',
-      expectedAnswer: 'Đề xuất được thêm cách kiểm chứng hợp lí hoặc tình huống thực tế đúng kiến thức bài học.',
+      expectedAnswer: 'Đề xuất được thêm cách kiểm chứng hợp lý hoặc tình huống thực tế đúng kiến thức bài học.',
       peerSupportTip: 'HSG dẫn dắt nhóm thống nhất phương án hay nhất để trình bày khi GV gọi chữa bài.',
     },
   ];
@@ -261,8 +261,8 @@ const cleanTab = (v: string) => v.replace(/[\t\r\n]+/g, ' ').trim();
  */
 export function buildGoogleSheetsTsv(rows: SheetsExportRow[], anonymizedOnly = false): string {
   const headers = anonymizedOnly
-    ? ['Mã HS', 'Trạm', 'Trạng thái', 'Trắc nghiệm', 'Tỉ lệ (%)', 'Đạt chuẩn', 'Câu làm sai & Lỗi', 'Điểm tự luận', 'Nhận xét GV/AI']
-    : ['Mã HS', 'Họ và tên', 'Trạm', 'Trạng thái', 'Trắc nghiệm', 'Tỉ lệ (%)', 'Đạt chuẩn', 'Câu làm sai & Lỗi', 'Điểm tự luận', 'Nhận xét GV/AI'];
+    ? ['Mã HS', 'Trạm', 'Trạng thái', 'Trắc nghiệm', 'Tỉ lệ (%)', 'Đạt chuẩn', 'Câu làm sai & lỗi', 'Điểm tự luận', 'Nhận xét GV/AI']
+    : ['Mã HS', 'Họ và tên', 'Trạm', 'Trạng thái', 'Trắc nghiệm', 'Tỉ lệ (%)', 'Đạt chuẩn', 'Câu làm sai & lỗi', 'Điểm tự luận', 'Nhận xét GV/AI'];
 
   const lines = [headers.join('\t')];
   for (const r of rows) {

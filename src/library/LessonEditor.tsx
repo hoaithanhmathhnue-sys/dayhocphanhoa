@@ -198,7 +198,7 @@ export const LessonEditor: React.FC<Props> = ({ initial, isNew, onSave, onCancel
             <div key={it.id} className="space-y-2 rounded-xl border border-slate-200 p-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-extrabold text-slate-600">Đối tượng {i + 1}</span>
-                <button type="button" className={btn.danger} aria-label={`Xoá đối tượng ${i + 1}`} onClick={() => set('situationItems', l.situationItems.filter((_, j) => j !== i))}>
+                <button type="button" className={btn.danger} aria-label={`Xóa đối tượng ${i + 1}`} onClick={() => set('situationItems', l.situationItems.filter((_, j) => j !== i))}>
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>
@@ -274,15 +274,15 @@ export const LessonEditor: React.FC<Props> = ({ initial, isNew, onSave, onCancel
                   </div>
                 ) : (
                   <label className={`${btn.small} w-full cursor-pointer`}>
-                    <ImagePlus className="h-3.5 w-3.5" /> Thêm ảnh đề bài SGK cho Trạm
+                    <ImagePlus className="h-3.5 w-3.5" /> Thêm ảnh đề bài SGK cho trạm
                     <input type="file" accept="image/*" className="hidden" onChange={(e) => void uploadStationSgkImage(s, e.target.files?.[0])} />
                   </label>
                 )}
 
-                {/* 3 Câu hỏi phân hóa trong Trạm */}
+                {/* 3 câu hỏi phân hóa trong trạm */}
                 <div className="space-y-2 border-t border-slate-100 pt-2">
-                  <p className="text-[11px] font-extrabold uppercase text-indigo-800">
-                    3 Câu hỏi phân hóa trong Trạm (SGK · MR1 · MR2):
+                  <p className="text-[11px] font-extrabold text-indigo-800">
+                    3 câu hỏi phân hóa trong trạm (SGK · MR1 · MR2):
                   </p>
                   {leveled.map((lq) => (
                     <div key={lq.level} className="space-y-1 rounded-lg border border-indigo-100 bg-indigo-50/40 p-2">
@@ -331,14 +331,14 @@ export const LessonEditor: React.FC<Props> = ({ initial, isNew, onSave, onCancel
               <input type="checkbox" checked={Boolean(p.isMisconception)} onChange={(e) => setPost(i, { isMisconception: e.target.checked })} /> Tình huống nhầm lẫn
             </label>
             <button type="button" className={btn.danger} onClick={() => set('initialBoardPosts', l.initialBoardPosts.filter((_, j) => j !== i))}>
-              <Trash2 className="h-3.5 w-3.5" /> Xoá
+              <Trash2 className="h-3.5 w-3.5" /> Xóa
             </button>
           </div>
         ))}
         <button
           type="button"
           className={btn.small}
-          onClick={() => set('initialBoardPosts', [...l.initialBoardPosts, { id: genId('post'), authorName: '', station: 'tang-toc', methodTitle: '', content: '', stars: 0, isMisconception: false, createdAt: 'Hoạt động Khám phá' }])}
+          onClick={() => set('initialBoardPosts', [...l.initialBoardPosts, { id: genId('post'), authorName: '', station: 'tang-toc', methodTitle: '', content: '', stars: 0, isMisconception: false, createdAt: 'Hoạt động khám phá' }])}
         >
           <Plus className="h-3.5 w-3.5" /> Thêm cách giải
         </button>
@@ -349,10 +349,10 @@ export const LessonEditor: React.FC<Props> = ({ initial, isNew, onSave, onCancel
           <div key={i} className="grid grid-cols-1 gap-2 rounded-xl border border-slate-200 p-3 md:grid-cols-6">
             <input className={`${inputCls} md:col-span-5`} placeholder={`Quy tắc ${i + 1}: tên ngắn`} value={c.title} onChange={(e) => set('coreRules', l.coreRules.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} />
             <button type="button" className={btn.danger} onClick={() => set('coreRules', l.coreRules.filter((_, j) => j !== i))}>
-              <Trash2 className="h-3.5 w-3.5" /> Xoá
+              <Trash2 className="h-3.5 w-3.5" /> Xóa
             </button>
             <textarea className={`${inputCls} md:col-span-6`} rows={2} placeholder="Nội dung quy tắc" value={c.content} onChange={(e) => set('coreRules', l.coreRules.map((x, j) => (j === i ? { ...x, content: e.target.value } : x)))} />
-            <input className={`${inputCls} md:col-span-6`} placeholder="Ví dụ minh hoạ" value={c.example} onChange={(e) => set('coreRules', l.coreRules.map((x, j) => (j === i ? { ...x, example: e.target.value } : x)))} />
+            <input className={`${inputCls} md:col-span-6`} placeholder="Ví dụ minh họa" value={c.example} onChange={(e) => set('coreRules', l.coreRules.map((x, j) => (j === i ? { ...x, example: e.target.value } : x)))} />
           </div>
         ))}
         <button type="button" className={btn.small} onClick={() => set('coreRules', [...l.coreRules, { stepNumber: l.coreRules.length + 1, title: '', content: '', example: '' }])}>
@@ -390,7 +390,7 @@ export const LessonEditor: React.FC<Props> = ({ initial, isNew, onSave, onCancel
             <div key={q.id} className="space-y-2 rounded-xl border border-slate-200 p-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-extrabold text-slate-600">Câu {i + 1}</span>
-                <button type="button" className={btn.danger} aria-label={`Xoá câu luyện tập ${i + 1}`} onClick={() => set('practiceQuestions', l.practiceQuestions.filter((x) => x.id !== q.id))}>
+                <button type="button" className={btn.danger} aria-label={`Xóa câu luyện tập ${i + 1}`} onClick={() => set('practiceQuestions', l.practiceQuestions.filter((x) => x.id !== q.id))}>
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>
@@ -418,7 +418,7 @@ export const LessonEditor: React.FC<Props> = ({ initial, isNew, onSave, onCancel
                 ))}
               </div>
               <input className={inputCls} placeholder="Lời giải thích (hiện sau khi chọn đáp án)" value={q.explanation} onChange={(e) => setQ(q.id, { explanation: e.target.value })} />
-              <input className={inputCls} placeholder="Gợi ý nhẹ (tuỳ chọn, không lộ đáp án)" value={q.hint ?? ''} onChange={(e) => setQ(q.id, { hint: e.target.value })} />
+              <input className={inputCls} placeholder="Gợi ý nhẹ (tùy chọn, không lộ đáp án)" value={q.hint ?? ''} onChange={(e) => setQ(q.id, { hint: e.target.value })} />
             </div>
           );
         })}

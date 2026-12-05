@@ -100,8 +100,8 @@ describe('Câu hỏi và bài giao', () => {
     d.stations['tang-toc'][0] = { ...d.stations['tang-toc'][0], options: ['1', '1', '2', ''] , correct: '2' };
     d.essays = [{ id: 'e1', prompt: '', maxScore: 2 }];
     const errs = validateDraft(d, new Date('2029-12-31'));
-    expect(errs.some((e) => e.includes('Trạm Khởi Hành, câu 1: chưa chọn đáp án đúng'))).toBe(true);
-    expect(errs.some((e) => e.includes('Trạm Tăng Tốc, câu 1: có phương án trùng nhau'))).toBe(true);
+    expect(errs.some((e) => e.includes('Trạm Khởi hành, câu 1: chưa chọn đáp án đúng'))).toBe(true);
+    expect(errs.some((e) => e.includes('Trạm Tăng tốc, câu 1: có phương án trùng nhau'))).toBe(true);
     expect(errs).toContain('Câu tự luận 1: chưa có đề bài.');
   });
 
@@ -141,6 +141,6 @@ describe('Xuất bảng điểm CSV', () => {
     expect(csv).toContain('"Nguyễn ""An"", 5A"');
     expect(csv).toContain('01,');
     expect(csv).toContain('3/3,100,Đạt');
-    expect(csv).toContain('02,Trần Bình,Trạm Bứt Phá,Chưa');
+    expect(csv).toContain('02,Trần Bình,Trạm Bứt phá,Chưa');
   });
 });

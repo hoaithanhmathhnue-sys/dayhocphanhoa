@@ -218,7 +218,7 @@ export const App: React.FC = () => {
       updateActiveStudents((prev) =>
         prev.map((s) => (s.id === studentId ? { ...s, station: newStation } : s)),
       );
-      showToast('🔄 Đã điều chuyển Trạm linh hoạt cho học sinh!');
+      showToast('🔄 Đã điều chuyển trạm linh hoạt cho học sinh!');
     },
     [updateActiveStudents, showToast],
   );
@@ -267,7 +267,7 @@ export const App: React.FC = () => {
             : s,
         ),
       );
-      showToast(`🌟 Đã thưởng +${points} Sao khích lệ!`);
+      showToast(`🌟 Đã thưởng +${points} sao khích lệ!`);
     },
     [updateActiveStudents, showToast],
   );
@@ -281,7 +281,7 @@ export const App: React.FC = () => {
             : s,
         ),
       );
-      showToast(`🎉 Đã thưởng +${points} Sao cho toàn bộ thành viên trong Trạm!`);
+      showToast(`🎉 Đã thưởng +${points} sao cho toàn bộ thành viên trong trạm!`);
     },
     [updateActiveStudents, showToast],
   );
@@ -295,7 +295,7 @@ export const App: React.FC = () => {
             : s,
         ),
       );
-      showToast(`🌟 Đã thưởng +${points} Sao cho toàn bộ thành viên ${groupName}!`);
+      showToast(`🌟 Đã thưởng +${points} sao cho toàn bộ thành viên ${groupName}!`);
     },
     [updateActiveStudents, showToast],
   );
@@ -343,16 +343,16 @@ export const App: React.FC = () => {
       updateActiveStudents((prev) =>
         prev.map((s) => (s.station === station ? { ...s, status } : s)),
       );
-      showToast('✅ Đã cập nhật tiến độ cho toàn bộ Trạm!');
+      showToast('✅ Đã cập nhật tiến độ cho toàn bộ trạm!');
     },
     [updateActiveStudents, showToast],
   );
 
-  // Các hàm cập nhật Bài học, Kết quả Nhóm & Bức tường Padlet
+  // Các hàm cập nhật bài học, kết quả nhóm và bức tường đa cách giải
   const handleAddGeneratedLesson = (newLesson: DifferentiatedLesson) => {
     setLessons((prev) => [{ ...newLesson, updatedAt: Date.now() }, ...prev]);
     setActiveLessonId(newLesson.id);
-    showToast('✨ Đã tạo kịch bản phân hóa mới! Thầy/Cô hãy kiểm duyệt trước khi phát bài.');
+    showToast('✨ Đã tạo kịch bản phân hóa mới! Thầy/cô hãy kiểm duyệt trước khi phát bài.');
   };
 
   const handleUpdateActiveLesson = (updated: DifferentiatedLesson) => {
@@ -366,13 +366,13 @@ export const App: React.FC = () => {
       ...activeLesson,
       practiceQuestions: [...activeLesson.practiceQuestions, ...newQuestions],
     });
-    showToast(`🚀 Đã nạp thêm ${newQuestions.length} câu hỏi tiếp nối của AI vào Đấu trường luyện tập!`);
+    showToast(`🚀 Đã nạp thêm ${newQuestions.length} câu hỏi tiếp nối của AI vào phần luyện tập!`);
   };
 
   const handleApproveAndLaunch = () => {
     handleUpdateActiveLesson({ ...activeLesson, isApprovedByTeacher: true });
     setActiveTab('step-3');
-    showToast('✅ Đã phê duyệt và chiếu nhiệm vụ 3 Trạm lên Màn hình Tivi!');
+    showToast('✅ Đã phê duyệt và chiếu nhiệm vụ 3 trạm lên màn hình Tivi!');
   };
 
   const handleUpdateGroupResult = (
@@ -399,7 +399,7 @@ export const App: React.FC = () => {
       ...prev,
       [activeLesson.id]: [post, ...(prev[activeLesson.id] ?? activeLesson.initialBoardPosts)],
     }));
-    showToast('📌 Đã ghim cách giải của nhóm lên Bức tường chung!');
+    showToast('📌 Đã ghim cách giải của nhóm lên bức tường chung!');
   };
 
   const handleStarPost = (postId: string) => {
@@ -432,7 +432,7 @@ export const App: React.FC = () => {
           : s,
       ),
     );
-    showToast(`🏆 Đã cộng +${starsEarned} Sao và +${xpEarned} XP cho học sinh!`);
+    showToast(`🏆 Đã cộng +${starsEarned} sao và +${xpEarned} XP cho học sinh!`);
   };
 
   const stepTabs: {
@@ -445,36 +445,36 @@ export const App: React.FC = () => {
     {
       id: 'step-1',
       stepNum: 'Bước 1',
-      label: 'Lớp & Phân Nhóm',
+      label: 'Lớp & phân nhóm',
       sub: 'Nhóm hỗn hợp + AI 2',
       icon: <Users className="h-4 w-4" />,
     },
     {
       id: 'step-2',
       stepNum: 'Bước 2',
-      label: 'Xưởng AI Soạn Bài',
+      label: 'Xưởng AI soạn bài',
       sub: 'AI 1 tạo câu + Word',
       icon: <Wand2 className="h-4 w-4" />,
     },
     {
       id: 'step-3',
       stepNum: 'Bước 3',
-      label: 'Chạy Trạm & Nhóm',
-      sub: '3 mức + Show nhóm',
+      label: 'Chạy trạm & nhóm',
+      sub: '3 mức + chiếu kết quả nhóm',
       icon: <Activity className="h-4 w-4" />,
     },
     {
       id: 'step-4',
       stepNum: 'Bước 4',
-      label: 'Đa Cách Giải',
-      sub: 'Bảng ghim + AI hỏi',
+      label: 'Đa cách giải',
+      sub: 'Bảng ghim + AI gợi ý hỏi',
       icon: <MessagesSquare className="h-4 w-4" />,
     },
     {
       id: 'step-5',
       stepNum: 'Bước 5',
-      label: 'AI Ứng Biến & Quiz',
-      sub: 'AI 3·4·5·6 + Luyện tập',
+      label: 'AI ứng biến & luyện tập',
+      sub: 'AI 3·4·5·6 + trắc nghiệm',
       icon: <Zap className="h-4 w-4" />,
     },
   ];
@@ -552,7 +552,7 @@ export const App: React.FC = () => {
                     : 'bg-slate-50/70 text-slate-700 hover:bg-teal-50/70'
                 }`}
               >
-                <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase opacity-90">
+                <div className="flex items-center gap-1.5 text-xs font-extrabold opacity-90">
                   {tab.icon}
                   <span>{tab.stepNum}</span>
                 </div>
@@ -672,7 +672,7 @@ export const App: React.FC = () => {
       <footer className="mt-10 border-t border-teal-200/70 bg-white/80 py-6">
         <div className="mx-auto max-w-7xl space-y-3 px-4 text-center md:px-6">
           <p className="text-xs font-semibold text-slate-600">
-            <strong>MathDiff 5 AI</strong> — Hỗ trợ thực hiện <em>Biện pháp 3: Vận dụng trí tuệ nhân tạo hỗ trợ tổ chức hoạt động dạy học phân hóa trên lớp</em> (Môn Toán lớp 5 • Bộ Kết nối tri thức với cuộc sống)
+            <strong>MathDiff 5 AI</strong> — Hỗ trợ thực hiện <em>Biện pháp 3: Vận dụng trí tuệ nhân tạo hỗ trợ tổ chức hoạt động dạy học phân hóa trên lớp</em> (môn Toán lớp 5 • bộ Kết nối tri thức với cuộc sống)
           </p>
           <AuthorCredit />
           <VisitCounter />

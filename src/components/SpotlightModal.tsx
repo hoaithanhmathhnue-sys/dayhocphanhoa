@@ -71,7 +71,7 @@ export const SpotlightModal: React.FC<SpotlightModalProps> = ({
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-base font-bold text-amber-800">
-                  💡 Gợi ý dẫn dắt từng bước (Không lộ đáp án cuối):
+                  💡 Gợi ý dẫn dắt từng bước (không lộ đáp án cuối):
                 </span>
                 {revealedCount < hints.length && (
                   <button

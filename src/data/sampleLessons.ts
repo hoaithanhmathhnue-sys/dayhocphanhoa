@@ -55,12 +55,12 @@ export const LESSON_21_DECIMAL_COMPARE: DifferentiatedLesson = {
   stationTasks: {
     'khoi-hanh': {
       station: 'khoi-hanh',
-      stationName: 'Trạm Khởi Hành',
+      stationName: 'Trạm Khởi hành',
       subtitle: 'Khám phá trực quan qua bảng tách phần nguyên & phần thập phân',
       corePrompt:
         'Em hãy quan sát chiều dài 3 cây cầu (2,29 km; 3,5 km; 2,75 km), điền phần nguyên của từng số vào bảng trực quan và cho biết cây cầu nào dài nhất.',
       progressiveHints: [
-        'Gợi ý bước 1: Em hãy nhìn chữ số đứng TRƯỚC dấu phẩy của ba số 2,29; 3,5 và 2,75. Phần nguyên của mỗi số là bao nhiêu?',
+        'Gợi ý bước 1: Em hãy nhìn chữ số đứng trước dấu phẩy của ba số 2,29; 3,5 và 2,75. Phần nguyên của mỗi số là bao nhiêu?',
         'Gợi ý bước 2: Khi phần nguyên của hai số thập phân khác nhau (số 3 và số 2), em có thể dựa ngay vào phần nguyên để so sánh độ lớn không?',
         'Gợi ý bước 3: Tiếp theo, với hai số có cùng phần nguyên là 2 (2,29 và 2,75), em hãy nhìn chữ số đầu tiên sau dấu phẩy (hàng phần mười) để xem cầu nào dài hơn nhé!',
       ],
@@ -72,7 +72,7 @@ export const LESSON_21_DECIMAL_COMPARE: DifferentiatedLesson = {
     },
     'tang-toc': {
       station: 'tang-toc',
-      stationName: 'Trạm Tăng Tốc',
+      stationName: 'Trạm Tăng tốc',
       subtitle: 'Tự đề xuất cách so sánh & sắp xếp thứ tự ba cây cầu',
       corePrompt:
         'Nhóm hãy tự thảo luận đề xuất cách so sánh ba số 2,29; 3,5; 2,75 để tìm cây cầu dài nhất, sau đó sắp xếp cả 3 cây cầu theo thứ tự từ dài nhất đến ngắn nhất và giải thích vì sao.',
@@ -88,7 +88,7 @@ export const LESSON_21_DECIMAL_COMPARE: DifferentiatedLesson = {
     },
     'but-pha': {
       station: 'but-pha',
-      stationName: 'Trạm Bứt Phá',
+      stationName: 'Trạm Bứt phá',
       subtitle: 'Kiểm chứng bằng nhiều cách khác nhau & Biểu diễn trên trục số',
       corePrompt:
         'Ngoài cách so sánh phần nguyên, nhóm hãy tìm thêm ít nhất 1 cách khác để kiểm chứng kết quả (ví dụ: đổi đơn vị đo hoặc đặt vị trí 3 số 2,29; 2,75; 3,5 lên trục số tương tác và giải thích vị trí của chúng).',
@@ -99,7 +99,7 @@ export const LESSON_21_DECIMAL_COMPARE: DifferentiatedLesson = {
       expectedProduct:
         'Đưa ra được 2–3 phương án kiểm chứng (so sánh hàng số thập phân, đổi sang mét: 3500 m > 2750 m > 2290 m, biểu diễn đúng vị trí trên trục số).',
       teacherGuidance:
-        'Mời nhóm đăng các cách giải khác nhau lên Bức tường Đa Cách Giải để dẫn dắt Bước 4 cho cả lớp.',
+        'Mời nhóm đăng các cách giải khác nhau lên Bức tường đa cách giải để dẫn dắt Bước 4 cho cả lớp.',
       interactiveWidget: 'number-line',
     },
   },
@@ -129,7 +129,7 @@ export const LESSON_21_DECIMAL_COMPARE: DifferentiatedLesson = {
   initialBoardPosts: [
     {
       id: 'post-b21-1',
-      authorName: 'Đại diện Trạm Khởi Hành & Tăng Tốc',
+      authorName: 'Đại diện trạm Khởi hành & Tăng tốc',
       station: 'tang-toc',
       methodTitle: 'Cách 1: So sánh phần nguyên rồi đến hàng phần mười',
       content:
@@ -137,11 +137,11 @@ export const LESSON_21_DECIMAL_COMPARE: DifferentiatedLesson = {
       stars: 6,
       isMisconception: false,
       teacherComment: 'Nhanh gọn, đi thẳng vào quy tắc trọng tâm của bài học!',
-      createdAt: 'Hoạt động Khám phá',
+      createdAt: 'Hoạt động khám phá',
     },
     {
       id: 'post-b21-2',
-      authorName: 'Nhóm 1 — Trạm Bứt Phá',
+      authorName: 'Nhóm 1 — Trạm Bứt phá',
       station: 'but-pha',
       methodTitle: 'Cách 2: Chuyển đổi đơn vị từ ki-lô-mét (km) sang mét (m)',
       content:
@@ -149,11 +149,11 @@ export const LESSON_21_DECIMAL_COMPARE: DifferentiatedLesson = {
       stars: 8,
       isMisconception: false,
       teacherComment: 'Liên hệ rất tốt với kiến thức đổi đơn vị đo độ dài và so sánh số tự nhiên!',
-      createdAt: 'Hoạt động Khám phá',
+      createdAt: 'Hoạt động khám phá',
     },
     {
       id: 'post-b21-3',
-      authorName: 'Nhóm 2 — Trạm Bứt Phá',
+      authorName: 'Nhóm 2 — Trạm Bứt phá',
       station: 'but-pha',
       methodTitle: 'Cách 3: Biểu diễn vị trí ba số trên trục số',
       content:
@@ -161,7 +161,7 @@ export const LESSON_21_DECIMAL_COMPARE: DifferentiatedLesson = {
       stars: 7,
       isMisconception: false,
       teacherComment: 'Cách biểu diễn trực quan tuyệt vời giúp nhìn thấy ngay độ lớn của các số!',
-      createdAt: 'Hoạt động Khám phá',
+      createdAt: 'Hoạt động khám phá',
     },
     {
       id: 'post-b21-misconception',
@@ -228,7 +228,7 @@ export const LESSON_21_DECIMAL_COMPARE: DifferentiatedLesson = {
     {
       id: 'b21-tt-2',
       station: 'tang-toc',
-      text: 'Sắp xếp các số thập phân 7,38; 7,8; 7,309; 7,39 theo thứ tự từ BÉ đến LỚN:',
+      text: 'Sắp xếp các số thập phân 7,38; 7,8; 7,309; 7,39 theo thứ tự từ bé đến lớn:',
       type: 'multiple-choice',
       options: [
         '7,309 ; 7,38 ; 7,39 ; 7,8',
@@ -269,19 +269,19 @@ export const LESSON_21_DECIMAL_COMPARE: DifferentiatedLesson = {
     {
       id: 'b21-bp-2',
       station: 'but-pha',
-      text: 'Trong giải chạy 60 m lớp 5A: Hùng chạy hết 9,42 giây; Minh hết 9,38 giây; Khoa hết 9,4 giây. Bạn nào chạy NHANH NHẤT (về đích đầu tiên)?',
+      text: 'Trong giải chạy 60 m lớp 5A: Hùng chạy hết 9,42 giây; Minh hết 9,38 giây; Khoa hết 9,4 giây. Bạn nào chạy nhanh nhất (về đích đầu tiên)?',
       type: 'multiple-choice',
       options: ['Bạn Hùng (9,42 giây)', 'Bạn Minh (9,38 giây)', 'Bạn Khoa (9,4 giây)', 'Hùng và Khoa bằng nhau'],
       correctAnswer: 'Bạn Minh (9,38 giây)',
       explanation:
-        'Cẩn thận bẫy thực tế! Trong thi chạy cùng quãng đường, ai hết ÍT thời gian hơn thì người đó chạy NHANH hơn. Ta có 9,38 < 9,40 < 9,42 nên bạn Minh (9,38 giây) về đích đầu tiên!',
+        'Cẩn thận bẫy thực tế! Trong thi chạy cùng quãng đường, ai hết ít thời gian hơn thì người đó chạy nhanh hơn. Ta có 9,38 < 9,40 < 9,42 nên bạn Minh (9,38 giây) về đích đầu tiên!',
       hint: 'Trong cuộc thi chạy, người về nhất là người có số giây lớn nhất hay bé nhất nhỉ?',
       difficulty: 3,
     },
     {
       id: 'b21-bp-3',
       station: 'but-pha',
-      text: 'Có bao nhiêu số thập phân có HAI chữ số ở phần thập phân mà lớn hơn 2,5 và bé hơn 2,6?',
+      text: 'Có bao nhiêu số thập phân có hai chữ số ở phần thập phân mà lớn hơn 2,5 và bé hơn 2,6?',
       type: 'multiple-choice',
       options: ['Không có số nào', '8 số', '9 số', '10 số'],
       correctAnswer: '9 số',
@@ -341,7 +341,7 @@ export const LESSON_19_ROUNDING_DECIMALS: DifferentiatedLesson = {
   stationTasks: {
     'khoi-hanh': {
       station: 'khoi-hanh',
-      stationName: 'Trạm Khởi Hành',
+      stationName: 'Trạm Khởi hành',
       subtitle: 'Quan sát chữ số hàng phần mười để quyết định làm tròn lên hay giữ nguyên',
       corePrompt:
         'Em hãy tìm chữ số ở hàng phần mười của mỗi số 1,24; 1,5; 1,78 rồi làm tròn đến số tự nhiên gần nhất.',
@@ -355,7 +355,7 @@ export const LESSON_19_ROUNDING_DECIMALS: DifferentiatedLesson = {
     },
     'tang-toc': {
       station: 'tang-toc',
-      stationName: 'Trạm Tăng Tốc',
+      stationName: 'Trạm Tăng tốc',
       subtitle: 'Làm tròn đến số tự nhiên gần nhất và đến hàng phần mười',
       corePrompt:
         'Nhóm hãy làm tròn hai số 1,24 và 1,78 vừa đến số tự nhiên gần nhất, vừa đến hàng phần mười, rồi nêu quy tắc chung.',
@@ -368,7 +368,7 @@ export const LESSON_19_ROUNDING_DECIMALS: DifferentiatedLesson = {
     },
     'but-pha': {
       station: 'but-pha',
-      stationName: 'Trạm Bứt Phá',
+      stationName: 'Trạm Bứt phá',
       subtitle: 'Truy tìm khoảng giá trị ban đầu từ số đã làm tròn',
       corePrompt:
         'Một quả dưa hấu có cân nặng (viết đến hàng phần mười) sau khi làm tròn đến số tự nhiên gần nhất thì được 3 kg. Đố nhóm tìm được tất cả các cân nặng có thể của quả dưa hấu đó!',
@@ -397,12 +397,12 @@ export const LESSON_19_ROUNDING_DECIMALS: DifferentiatedLesson = {
   initialBoardPosts: [
     {
       id: 'post-b19-1',
-      authorName: 'Đại diện Trạm Tăng Tốc',
+      authorName: 'Đại diện trạm Tăng tốc',
       station: 'tang-toc',
       methodTitle: 'Mẹo nhớ nhanh "Mốc số 5"',
       content: 'Cứ xác định hàng cần giữ lại, khoanh tròn chữ số đứng ngay bên phải nó: dưới 5 giữ nguyên, từ 5 trở lên cộng 1!',
       stars: 5,
-      createdAt: 'Hoạt động Khám phá',
+      createdAt: 'Hoạt động khám phá',
     },
   ],
   practiceQuestions: [
@@ -490,7 +490,7 @@ export const LESSON_22_ADDING_DECIMALS: DifferentiatedLesson = {
   stationTasks: {
     'khoi-hanh': {
       station: 'khoi-hanh',
-      stationName: 'Trạm Khởi Hành',
+      stationName: 'Trạm Khởi hành',
       subtitle: 'Đặt tính thẳng hàng dấu phẩy và thêm chữ số 0 cho đủ hàng',
       corePrompt:
         'Em hãy viết 0,8 thành số có hai chữ số ở phần thập phân (0,80), sau đó đặt tính thẳng cột với 1,35 để tìm kết quả.',
@@ -504,7 +504,7 @@ export const LESSON_22_ADDING_DECIMALS: DifferentiatedLesson = {
     },
     'tang-toc': {
       station: 'tang-toc',
-      stationName: 'Trạm Tăng Tốc',
+      stationName: 'Trạm Tăng tốc',
       subtitle: 'Khám phá quy tắc đặt tính cộng hai số thập phân bất kỳ',
       corePrompt:
         'Nhóm tự thực hiện phép cộng 1,35 + 0,8 và rút ra 3 bước đặt tính rồi tính hai số thập phân.',
@@ -517,7 +517,7 @@ export const LESSON_22_ADDING_DECIMALS: DifferentiatedLesson = {
     },
     'but-pha': {
       station: 'but-pha',
-      stationName: 'Trạm Bứt Phá',
+      stationName: 'Trạm Bứt phá',
       subtitle: 'Tính bằng cách thuận tiện & Giải bài toán nhiều bước',
       corePrompt:
         'Kiểm tra lại kết quả bằng cách đổi sang đơn vị mét, đồng thời tính nhanh biểu thức: 1,35 + 2,4 + 2,65 + 1,6 bằng cách thuận tiện nhất!',
@@ -649,24 +649,24 @@ export const LESSON_10_T1_DECIMAL_CONCEPT: DifferentiatedLesson = {
   stationTasks: {
     'khoi-hanh': {
       station: 'khoi-hanh',
-      stationName: 'Trạm Khởi Hành',
+      stationName: 'Trạm Khởi hành',
       subtitle: 'Nhận biết dấu phẩy, tách phần nguyên & phần thập phân trực quan',
       corePrompt:
-        'Em hãy mở Bảng Tách Hàng của ba số 0,6 m; 1,25 m; 0,172 m để nhận biết dấu phẩy chia mỗi số thành phần nguyên và phần thập phân, rồi đọc lại các số thập phân tìm thấy trong video Cầu Nhật Tân (9,17; 3,9; 1,5; 5,27).',
+        'Em hãy mở bảng tách hàng của ba số 0,6 m; 1,25 m; 0,172 m để nhận biết dấu phẩy chia mỗi số thành phần nguyên và phần thập phân, rồi đọc lại các số thập phân tìm thấy trong video Cầu Nhật Tân (9,17; 3,9; 1,5; 5,27).',
       progressiveHints: [
-        'Gợi ý bước 1: Dấu phẩy chia số thập phân làm hai phần: những chữ số bên TRÁI dấu phẩy thuộc phần nguyên, những chữ số bên PHẢI dấu phẩy thuộc phần thập phân.',
+        'Gợi ý bước 1: Dấu phẩy chia số thập phân làm hai phần: những chữ số bên trái dấu phẩy thuộc phần nguyên, những chữ số bên phải dấu phẩy thuộc phần thập phân.',
         'Gợi ý bước 2: Quan sát 6/10 m → 0,6 m (mẫu số 10 có 1 chữ số 0 nên sau dấu phẩy có 1 chữ số). Tương tự với 1 25/100 m và 172/1 000 m.',
         'Gợi ý bước 3: Khi đọc số thập phân, em đọc phần nguyên trước, đọc "phẩy", rồi đọc phần thập phân (ví dụ 9,17 đọc là chín phẩy mười bảy).',
       ],
       expectedProduct:
         'Xác định đúng phần nguyên, phần thập phân của 0,6; 1,25; 0,172 và đọc đúng các số đo Cầu Nhật Tân.',
       teacherGuidance:
-        'Cho HS chạm tách từng dòng trên Bảng Tách Hàng; nhấn mạnh vai trò phân cách của dấu phẩy và chưa đòi hỏi thuật ngữ chuyên sâu ngay ở bước đầu.',
+        'Cho HS chạm tách từng dòng trên bảng tách hàng; nhấn mạnh vai trò phân cách của dấu phẩy và chưa đòi hỏi thuật ngữ chuyên sâu ngay ở bước đầu.',
       interactiveWidget: 'place-value-table',
     },
     'tang-toc': {
       station: 'tang-toc',
-      stationName: 'Trạm Tăng Tốc',
+      stationName: 'Trạm Tăng tốc',
       subtitle: 'Liên hệ phân số thập phân ↔ số thập phân & sắp xếp độ dài 3 đồ vật',
       corePrompt:
         'Nhóm hãy đối chiếu số chữ số 0 ở mẫu số của 6/10; 25/100; 172/1 000 với số chữ số ở phần thập phân của 0,6; 1,25; 0,172; phân biệt cách đọc 0,4 với 0,04 rồi sắp xếp độ dài 3 đồ vật từ dài nhất đến ngắn nhất.',
@@ -683,7 +683,7 @@ export const LESSON_10_T1_DECIMAL_CONCEPT: DifferentiatedLesson = {
     },
     'but-pha': {
       station: 'but-pha',
-      stationName: 'Trạm Bứt Phá',
+      stationName: 'Trạm Bứt phá',
       subtitle: 'Biểu diễn trên tia số, kiểm chứng đổi đơn vị & mở rộng vô số số thập phân',
       corePrompt:
         'Nhóm đặt ba số 0,172; 0,6; 1,25 lên trục số, kiểm chứng bằng cách đổi sang mi-li-mét, sau đó thảo luận câu hỏi mở rộng Tiết 1: vị trí của 0,04 nằm ở đâu trên tia số từ 0 đến 1 và giữa hai số tự nhiên 0 và 1 có bao nhiêu số thập phân?',
@@ -694,7 +694,7 @@ export const LESSON_10_T1_DECIMAL_CONCEPT: DifferentiatedLesson = {
       expectedProduct:
         'Đặt đúng 3 điểm trên tia số, đổi được 600 mm, 1 250 mm, 172 mm; chỉ ra 0,04 nằm giữa 0 và 0,1 và kết luận giữa hai số tự nhiên có vô số số thập phân.',
       teacherGuidance:
-        'Mời đại diện Trạm Bứt Phá chia sẻ phát hiện trên tia số để dẫn dắt chốt kiến thức mở rộng cuối Bài 1 Tiết 1.',
+        'Mời đại diện trạm Bứt phá chia sẻ phát hiện trên tia số để dẫn dắt chốt kiến thức mở rộng cuối Bài 1 Tiết 1.',
       interactiveWidget: 'number-line',
     },
   },
@@ -724,7 +724,7 @@ export const LESSON_10_T1_DECIMAL_CONCEPT: DifferentiatedLesson = {
   initialBoardPosts: [
     {
       id: 'post-b10t1-1',
-      authorName: 'Đại diện Trạm Khởi Hành',
+      authorName: 'Đại diện trạm Khởi hành',
       station: 'khoi-hanh',
       methodTitle: 'Cách 1: Dùng dấu phẩy tách phần nguyên và phần thập phân (Cầu Nhật Tân)',
       content:
@@ -732,11 +732,11 @@ export const LESSON_10_T1_DECIMAL_CONCEPT: DifferentiatedLesson = {
       stars: 6,
       isMisconception: false,
       teacherComment: 'Nhận diện rất chính xác số thập phân gắn với số liệu thực tế!',
-      createdAt: 'Hoạt động Khám phá',
+      createdAt: 'Hoạt động khám phá',
     },
     {
       id: 'post-b10t1-2',
-      authorName: 'Nhóm 1 — Trạm Tăng Tốc',
+      authorName: 'Nhóm 1 — Trạm Tăng tốc',
       station: 'tang-toc',
       methodTitle: 'Cách 2: Dựa vào phân số thập phân và hỗn số để đổi đơn vị đo độ dài',
       content:
@@ -744,11 +744,11 @@ export const LESSON_10_T1_DECIMAL_CONCEPT: DifferentiatedLesson = {
       stars: 8,
       isMisconception: false,
       teacherComment: 'Hiểu rõ bản chất đổi hai chiều giữa phân số thập phân/hỗn số và số thập phân!',
-      createdAt: 'Hoạt động Luyện tập',
+      createdAt: 'Hoạt động luyện tập',
     },
     {
       id: 'post-b10t1-3',
-      authorName: 'Nhóm 2 — Trạm Bứt Phá',
+      authorName: 'Nhóm 2 — Trạm Bứt phá',
       station: 'but-pha',
       methodTitle: 'Cách 3: Xác định vị trí 0,04 trên tia số và phát hiện vô số số thập phân',
       content:
@@ -756,7 +756,7 @@ export const LESSON_10_T1_DECIMAL_CONCEPT: DifferentiatedLesson = {
       stars: 7,
       isMisconception: false,
       teacherComment: 'Lập luận trực quan xuất sắc giúp cả lớp hình dung rõ vị trí của phần trăm trên tia số!',
-      createdAt: 'Hoạt động Mở rộng',
+      createdAt: 'Hoạt động mở rộng',
     },
     {
       id: 'post-b10t1-misconception',
@@ -966,10 +966,10 @@ export const LESSON_10_T2_PLACE_VALUE_READ_WRITE: DifferentiatedLesson = {
   stationTasks: {
     'khoi-hanh': {
       station: 'khoi-hanh',
-      stationName: 'Trạm Khởi Hành',
+      stationName: 'Trạm Khởi hành',
       subtitle: 'Tách từng hàng trên bảng trực quan & Tập đọc, viết đúng thứ tự',
       corePrompt:
-        'Em hãy chạm tách ba số 0,35; 1,675; 2,38 trên Bảng Tách Hàng để nêu rõ từng hàng (đơn vị, phần mười, phần trăm, phần nghìn), rồi đọc to lần lượt từng số thập phân (và luyện viết 325,431 từ bảng hàng SGK).',
+        'Em hãy chạm tách ba số 0,35; 1,675; 2,38 trên bảng tách hàng để nêu rõ từng hàng (đơn vị, phần mười, phần trăm, phần nghìn), rồi đọc to lần lượt từng số thập phân (và luyện viết 325,431 từ bảng hàng SGK).',
       progressiveHints: [
         'Gợi ý bước 1: Ngay sau dấu phẩy từ trái sang phải là các hàng: phần mười (chữ số 1), phần trăm (chữ số 2), phần nghìn (chữ số 3).',
         'Gợi ý bước 2: Muốn đọc số thập phân, em đọc phần nguyên trước, đọc "phẩy", rồi đọc phần thập phân.',
@@ -983,7 +983,7 @@ export const LESSON_10_T2_PLACE_VALUE_READ_WRITE: DifferentiatedLesson = {
     },
     'tang-toc': {
       station: 'tang-toc',
-      stationName: 'Trạm Tăng Tốc',
+      stationName: 'Trạm Tăng tốc',
       subtitle: 'Nêu giá trị từng chữ số, viết số khi khuyết hàng & sắp xếp giá trị',
       corePrompt:
         'Nhóm hãy nêu giá trị chữ số 3 trong 0,35 và 2,38, nêu giá trị hai chữ số 3 trong 325,431; sắp xếp ba số 0,35; 1,675; 2,38 từ lớn đến bé, và đọc chính xác các số có chữ số 0: 4,05; 12,004; 25,009.',
@@ -999,7 +999,7 @@ export const LESSON_10_T2_PLACE_VALUE_READ_WRITE: DifferentiatedLesson = {
     },
     'but-pha': {
       station: 'but-pha',
-      stationName: 'Trạm Bứt Phá',
+      stationName: 'Trạm Bứt phá',
       subtitle: 'Đặt điểm trên tia số, kiểm chứng phần nghìn & thử thách đảo thứ tự hàng',
       corePrompt:
         'Nhóm đặt 0,35; 1,675; 2,38 lên tia số và kiểm chứng đổi ra phần nghìn, sau đó giải hai thử thách mở rộng Tiết 2: (1) Viết số thập phân gồm "2 phần trăm, 5 chục, 3 phần mười"; (2) Giải thích vì sao không thể bỏ chữ số 0 trong 327,106 thành 327,16.',
@@ -1010,7 +1010,7 @@ export const LESSON_10_T2_PLACE_VALUE_READ_WRITE: DifferentiatedLesson = {
       expectedProduct:
         'Đặt đúng 3 điểm trên tia số (350; 1 675; 2 380 phần nghìn); viết đúng 50,32 (hàng đơn vị khuyết ghi 0); chứng minh 327,106 ≠ 327,16 vì chữ số 6 đổi từ 6/1 000 sang 6/100.',
       teacherGuidance:
-        'Mời đại diện Trạm Bứt Phá đăng cách giải "đảo thứ tự hàng" và "bắt bệnh bỏ số 0" lên Bức tường Đa Cách Giải ở Bước 4.',
+        'Mời đại diện trạm Bứt phá đăng cách giải "đảo thứ tự hàng" và "bắt bệnh bỏ số 0" lên Bức tường đa cách giải ở Bước 4.',
       interactiveWidget: 'number-line',
     },
   },
@@ -1033,14 +1033,14 @@ export const LESSON_10_T2_PLACE_VALUE_READ_WRITE: DifferentiatedLesson = {
       stepNumber: 3,
       title: 'Chữ số 0 giữ chỗ ở các hàng khuyết',
       content:
-        'Khi viết số thập phân từ cấu tạo hàng, nếu một hàng không có đơn vị nào thì BẮT BUỘC viết chữ số 0 ở vị trí hàng đó; khi đọc phải đọc đầy đủ các chữ số 0 ở phần thập phân.',
+        'Khi viết số thập phân từ cấu tạo hàng, nếu một hàng không có đơn vị nào thì bắt buộc viết chữ số 0 ở vị trí hàng đó; khi đọc phải đọc đầy đủ các chữ số 0 ở phần thập phân.',
       example: '26 đơn vị và 408 phần nghìn → 26,408; 5 chục, 3 phần mười, 2 phần trăm → 50,32.',
     },
   ],
   initialBoardPosts: [
     {
       id: 'post-b10t2-1',
-      authorName: 'Đại diện Trạm Khởi Hành',
+      authorName: 'Đại diện trạm Khởi hành',
       station: 'khoi-hanh',
       methodTitle: 'Cách 1: Xếp thẻ số vào bảng hàng để viết đúng 325,431 và 2,38',
       content:
@@ -1048,11 +1048,11 @@ export const LESSON_10_T2_PLACE_VALUE_READ_WRITE: DifferentiatedLesson = {
       stars: 6,
       isMisconception: false,
       teacherComment: 'Thao tác xếp thẻ số trực quan giúp cả lớp nắm rất chắc thứ tự từng hàng!',
-      createdAt: 'Hoạt động Khám phá',
+      createdAt: 'Hoạt động khám phá',
     },
     {
       id: 'post-b10t2-2',
-      authorName: 'Nhóm 1 — Trạm Tăng Tốc',
+      authorName: 'Nhóm 1 — Trạm Tăng tốc',
       station: 'tang-toc',
       methodTitle: 'Cách 2: Tách hỗn số để ghép bóng cho các chú hải cẩu (Bài 3)',
       content:
@@ -1060,19 +1060,19 @@ export const LESSON_10_T2_PLACE_VALUE_READ_WRITE: DifferentiatedLesson = {
       stars: 8,
       isMisconception: false,
       teacherComment: 'Giải thích rất mạch lạc cách tách phần nguyên từ phân số thập phân lớn hơn 1!',
-      createdAt: 'Hoạt động Luyện tập',
+      createdAt: 'Hoạt động luyện tập',
     },
     {
       id: 'post-b10t2-3',
-      authorName: 'Nhóm 2 — Trạm Bứt Phá',
+      authorName: 'Nhóm 2 — Trạm Bứt phá',
       station: 'but-pha',
-      methodTitle: 'Cách 3: Mẹo xử lí bài đảo thứ tự hàng ("2 phần trăm, 5 chục, 3 phần mười")',
+      methodTitle: 'Cách 3: Mẹo xử lý bài đảo thứ tự hàng ("2 phần trăm, 5 chục, 3 phần mười")',
       content:
         'Không viết nối đuôi 253 hay 5,32! Hãy vẽ nhanh khung [Chục | Đơn vị , Phần mười | Phần trăm] rồi điền đúng ô: 5 chục, 0 đơn vị (khuyết nên ghi 0), 3 phần mười, 2 phần trăm → kết quả là 50,32!',
       stars: 7,
       isMisconception: false,
       teacherComment: 'Chiến lược cực hay giúp không bao giờ viết sót chữ số 0 ở hàng đơn vị!',
-      createdAt: 'Hoạt động Mở rộng',
+      createdAt: 'Hoạt động mở rộng',
     },
     {
       id: 'post-b10t2-misconception',
@@ -1202,7 +1202,7 @@ export const LESSON_10_T2_PLACE_VALUE_READ_WRITE: DifferentiatedLesson = {
       correctAnswer: '50,32',
       explanation:
         'Xếp đúng thứ tự các hàng: 5 chục, 0 đơn vị (hàng đơn vị khuyết nên ghi 0), dấu phẩy, 3 phần mười, 2 phần trăm → ta được số 50,32.',
-      hint: 'Đặt từng chữ số vào đúng ô Chục – Đơn vị – Phần mười – Phần trăm; đừng quên hàng đơn vị không có đơn vị nào nhé!',
+      hint: 'Đặt từng chữ số vào đúng các ô: chục – đơn vị – phần mười – phần trăm; đừng quên hàng đơn vị không có đơn vị nào nhé!',
       difficulty: 3,
     },
     {
@@ -1282,10 +1282,10 @@ export const LESSON_10_T3_DECIMAL_PRACTICE: DifferentiatedLesson = {
   stationTasks: {
     'khoi-hanh': {
       station: 'khoi-hanh',
-      stationName: 'Trạm Khởi Hành',
+      stationName: 'Trạm Khởi hành',
       subtitle: 'Tách hàng trực quan, ghép đúng đọc – viết & chuyển đổi cơ bản',
       corePrompt:
-        'Em hãy mở Bảng Tách Hàng của ba số đo góc vườn xanh (4,8 m; 1,25 m; 0,935 m), luyện đọc chuẩn 0,935 m và hoàn thành nối số thập phân với cách đọc (415,2; 71,84; 0,935; 3,1416) cùng chuyển 48/10; 125/100 sang số thập phân.',
+        'Em hãy mở bảng tách hàng của ba số đo góc vườn xanh (4,8 m; 1,25 m; 0,935 m), luyện đọc chuẩn 0,935 m và hoàn thành nối số thập phân với cách đọc (415,2; 71,84; 0,935; 3,1416) cùng chuyển 48/10; 125/100 sang số thập phân.',
       progressiveHints: [
         'Gợi ý bước 1: Số 0,935 có 3 chữ số ở phần thập phân nên đọc phần nguyên trước ("Không"), đọc "phẩy", rồi đọc "chín trăm ba mươi lăm".',
         'Gợi ý bước 2: Khi chuyển 48/10 và 125/100 thành số thập phân, đếm số chữ số 0 ở mẫu số để tách phần thập phân từ phải sang trái.',
@@ -1299,8 +1299,8 @@ export const LESSON_10_T3_DECIMAL_PRACTICE: DifferentiatedLesson = {
     },
     'tang-toc': {
       station: 'tang-toc',
-      stationName: 'Trạm Tăng Tốc',
-      subtitle: 'Sắp xếp số đo, đưa phân số về mẫu 100/1 000 & xử lí chữ số 0 giữ chỗ',
+      stationName: 'Trạm Tăng tốc',
+      subtitle: 'Sắp xếp số đo, đưa phân số về mẫu 100/1 000 & xử lý chữ số 0 giữ chỗ',
       corePrompt:
         'Nhóm sắp xếp ba số đo góc vườn xanh từ lớn đến bé, sau đó chuyển các phân số 7/20; 12/25; 4/125 thành phân số thập phân rồi chuyển 39/1 000 thành số thập phân (giải thích vì sao phải viết chữ số 0 sau dấu phẩy).',
       progressiveHints: [
@@ -1315,10 +1315,10 @@ export const LESSON_10_T3_DECIMAL_PRACTICE: DifferentiatedLesson = {
     },
     'but-pha': {
       station: 'but-pha',
-      stationName: 'Trạm Bứt Phá',
+      stationName: 'Trạm Bứt phá',
       subtitle: 'Đặt điểm tia số, đổi đơn vị & lập số có hệ thống từ 4 thẻ [7], [0], [2], [,]',
       corePrompt:
-        'Nhóm đặt 0,935; 1,25; 4,8 lên tia số và kiểm chứng đổi sang mi-li-mét, sau đó giải Bài 4 SGK trang 37: từ bốn thẻ [7], [0], [2], [,] lập TẤT CẢ các số thập phân có phần nguyên 1 chữ số, phần thập phân 2 chữ số (và mở rộng: phần nguyên 2 chữ số, phần thập phân 1 chữ số).',
+        'Nhóm đặt 0,935; 1,25; 4,8 lên tia số và kiểm chứng đổi sang mi-li-mét, sau đó giải Bài 4 SGK trang 37: từ bốn thẻ [7], [0], [2], [,] lập tất cả các số thập phân có phần nguyên 1 chữ số, phần thập phân 2 chữ số (và mở rộng: phần nguyên 2 chữ số, phần thập phân 1 chữ số).',
       progressiveHints: [
         'Gợi ý mở rộng 1: Với yêu cầu phần nguyên 1 chữ số, cố định lần lượt 0; 2; 7 ở phần nguyên rồi hoán đổi 2 thẻ còn lại ở phần thập phân để không bỏ sót.',
         'Gợi ý mở rộng 2: Với yêu cầu mở rộng phần nguyên 2 chữ số (ab,c), chữ số hàng chục (a) có thể là chữ số 0 được không?',
@@ -1356,7 +1356,7 @@ export const LESSON_10_T3_DECIMAL_PRACTICE: DifferentiatedLesson = {
   initialBoardPosts: [
     {
       id: 'post-b10t3-1',
-      authorName: 'Đại diện Trạm Khởi Hành & Tăng Tốc',
+      authorName: 'Đại diện trạm Khởi hành & Tăng tốc',
       station: 'tang-toc',
       methodTitle: 'Cách 1: Cặp số nhân nhanh đưa phân số về mẫu 100 hoặc 1 000 (Bài 2 & 3)',
       content:
@@ -1364,11 +1364,11 @@ export const LESSON_10_T3_DECIMAL_PRACTICE: DifferentiatedLesson = {
       stars: 7,
       isMisconception: false,
       teacherComment: 'Mẹo ghi nhớ 3 cặp thừa số phụ giúp làm cực nhanh dạng bài đổi phân số!',
-      createdAt: 'Hoạt động Luyện tập',
+      createdAt: 'Hoạt động luyện tập',
     },
     {
       id: 'post-b10t3-2',
-      authorName: 'Nhóm 1 — Trạm Bứt Phá',
+      authorName: 'Nhóm 1 — Trạm Bứt phá',
       station: 'but-pha',
       methodTitle: 'Cách 2: Hai cách chuyển phân số 2/5 thành số thập phân (Mở rộng Bài 3)',
       content:
@@ -1376,11 +1376,11 @@ export const LESSON_10_T3_DECIMAL_PRACTICE: DifferentiatedLesson = {
       stars: 8,
       isMisconception: false,
       teacherComment: 'Kết nối tuyệt vời sang kiến thức "Số thập phân bằng nhau"!',
-      createdAt: 'Hoạt động Mở rộng',
+      createdAt: 'Hoạt động mở rộng',
     },
     {
       id: 'post-b10t3-3',
-      authorName: 'Nhóm 2 — Trạm Bứt Phá',
+      authorName: 'Nhóm 2 — Trạm Bứt phá',
       station: 'but-pha',
       methodTitle: 'Cách 3: Liệt kê có hệ thống 6 số (và 4 số mở rộng) từ bộ thẻ [7], [0], [2], [,]',
       content:
@@ -1388,7 +1388,7 @@ export const LESSON_10_T3_DECIMAL_PRACTICE: DifferentiatedLesson = {
       stars: 9,
       isMisconception: false,
       teacherComment: 'Rất tỉnh táo khi loại trường hợp hàng chục bằng 0 ở câu mở rộng!',
-      createdAt: 'Hoạt động Vận dụng',
+      createdAt: 'Hoạt động vận dụng',
     },
     {
       id: 'post-b10t3-misconception',
@@ -1485,7 +1485,7 @@ export const LESSON_10_T3_DECIMAL_PRACTICE: DifferentiatedLesson = {
     {
       id: 'b10t3-bp-1',
       station: 'but-pha',
-      text: 'Từ bốn thẻ [7], [0], [2] và dấu phẩy [,] (Bài 4 SGK), lập được TẤT CẢ bao nhiêu số thập phân có phần nguyên gồm một chữ số và phần thập phân gồm hai chữ số?',
+      text: 'Từ bốn thẻ [7], [0], [2] và dấu phẩy [,] (Bài 4 SGK), lập được tất cả bao nhiêu số thập phân có phần nguyên gồm một chữ số và phần thập phân gồm hai chữ số?',
       type: 'multiple-choice',
       options: ['6 số', '4 số', '8 số', '9 số'],
       correctAnswer: '6 số',
@@ -1497,7 +1497,7 @@ export const LESSON_10_T3_DECIMAL_PRACTICE: DifferentiatedLesson = {
     {
       id: 'b10t3-bp-2',
       station: 'but-pha',
-      text: 'Mở rộng Bài 4 (GA Tiết 3): Từ bốn thẻ [7], [0], [2] và dấu phẩy [,], lập được bao nhiêu số thập phân có phần nguyên gồm HAI chữ số và phần thập phân gồm MỘT chữ số?',
+      text: 'Mở rộng Bài 4 (GA Tiết 3): Từ bốn thẻ [7], [0], [2] và dấu phẩy [,], lập được bao nhiêu số thập phân có phần nguyên gồm hai chữ số và phần thập phân gồm một chữ số?',
       type: 'multiple-choice',
       options: [
         '4 số (20,7 ; 27,0 ; 70,2 ; 72,0)',
@@ -1514,7 +1514,7 @@ export const LESSON_10_T3_DECIMAL_PRACTICE: DifferentiatedLesson = {
     {
       id: 'b10t3-bp-3',
       station: 'but-pha',
-      text: 'Bạn An nói: "Trong số 4,305, chữ số 0 ở phần thập phân không có giá trị nên bỏ đi thành 4,35 vẫn bằng nhau". Nhận định nào sau đây ĐÚNG?',
+      text: 'Bạn An nói: "Trong số 4,305, chữ số 0 ở phần thập phân không có giá trị nên bỏ đi thành 4,35 vẫn bằng nhau". Nhận định nào sau đây đúng?',
       type: 'multiple-choice',
       options: [
         'An sai, vì 4,305 = 4 + 3/10 + 5/1 000 khác 4,35 = 4 + 3/10 + 5/100',
@@ -1550,7 +1550,7 @@ export const LESSON_14_DECIMAL_REVIEW: DifferentiatedLesson = {
     'Làm tròn được số thập phân đến số tự nhiên gần nhất, hàng phần mười hoặc hàng phần trăm; lập đủ các số thập phân thỏa mãn điều kiện trong tình huống thực tế.',
   ],
   centralQuestion:
-    'Quan sát cân nặng 1 lít của ba loại chất lỏng: Rượu (0,79 kg), Nước biển (1,026 kg) và Mật ong (1,36 kg). Chất lỏng nào nặng nhất? Nếu làm tròn cân nặng từng chất lỏng đến hàng phần mười hoặc hàng phần trăm thì ta được số nào?',
+    'Quan sát cân nặng 1 lít của ba loại chất lỏng: rượu (0,79 kg), nước biển (1,026 kg) và mật ong (1,36 kg). Chất lỏng nào nặng nhất? Nếu làm tròn cân nặng từng chất lỏng đến hàng phần mười hoặc hàng phần trăm thì ta được số nào?',
   contextStory:
     'Trong phòng thí nghiệm Khoa học lớp 5, các bạn nhỏ cân thử 1 lít của ba loại chất lỏng quen thuộc theo bảng số liệu SGK Toán 5 trang 51: 1 lít rượu nặng 0,79 kg; 1 lít nước biển nặng 1,026 kg; 1 lít mật ong nặng 1,36 kg. Cả lớp hãy vận dụng tổng hợp kiến thức Chủ đề 2 để tách hàng, đổi đơn vị, so sánh và làm tròn các số thập phân này nhé!',
   situationItems: [
@@ -1588,10 +1588,10 @@ export const LESSON_14_DECIMAL_REVIEW: DifferentiatedLesson = {
   stationTasks: {
     'khoi-hanh': {
       station: 'khoi-hanh',
-      stationName: 'Trạm Khởi Hành',
-      subtitle: 'Tách hàng số thập phân & Làm tròn từng bước theo mốc số 5',
+      stationName: 'Trạm Khởi hành',
+      subtitle: 'Tách hàng số thập phân & làm tròn từng bước theo mốc số 5',
       corePrompt:
-        'Em hãy mở Bảng Tách Hàng của ba số 0,79; 1,026; 1,36 để xác định chữ số hàng phần mười, hàng phần trăm, hàng phần nghìn; sau đó làm tròn cân nặng rượu (0,79 kg) và mật ong (1,36 kg) đến hàng phần mười.',
+        'Em hãy mở bảng tách hàng của ba số 0,79; 1,026; 1,36 để xác định chữ số hàng phần mười, hàng phần trăm, hàng phần nghìn; sau đó làm tròn cân nặng rượu (0,79 kg) và mật ong (1,36 kg) đến hàng phần mười.',
       progressiveHints: [
         'Gợi ý bước 1: Muốn làm tròn một số thập phân đến hàng phần mười, em cần nhìn vào chữ số đứng ngay bên phải nó — đó là chữ số ở hàng nào?',
         'Gợi ý bước 2: Ở số 0,79 hàng phần trăm là 9; ở số 1,36 hàng phần trăm là 6. Cả 9 và 6 đều lớn hơn hay bé hơn 5?',
@@ -1605,7 +1605,7 @@ export const LESSON_14_DECIMAL_REVIEW: DifferentiatedLesson = {
     },
     'tang-toc': {
       station: 'tang-toc',
-      stationName: 'Trạm Tăng Tốc',
+      stationName: 'Trạm Tăng tốc',
       subtitle: 'Sắp xếp cân nặng, làm tròn đến hàng phần trăm & đổi đơn vị đo',
       corePrompt:
         'Nhóm hãy sắp xếp 3 chất lỏng theo thứ tự từ nặng nhất đến nhẹ nhất, làm tròn cân nặng nước biển (1,026 kg) đến hàng phần trăm, đồng thời đổi 1,026 kg và 1,36 kg sang dạng hỗn hợp ki-lô-gam và gam (… kg … g).',
@@ -1622,12 +1622,12 @@ export const LESSON_14_DECIMAL_REVIEW: DifferentiatedLesson = {
     },
     'but-pha': {
       station: 'but-pha',
-      stationName: 'Trạm Bứt Phá',
+      stationName: 'Trạm Bứt phá',
       subtitle: 'Định vị trên tia số, kiểm chứng đổi gam & lập tất cả số thập phân bé hơn 1',
       corePrompt:
-        'Nhóm đặt 0,79; 1,026; 1,36 lên tia số để kiểm chứng kết quả làm tròn đến số tự nhiên gần nhất, rồi giải thử thách SGK (Bài 4): từ năm thẻ [5], [1], [7], [0], [,], lập TẤT CẢ các số thập phân bé hơn 1 và giải thích cách tìm không bỏ sót.',
+        'Nhóm đặt 0,79; 1,026; 1,36 lên tia số để kiểm chứng kết quả làm tròn đến số tự nhiên gần nhất, rồi giải thử thách SGK (Bài 4): từ năm thẻ [5], [1], [7], [0], [,], lập tất cả các số thập phân bé hơn 1 và giải thích cách tìm không bỏ sót.',
       progressiveHints: [
-        'Gợi ý mở rộng 1: Một số thập phân bé hơn 1 thì phần nguyên của nó BẮT BUỘC phải là chữ số nào?',
+        'Gợi ý mở rộng 1: Một số thập phân bé hơn 1 thì phần nguyên của nó bắt buộc phải là chữ số nào?',
         'Gợi ý mở rộng 2: Sau khi đặt chữ số 0 ở phần nguyên và dấu phẩy (0,…), còn lại ba thẻ [1], [5], [7] xếp vào 3 hàng phần thập phân. Hãy cố định từng chữ số ở hàng phần mười rồi hoán đổi hai chữ số còn lại!',
       ],
       expectedProduct:
@@ -1642,7 +1642,7 @@ export const LESSON_14_DECIMAL_REVIEW: DifferentiatedLesson = {
       stepNumber: 1,
       title: 'Viết số thập phân theo cấu tạo hàng',
       content:
-        'Viết lần lượt các hàng từ lớn đến bé; nếu một hàng ở giữa khuyết đơn vị thì BẮT BUỘC ghi chữ số 0 giữ chỗ để không làm thay đổi giá trị các chữ số còn lại.',
+        'Viết lần lượt các hàng từ lớn đến bé; nếu một hàng ở giữa khuyết đơn vị thì bắt buộc ghi chữ số 0 giữ chỗ để không làm thay đổi giá trị các chữ số còn lại.',
       example: 'Không đơn vị, hai mươi lăm phần nghìn → 0,025; Một nghìn đơn vị, bảy mươi mốt phần nghìn → 1 000,071.',
     },
     {
@@ -1663,7 +1663,7 @@ export const LESSON_14_DECIMAL_REVIEW: DifferentiatedLesson = {
   initialBoardPosts: [
     {
       id: 'post-b14-1',
-      authorName: 'Đại diện Trạm Khởi Hành',
+      authorName: 'Đại diện trạm Khởi hành',
       station: 'khoi-hanh',
       methodTitle: 'Cách 1: Xác định hàng làm tròn bằng quy tắc "Mốc số 5"',
       content:
@@ -1671,11 +1671,11 @@ export const LESSON_14_DECIMAL_REVIEW: DifferentiatedLesson = {
       stars: 6,
       isMisconception: false,
       teacherComment: 'Cách đánh dấu rõ ràng giúp tránh nhầm sang các hàng xa hơn!',
-      createdAt: 'Hoạt động Luyện tập',
+      createdAt: 'Hoạt động luyện tập',
     },
     {
       id: 'post-b14-2',
-      authorName: 'Nhóm 1 — Trạm Tăng Tốc',
+      authorName: 'Nhóm 1 — Trạm Tăng tốc',
       station: 'tang-toc',
       methodTitle: 'Cách 2: Đổi sang đơn vị gam (g) để kiểm chứng so sánh và tách đơn vị',
       content:
@@ -1683,11 +1683,11 @@ export const LESSON_14_DECIMAL_REVIEW: DifferentiatedLesson = {
       stars: 8,
       isMisconception: false,
       teacherComment: 'Kết hợp rất khéo kiến thức đổi đơn vị đo khối lượng với so sánh số thập phân!',
-      createdAt: 'Hoạt động Luyện tập',
+      createdAt: 'Hoạt động luyện tập',
     },
     {
       id: 'post-b14-3',
-      authorName: 'Nhóm 2 — Trạm Bứt Phá',
+      authorName: 'Nhóm 2 — Trạm Bứt phá',
       station: 'but-pha',
       methodTitle: 'Cách 3: Chiến lược lập đủ 6 số thập phân bé hơn 1 từ 5 thẻ [5], [1], [7], [0], [,]',
       content:
@@ -1695,7 +1695,7 @@ export const LESSON_14_DECIMAL_REVIEW: DifferentiatedLesson = {
       stars: 7,
       isMisconception: false,
       teacherComment: 'Lập luận ngắn gọn, chặt chẽ, chứng minh được không thể có số thứ 7!',
-      createdAt: 'Hoạt động Vận dụng',
+      createdAt: 'Hoạt động vận dụng',
     },
     {
       id: 'post-b14-misconception',
@@ -1739,7 +1739,7 @@ export const LESSON_14_DECIMAL_REVIEW: DifferentiatedLesson = {
     {
       id: 'b14-kh-3',
       station: 'khoi-hanh',
-      text: 'Biết 1 lít dầu ăn nặng 0,9 kg và 1 lít thuỷ ngân nặng 13,56 kg. Làm tròn hai số đo này đến SỐ TỰ NHIÊN GẦN NHẤT ta lần lượt được:',
+      text: 'Biết 1 lít dầu ăn nặng 0,9 kg và 1 lít thủy ngân nặng 13,56 kg. Làm tròn hai số đo này đến số tự nhiên gần nhất ta lần lượt được:',
       type: 'multiple-choice',
       options: ['1 kg và 14 kg', '0 kg và 13 kg', '1 kg và 13 kg', '0 kg và 14 kg'],
       correctAnswer: '1 kg và 14 kg',
@@ -1762,13 +1762,13 @@ export const LESSON_14_DECIMAL_REVIEW: DifferentiatedLesson = {
       correctAnswer: '0,025 và 1 000,071',
       explanation:
         'Phần nghìn ứng với 3 chữ số ở phần thập phân: 25 phần nghìn = 025 (hàng phần mười là 0) nên viết 0,025; 71 phần nghìn = 071 nên viết 1 000,071.',
-      hint: 'Cả hai số đều là "phần nghìn" nên phần thập phân phải có ĐỦ 3 chữ số, đừng quên chữ số 0 giữ chỗ ở hàng phần mười!',
+      hint: 'Cả hai số đều là "phần nghìn" nên phần thập phân phải có đủ 3 chữ số, đừng quên chữ số 0 giữ chỗ ở hàng phần mười!',
       difficulty: 2,
     },
     {
       id: 'b14-tt-2',
       station: 'tang-toc',
-      text: 'Cặp chuyển đổi đơn vị đo nào sau đây ĐÚNG hoàn toàn?',
+      text: 'Cặp chuyển đổi đơn vị đo nào sau đây đúng hoàn toàn?',
       type: 'multiple-choice',
       options: [
         '4 cm² 6 mm² = 4,06 cm² và 518 ml = 0,518 l',
@@ -1802,7 +1802,7 @@ export const LESSON_14_DECIMAL_REVIEW: DifferentiatedLesson = {
     {
       id: 'b14-bp-1',
       station: 'but-pha',
-      text: 'Biết 1 lít nước biển nặng 1,026 kg và 1 lít hi-đrô lỏng nặng 0,07085 kg. Làm tròn hai số đo này đến HÀNG PHẦN TRĂM ta lần lượt được:',
+      text: 'Biết 1 lít nước biển nặng 1,026 kg và 1 lít hi-đrô lỏng nặng 0,07085 kg. Làm tròn hai số đo này đến hàng phần trăm ta lần lượt được:',
       type: 'multiple-choice',
       options: ['1,03 kg và 0,07 kg', '1,02 kg và 0,07 kg', '1,03 kg và 0,08 kg', '1,0 kg và 0,1 kg'],
       correctAnswer: '1,03 kg và 0,07 kg',
@@ -1826,7 +1826,7 @@ export const LESSON_14_DECIMAL_REVIEW: DifferentiatedLesson = {
     {
       id: 'b14-bp-3',
       station: 'but-pha',
-      text: 'Từ năm thẻ [5], [1], [7], [0] và dấu phẩy [,], lập được bao nhiêu số thập phân BÉ HƠN 1, và số lớn nhất trong các số lập được là số nào?',
+      text: 'Từ năm thẻ [5], [1], [7], [0] và dấu phẩy [,], lập được bao nhiêu số thập phân bé hơn 1, và số lớn nhất trong các số lập được là số nào?',
       type: 'multiple-choice',
       options: [
         '6 số; số lớn nhất là 0,751',
@@ -1856,7 +1856,7 @@ export const SAMPLE_LESSONS: DifferentiatedLesson[] = [
 ];
 
 export const INITIAL_STUDENTS_5A: Student[] = [
-  // Trạm Khởi Hành (7 HS)
+  // Trạm Khởi hành (7 HS)
   { id: 'hs-01', name: 'Nguyễn Minh An', avatar: '🐼', groupTable: 'Tổ 1', station: 'khoi-hanh', status: 'working', stars: 6, xp: 80, badges: ['effort'], hintsUsed: 1, completedExercises: 2 },
   { id: 'hs-02', name: 'Trần Bảo Châu', avatar: '🐰', groupTable: 'Tổ 1', station: 'khoi-hanh', status: 'need-hint', stars: 5, xp: 65, badges: [], hintsUsed: 2, completedExercises: 1 },
   { id: 'hs-03', name: 'Lê Hoàng Dũng', avatar: '🐻', groupTable: 'Tổ 2', station: 'khoi-hanh', status: 'struggling', stars: 4, xp: 50, badges: ['effort'], hintsUsed: 2, completedExercises: 1 },
@@ -1864,7 +1864,7 @@ export const INITIAL_STUDENTS_5A: Student[] = [
   { id: 'hs-05', name: 'Vũ Tuấn Kiệt', avatar: '🐶', groupTable: 'Tổ 3', station: 'khoi-hanh', status: 'completed', stars: 8, xp: 95, badges: ['effort'], hintsUsed: 1, completedExercises: 3 },
   { id: 'hs-06', name: 'Đặng Phương Linh', avatar: '🐨', groupTable: 'Tổ 4', station: 'khoi-hanh', status: 'working', stars: 5, xp: 70, badges: [], hintsUsed: 1, completedExercises: 2 },
 
-  // Trạm Tăng Tốc (11 HS)
+  // Trạm Tăng tốc (11 HS)
   { id: 'hs-07', name: 'Hoàng Gia Bảo', avatar: '🦊', groupTable: 'Tổ 1', station: 'tang-toc', status: 'completed', stars: 9, xp: 120, badges: ['explain'], hintsUsed: 0, completedExercises: 3 },
   { id: 'hs-08', name: 'Bùi Khánh Chi', avatar: '🐹', groupTable: 'Tổ 1', station: 'tang-toc', status: 'working', stars: 8, xp: 105, badges: ['teamwork'], hintsUsed: 0, completedExercises: 2 },
   { id: 'hs-09', name: 'Đỗ Minh Đức', avatar: '🐯', groupTable: 'Tổ 1', station: 'tang-toc', status: 'working', stars: 7, xp: 95, badges: [], hintsUsed: 1, completedExercises: 2 },
@@ -1876,7 +1876,7 @@ export const INITIAL_STUDENTS_5A: Student[] = [
   { id: 'hs-15', name: 'Phan Hải Nam', avatar: '🐧', groupTable: 'Tổ 4', station: 'tang-toc', status: 'working', stars: 7, xp: 95, badges: [], hintsUsed: 0, completedExercises: 2 },
   { id: 'hs-16', name: 'Võ Bảo Ngọc', avatar: '🦋', groupTable: 'Tổ 4', station: 'tang-toc', status: 'completed', stars: 10, xp: 135, badges: ['sharp'], hintsUsed: 0, completedExercises: 4 },
 
-  // Trạm Bứt Phá (6 HS)
+  // Trạm Bứt phá (6 HS)
   { id: 'hs-17', name: 'Nguyễn Minh Khôi', avatar: '🦅', groupTable: 'Tổ 1', station: 'but-pha', status: 'completed', stars: 14, xp: 180, badges: ['creative', 'explain'], hintsUsed: 0, completedExercises: 5 },
   { id: 'hs-18', name: 'Trần Tuệ Lâm', avatar: '🦉', groupTable: 'Tổ 2', station: 'but-pha', status: 'completed', stars: 15, xp: 195, badges: ['creative', 'sharp'], hintsUsed: 0, completedExercises: 5 },
   { id: 'hs-19', name: 'Lê Đăng Khoa', avatar: '🐬', groupTable: 'Tổ 2', station: 'but-pha', status: 'working', stars: 12, xp: 155, badges: ['creative'], hintsUsed: 0, completedExercises: 4 },

@@ -309,7 +309,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
             </div>
             <div>
               <h2 className="text-lg font-extrabold text-slate-900 md:text-xl">
-                Bước 5: Trợ Lý "AI Ứng Biến Nóng" Theo Diễn Biến Thực Tế Lớp Học
+                Bước 5: Trợ lý "AI ứng biến nóng" theo diễn biến thực tế lớp học
               </h2>
               <p className="text-xs text-slate-600 md:text-sm">
                 Tạo tức thì câu hỏi dẫn dắt khi học sinh nhầm lẫn hoặc câu hỏi mở "Nếu thay đổi dữ kiện..." cho học sinh xong sớm.
@@ -318,7 +318,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
           </div>
         </div>
 
-        {/* 3 Nút kịch bản 1-Click sát sườn Biện pháp 3 */}
+        {/* 3 nút kịch bản nhanh sát sườn Biện pháp 3 */}
         <div className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-3">
           <button
             type="button"
@@ -331,7 +331,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
             className="flex min-h-[48px] items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-4 py-2.5 text-left text-xs font-extrabold text-rose-950 transition hover:bg-rose-100"
           >
             <Lightbulb className="h-5 w-5 shrink-0 text-rose-600" />
-            <span>⚡ 1-Click: Tạo câu hỏi gỡ rối lỗi sai (Không lộ đáp án)</span>
+            <span>⚡ Tạo nhanh: Câu hỏi gỡ rối lỗi sai (không lộ đáp án)</span>
           </button>
 
           <button
@@ -339,13 +339,13 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
             onClick={() =>
               handleRunCopilot(
                 'fast-finisher',
-                `Nhóm học sinh Trạm Bứt Phá đã hoàn thành sớm nhiệm vụ bài "${lesson.lessonCode}: ${lesson.title}". Hãy tạo câu hỏi mở "Nếu thay đổi dữ kiện..." hoặc thử thách mở rộng tư duy sát yêu cầu cần đạt của bài.`,
+                `Nhóm học sinh trạm Bứt phá đã hoàn thành sớm nhiệm vụ bài "${lesson.lessonCode}: ${lesson.title}". Hãy tạo câu hỏi mở "Nếu thay đổi dữ kiện..." hoặc thử thách mở rộng tư duy sát yêu cầu cần đạt của bài.`,
               )
             }
             className="flex min-h-[48px] items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-left text-xs font-extrabold text-amber-950 transition hover:bg-amber-100"
           >
             <Rocket className="h-5 w-5 shrink-0 text-amber-600" />
-            <span>🚀 1-Click: Thử thách "Thay đổi dữ kiện" cho HS xong sớm</span>
+            <span>🚀 Tạo nhanh: Thử thách "Thay đổi dữ kiện" cho HS xong sớm</span>
           </button>
 
           <button
@@ -359,7 +359,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
             className="flex min-h-[48px] items-center gap-2 rounded-xl border border-teal-300 bg-teal-50 px-4 py-2.5 text-left text-xs font-extrabold text-teal-950 transition hover:bg-teal-100"
           >
             <Compass className="h-5 w-5 shrink-0 text-teal-600" />
-            <span>🌍 1-Click: Gợi ý tình huống Vận dụng thực tế cuối bài</span>
+            <span>🌍 Tạo nhanh: Gợi ý tình huống vận dụng thực tế cuối bài</span>
           </button>
         </div>
 
@@ -399,7 +399,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
           <div className="mt-4 rounded-2xl border-2 border-teal-400 bg-teal-50/50 p-4 md:p-5 animate-fade-slide">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="rounded-full bg-teal-700 px-3 py-1 text-xs font-bold text-white">
-                ✨ Đề xuất từ AI — Giáo viên kiểm duyệt trước khi chiếu
+                ✨ Đề xuất từ AI — giáo viên kiểm duyệt trước khi chiếu
               </span>
               <button
                 type="button"
@@ -409,7 +409,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
                 }}
                 className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:from-teal-700 hover:to-emerald-700"
               >
-                <Maximize2 className="h-4 w-4" /> Duyệt & Chiếu Toàn Màn Hình Tivi
+                <Maximize2 className="h-4 w-4" /> Duyệt & chiếu toàn màn hình Tivi
               </button>
             </div>
 
@@ -450,7 +450,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
             <div className="flex items-center gap-2.5">
               <BookCheck className="h-6 w-6 text-teal-700" />
               <h3 className="text-lg font-extrabold text-teal-950">
-                📌 Ghi Nhớ Quy Tắc Chuẩn Hóa ({lesson.lessonCode}: {lesson.title})
+                📌 Ghi nhớ quy tắc chuẩn hóa ({lesson.lessonCode}: {lesson.title})
               </h3>
             </div>
             {revealedRulesCount < lesson.coreRules.length && (
@@ -493,10 +493,10 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
           <div>
             <h3 className="text-lg font-extrabold text-slate-900 md:text-xl">
-              🎮 Trạm Luyện Tập Tương Tác Phân Hóa Trên Màn Hình Tivi
+              🎮 Trạm luyện tập tương tác phân hóa trên màn hình Tivi
             </h3>
             <p className="text-xs text-slate-600 md:text-sm">
-              Mời đại diện từng Trạm lên chạm chọn đáp án trực tiếp • Mục tiêu đạt chuẩn: ≥ {lesson.passingScore}%
+              Mời đại diện từng trạm lên chạm chọn đáp án trực tiếp • mục tiêu đạt chuẩn: ≥ {lesson.passingScore}%
             </p>
           </div>
 
@@ -507,7 +507,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
               onChange={(e) => setActiveStudentId(e.target.value)}
               className="min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800"
             >
-              <option value="">-- Chọn HS lên bảng nhận Sao (Tuỳ chọn) --</option>
+              <option value="">-- Chọn HS lên bảng nhận sao (tùy chọn) --</option>
               {stationStudents.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.avatar} {s.name} ({s.mixedGroup || s.groupTable})
@@ -691,12 +691,12 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
               />
               <div>
                 <h4 className="text-lg font-extrabold text-slate-900">
-                  Kết quả {STATION_META[practiceStation].name}: Đúng {correctCount}/
+                  Kết quả {STATION_META[practiceStation].name}: đúng {correctCount}/
                   {stationQuestions.length} câu ({scorePercent}%) —{' '}
-                  {isPassed ? '🎉 ĐẠT YÊU CẦU XUẤT SẮC!' : '💪 Cố gắng thêm chút nữa nhé!'}
+                  {isPassed ? '🎉 Đạt yêu cầu xuất sắc!' : '💪 Cố gắng thêm chút nữa nhé!'}
                 </h4>
                 <p className="text-xs font-semibold text-slate-600">
-                  Điểm thưởng nỗ lực: +{earnedXP} XP • +{isPassed ? 3 : 1} Sao khích lệ
+                  Điểm thưởng nỗ lực: +{earnedXP} XP • +{isPassed ? 3 : 1} sao khích lệ
                 </p>
               </div>
             </div>
@@ -715,13 +715,13 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
             )}
             {rewardedDone && (
               <span className="rounded-xl bg-emerald-200 px-4 py-2 text-xs font-extrabold text-emerald-950">
-                ✓ Đã cộng Sao vào bảng lớp!
+                ✓ Đã cộng sao vào bảng lớp!
               </span>
             )}
           </div>
         )}
 
-        {/* PHẦN 4: TRUNG TÂM AI 3, 4, 5, 6 PHÂN TÍCH KẾT QUẢ & ĐỀ XUẤT BÀI TẬP TIẾP THEO */}
+        {/* Phần 4: Trung tâm AI 3, 4, 5, 6 phân tích kết quả & đề xuất bài tập tiếp theo */}
         <div className="mt-6 rounded-2xl border-2 border-indigo-200 bg-indigo-50/40 p-4 md:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
@@ -730,7 +730,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
               </span>
               <div>
                 <h4 className="text-sm font-extrabold text-indigo-950 md:text-base">
-                  Trợ lý AI Đánh giá kết quả, Phản hồi cá nhân hóa & Đề xuất bài tiếp theo (AI 3 · 4 · 5 · 6)
+                  Trợ lý AI đánh giá kết quả, phản hồi cá nhân hóa & đề xuất bài tiếp theo (AI 3 · 4 · 5 · 6)
                 </h4>
                 <p className="text-xs text-slate-600">
                   Dựa trên các câu HS vừa trả lời (đúng {correctCount}/{answeredCount || stationQuestions.length} câu tại {STATION_META[practiceStation].name})
@@ -747,7 +747,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rose-300 bg-white px-3.5 py-2 text-xs font-extrabold text-rose-900 hover:bg-rose-50 disabled:opacity-60"
             >
               {aiDiagBusy === 'review' ? <Loader2 className="h-4 w-4 animate-spin" /> : <SearchCheck className="h-4 w-4 text-rose-600" />}
-              AI 3 & 4: Nhận diện lỗi sai & Nội dung cần ôn
+              AI 3 & 4: Nhận diện lỗi sai & nội dung cần ôn
             </button>
 
             <button
@@ -757,7 +757,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3.5 py-2 text-xs font-extrabold text-emerald-900 hover:bg-emerald-50 disabled:opacity-60"
             >
               {aiDiagBusy === 'feedback' ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageSquareHeart className="h-4 w-4 text-emerald-600" />}
-              AI 5: Đề xuất giải thích & Phản hồi đúng lỗi HS
+              AI 5: Đề xuất giải thích & phản hồi đúng lỗi HS
             </button>
 
             <button
@@ -780,7 +780,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
 
           {aiReviewReport && (
             <div className="mt-3 space-y-2 rounded-xl border border-teal-300 bg-white p-4 text-xs animate-fade-slide">
-              <p className="font-extrabold text-teal-900">🔍 AI 3 & 4 — Nhận diện lỗi & Nội dung cần ôn tập:</p>
+              <p className="font-extrabold text-teal-900">🔍 AI 3 & 4 — Nhận diện lỗi & nội dung cần ôn tập:</p>
               <p className="text-slate-800">{aiReviewReport.summary}</p>
               {aiReviewReport.errorClusters.map((c, i) => (
                 <p key={i} className="rounded-lg bg-rose-50 px-2.5 py-1.5 text-rose-950">
@@ -797,7 +797,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
 
           {aiFeedback && (
             <div className="mt-3 space-y-1.5 rounded-xl border border-emerald-300 bg-white p-4 text-xs animate-fade-slide">
-              <p className="font-extrabold text-emerald-900">💬 AI 5 — Giải thích & Phản hồi cá nhân hóa ({aiFeedback.studentLabel}):</p>
+              <p className="font-extrabold text-emerald-900">💬 AI 5 — Giải thích & phản hồi cá nhân hóa ({aiFeedback.studentLabel}):</p>
               <p className="text-slate-700"><strong>Điểm tốt:</strong> {aiFeedback.strengths}</p>
               {aiFeedback.tailoredExplanation && (
                 <p className="rounded-lg bg-teal-50 p-2.5 text-slate-900">
@@ -821,7 +821,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
                   onClick={handleAdoptNextExercises}
                   className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-emerald-700"
                 >
-                  <Plus className="h-3.5 w-3.5" /> Duyệt & Nạp ngay vào Đấu trường luyện tập
+                  <Plus className="h-3.5 w-3.5" /> Duyệt & nạp ngay vào phần luyện tập
                 </button>
               </div>
               <p className="text-slate-600">{aiNextProposal.rationale}</p>
@@ -844,11 +844,11 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
         </div>
       </section>
 
-      {/* Chiếu câu hỏi AI Ứng biến nóng toàn màn hình Tivi */}
+      {/* Chiếu câu hỏi AI ứng biến nóng toàn màn hình Tivi */}
       <SpotlightModal
         isOpen={showSpotlightCopilot && Boolean(copilotResult)}
         onClose={() => setShowSpotlightCopilot(false)}
-        badgeText="⚡ Câu hỏi Điều chỉnh Linh hoạt trên Lớp"
+        badgeText="⚡ Câu hỏi điều chỉnh linh hoạt trên lớp"
         title={copilotResult?.title || ''}
         mainContent={copilotResult?.promptForStudents || ''}
         hints={copilotResult?.stepByStepHints || []}

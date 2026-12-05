@@ -41,7 +41,7 @@ const TeacherPortal: React.FC = () => {
   return (
     <OnlineShell
       title="MathDiff 5 AI · Giao bài online"
-      subtitle="Dành cho giáo viên: quản lí lớp, giao bài về nhà theo trạm, xem kết quả"
+      subtitle="Dành cho giáo viên: quản lý lớp, giao bài về nhà theo trạm, xem kết quả"
       right={
         user ? (
           <button type="button" className={btn.secondary} onClick={() => void logout()}>
@@ -187,12 +187,12 @@ const TeacherHome: React.FC<{ user: User }> = ({ user }) => {
                 onClick={() => setOpenAid(a.id)}
                 className="rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-xs transition hover:border-teal-400"
               >
-                <p className="text-xs font-bold uppercase text-slate-500">Lớp {a.className}</p>
+                <p className="text-xs font-bold text-slate-500">Lớp {a.className}</p>
                 <p className="mt-0.5 font-extrabold text-slate-900">{a.title}</p>
                 <p className="mt-1 text-xs text-slate-600">
                   Hạn nộp: {formatViDateTime(a.dueAt)}{' '}
                   {!a.isOpen ? (
-                    <span className="ml-1 rounded bg-slate-200 px-1.5 py-0.5 font-bold">Đã khoá</span>
+                    <span className="ml-1 rounded bg-slate-200 px-1.5 py-0.5 font-bold">Đã khóa</span>
                   ) : overdue ? (
                     <span className="ml-1 rounded bg-amber-100 px-1.5 py-0.5 font-bold text-amber-900">Đã hết hạn</span>
                   ) : (

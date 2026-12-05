@@ -130,7 +130,7 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
         })),
       );
       setInfoMsg(
-        '🚀 Đã nạp sẵn bộ bài tập tiếp nối do AI 6 đề xuất! Thầy/cô rà soát đáp án từng Trạm rồi bấm "Giao bài cho lớp".',
+        '🚀 Đã nạp sẵn bộ bài tập tiếp nối do AI 6 đề xuất! Thầy/cô rà soát đáp án từng trạm rồi bấm "Giao bài cho lớp".',
       );
     } catch {
       // Ignore parse error
@@ -149,7 +149,7 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
       setPassing(l.passingScore ?? 75);
       if (l.homeworkStations) {
         setInfoMsg(
-          `✅ Đã nạp trọn bộ Phiếu BTVN phân hóa (Biện pháp 5) của ${l.lessonCode} — gồm cả Trắc nghiệm 3 Trạm & Câu tự luận!`,
+          `✅ Đã nạp trọn bộ phiếu BTVN phân hóa (Biện pháp 5) của ${l.lessonCode} — gồm cả trắc nghiệm 3 trạm và câu tự luận.`,
         );
       } else {
         setInfoMsg(null);
@@ -306,11 +306,11 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
           </select>
         </label>
         <label className="text-xs font-bold text-slate-600">
-          Bài học (nạp sẵn Phiếu BTVN phân hóa theo trạm)
+          Bài học (nạp sẵn phiếu BTVN phân hóa theo trạm)
           <select className={`${inputCls} mt-1`} value={lessonId} onChange={(e) => changeLesson(e.target.value)}>
             {lessons.map((l) => (
               <option key={l.id} value={l.id}>
-                {l.lessonCode}: {l.title} {l.homeworkStations ? '★ Có Phiếu BP5' : ''}
+                {l.lessonCode}: {l.title} {l.homeworkStations ? '★ Có phiếu BP 5' : ''}
               </option>
             ))}
           </select>
@@ -412,7 +412,7 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
                     type="button"
                     className={btn.danger}
                     onClick={() => setStations((p) => ({ ...p, [tab]: p[tab].filter((x) => x.id !== q.id) }))}
-                    aria-label={`Xoá câu ${i + 1}`}
+                    aria-label={`Xóa câu ${i + 1}`}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -478,7 +478,7 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
                   onChange={(ev) => setEssays((p) => p.map((x) => (x.id === e.id ? { ...x, maxScore: Number(ev.target.value) } : x)))}
                 />
               </label>
-              <button type="button" className={btn.danger} onClick={() => setEssays((p) => p.filter((x) => x.id !== e.id))} aria-label="Xoá câu tự luận">
+              <button type="button" className={btn.danger} onClick={() => setEssays((p) => p.filter((x) => x.id !== e.id))} aria-label="Xóa câu tự luận">
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
             </div>
