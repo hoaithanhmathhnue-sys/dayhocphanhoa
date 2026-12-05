@@ -1437,7 +1437,8 @@ Trả về JSON đúng cấu trúc:
 };
 
 /**
- * AI 5: Đề xuất lời giải thích & phản hồi cá nhân hóa phù hợp với đúng lỗi sai của từng học sinh / nhóm.
+ * AI 5: Đề xuất lời giải thích & phản hồi cá nhân hóa phù hợp với đúng lỗi sai,
+ * kết quả tự chấm trắc nghiệm và điểm tự luận giáo viên vừa chấm cho từng học sinh / nhóm.
  */
 export const generatePersonalizedFeedbackAI = async (params: {
   lessonTitle: string;
@@ -1445,29 +1446,47 @@ export const generatePersonalizedFeedbackAI = async (params: {
   realLabel: string; // Chỉ gắn lại sau khi nhận phản hồi trên máy GV
   station: StationTier;
   scorePercent?: number;
+  mcqSummary?: string;
+  essayTotalSummary?: string;
+  teacherQuickNote?: string;
   wrongQuestions: { question: string; chosen: string; correct: string }[];
-  essayAnswers?: { prompt: string; answer: string }[];
+  essayAnswers?: {
+    prompt: string;
+    answer: string;
+    teacherScore?: number;
+    maxScore?: number;
+  }[];
 }): Promise<AiStudentFeedbackSuggestion> => {
-  const prompt = `Bạn là giáo viên Toán lớp 5 tâm lí, giàu kinh nghiệm dạy học phân hóa (Biện pháp 3 & 4).
-Hãy soạn LỜI GIẢI THÍCH ĐÚNG LỖI SAI và PHẢN HỒI CÁ NHÂN HÓA cho mã "${params.studentCode}" (Trạm: ${params.station}, Tỉ lệ trắc nghiệm: ${
-    params.scorePercent !== undefined ? `${params.scorePercent}%` : 'chưa chấm điểm'
-  }) ở bài "${params.lessonTitle}".
+  const mcqLine =
+    params.mcqSummary ||
+    (params.scorePercent !== undefined
+      ? `Tỉ lệ trắc nghiệm tự chấm: ${params.scorePercent}%`
+      : 'Chưa có điểm trắc nghiệm');
+
+  const prompt = `Bạn là giáo viên Toán lớp 5 tâm lý, giàu kinh nghiệm dạy học phân hóa (Biện pháp 3 & 4).
+Hãy soạn LỜI GIẢI THÍCH ĐÚNG LỖI SAI và LỜI NHẬN XÉT GỬI HỌC SINH cho mã "${params.studentCode}" (Trạm: ${params.station}) ở bài "${params.lessonTitle}".
+
+Tổng hợp điểm số:
+- Phần trắc nghiệm (hệ thống tự chấm): ${mcqLine}
+${params.essayTotalSummary ? `- Phần tự luận (giáo viên vừa chấm): ${params.essayTotalSummary}` : ''}
+${params.teacherQuickNote?.trim() ? `- Lưu ý ngắn giáo viên muốn nhắc thêm: ${params.teacherQuickNote.trim()}` : ''}
 
 Các câu làm sai / nhầm lẫn:
-${params.wrongQuestions.length > 0 ? JSON.stringify(params.wrongQuestions) : '(Không có câu trắc nghiệm sai — em hoàn thành xuất sắc!)'}
-${params.essayAnswers && params.essayAnswers.length > 0 ? `\nBài tự luận của em:\n${JSON.stringify(params.essayAnswers)}` : ''}
+${params.wrongQuestions.length > 0 ? JSON.stringify(params.wrongQuestions) : '(Không có câu trắc nghiệm sai — em hoàn thành rất tốt phần trắc nghiệm!)'}
+${params.essayAnswers && params.essayAnswers.length > 0 ? `\nBài tự luận và điểm giáo viên chấm:\n${JSON.stringify(params.essayAnswers)}` : ''}
 
 Nguyên tắc bắt buộc:
+- Lời nhận xét phải NHẤT QUÁN với cả điểm trắc nghiệm tự chấm và điểm tự luận giáo viên vừa chấm (ví dụ: trắc nghiệm tốt nhưng tự luận còn thiếu điểm thì khen trắc nghiệm trước rồi nhẹ nhàng chỉ ra chỗ cần cải thiện ở tự luận).
 - Ngôn ngữ tích cực, khích lệ, gần gũi với học sinh lớp 5; tuyệt đối KHÔNG so sánh, chê bai hay gắn nhãn.
-- Nếu em có lỗi sai: chỉ rõ em nhầm ở chỗ nào và giải thích cực kì dễ hiểu bằng ví dụ trực quan để em tự sửa.
-- Nếu em làm đúng hết: ghi nhận điểm mạnh và gợi mở thử thách mở rộng.
+- Nếu em có lỗi sai: chỉ rõ em nhầm ở chỗ nào và giải thích cực kỳ dễ hiểu bằng ví dụ trực quan để em tự sửa.
+- Nếu em làm đúng hết và đạt điểm cao cả 2 phần: khen ngợi cụ thể điểm mạnh và gợi mở thử thách mở rộng.
 
 Trả về đúng JSON:
 {
   "strengths": "Điểm mạnh / tiến bộ đáng khen của em",
   "detectedErrors": ["Lỗi cụ thể 1 (nếu có)"],
-  "tailoredExplanation": "Lời giải thích đánh đúng chỗ hiểu nhầm của em (2-4 câu ngắn, dễ hiểu)",
-  "encouragingFeedback": "Đoạn nhận xét hoàn chỉnh (2-3 câu) xưng hô 'Em...' để giáo viên duyệt và gửi trực tiếp cho học sinh",
+  "tailoredExplanation": "Lời giải thích đánh đúng chỗ hiểu nhầm của em (2-3 câu ngắn, dễ hiểu)",
+  "encouragingFeedback": "Đoạn nhận xét hoàn chỉnh (3-4 câu) xưng hô 'Em...' tổng hợp cả kết quả trắc nghiệm và tự luận để giáo viên kiểm tra rồi gửi trực tiếp cho học sinh",
   "nextStepTip": "Gợi ý 1 việc nhỏ em nên luyện thêm ngay"
 }`;
 

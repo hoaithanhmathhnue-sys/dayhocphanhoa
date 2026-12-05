@@ -1118,7 +1118,9 @@ const SubmissionDetail: React.FC<{
 }> = ({ a, sub, answerKey, onSaved, onError }) => {
   const [scores, setScores] = useState<Record<string, number>>(sub.essayScores ?? {});
   const [feedback, setFeedback] = useState(sub.feedback ?? '');
+  const [teacherQuickNote, setTeacherQuickNote] = useState('');
   const [saving, setSaving] = useState(false);
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [aiFbBusy, setAiFbBusy] = useState(false);
   const [aiFb, setAiFb] = useState<AiStudentFeedbackSuggestion | null>(null);
 
@@ -1127,20 +1129,46 @@ const SubmissionDetail: React.FC<{
   const qs = a.stations[sub.station] ?? [];
   const k = answerKey[sub.station] ?? {};
 
+  const autoMcqGrade = !isAllFlow && qs.length > 0 ? gradeMcq(sub.station, qs, sub.answers ?? {}, answerKey) : null;
+  const autoFlowSummary =
+    isAllFlow && a.allStationFlow ? evaluateAllStationsFlow(a.allStationFlow, sub.answers ?? {}, answerKey) : null;
+  const essayMax = a.essays.reduce((n, e) => n + e.maxScore, 0);
+  const gradedEssayCount = a.essays.filter((e) => scores[e.id] !== undefined && !Number.isNaN(scores[e.id])).length;
+  const essayTotalNow = a.essays.reduce((n, e) => n + (Number(scores[e.id]) || 0), 0);
+
+  const formatScoreVi = (v: number) => String(Number(v.toFixed(2))).replace('.', ',');
+
+  const buildCombinedFeedbackText = (s: AiStudentFeedbackSuggestion) =>
+    [
+      s.encouragingFeedback,
+      s.tailoredExplanation ? `Lưu ý sửa lỗi: ${s.tailoredExplanation}` : '',
+      s.nextStepTip ? `Gợi ý luyện thêm: ${s.nextStepTip}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n')
+      .slice(0, 995);
+
   const handleAiSuggestFeedback = async () => {
     if (!apiKeyManager.hasAnyConfiguredKey()) {
       onError('Chưa có API Key Gemini. Hãy vào "Về trang dạy trên lớp" → "Cấu hình API Key" rồi quay lại.');
       return;
     }
     setAiFbBusy(true);
+    setSavedNotice(null);
     try {
       let wrongQuestions: { question: string; chosen: string; correct: string }[] = [];
       let scorePercent: number | undefined;
-      const extraEssays: { prompt: string; answer: string }[] = [];
+      let mcqSummary = '';
+      const extraEssays: { prompt: string; answer: string; teacherScore?: number; maxScore?: number }[] = [];
 
-      if (isAllFlow && a.allStationFlow) {
-        const fs = evaluateAllStationsFlow(a.allStationFlow, sub.answers ?? {}, answerKey);
-        scorePercent = fs.corePercent;
+      if (isAllFlow && a.allStationFlow && autoFlowSummary) {
+        scorePercent = autoFlowSummary.corePercent;
+        mcqSummary = `Hoàn thành bài SGK bắt buộc: ${autoFlowSummary.coreCompleted}/${autoFlowSummary.coreTotal} trạm${
+          autoFlowSummary.coreMcqTotal > 0
+            ? ` (tự chấm trắc nghiệm đúng ${autoFlowSummary.coreMcqCorrect}/${autoFlowSummary.coreMcqTotal} câu)`
+            : ''
+        }; làm thêm ${autoFlowSummary.extAttempted}/${autoFlowSummary.extTotal} câu mở rộng tự chọn.`;
+
         a.allStationFlow.forEach((st, idx) => {
           const cq = st.coreQuestion;
           const cAns = (sub.answers?.[cq.id] ?? '').trim();
@@ -1175,16 +1203,28 @@ const SubmissionDetail: React.FC<{
             chosen: sub.answers?.[q.id] ?? '(bỏ trống)',
             correct: k[q.id]?.correct ?? '?',
           }));
-        const g = qs.length > 0 ? gradeMcq(sub.station, qs, sub.answers ?? {}, answerKey) : undefined;
-        scorePercent = g?.percent;
+        scorePercent = autoMcqGrade?.percent;
+        mcqSummary = autoMcqGrade
+          ? `Tự chấm trắc nghiệm: đúng ${autoMcqGrade.correct}/${autoMcqGrade.total} câu (${autoMcqGrade.percent}% — ${
+              isPassed(autoMcqGrade.percent, a.passingScore) ? 'Đạt yêu cầu' : 'Chưa đạt ngưỡng chuẩn'
+            })`
+          : 'Bài không có phần trắc nghiệm';
       }
 
-      const essayAnswers = [
-        ...extraEssays,
-        ...a.essays
-          .map((e) => ({ prompt: e.prompt, answer: sub.essays?.[e.id] ?? '' }))
-          .filter((e) => e.answer.trim()),
-      ];
+      const gradedEssays = a.essays.map((e) => ({
+        prompt: e.prompt,
+        answer: (sub.essays?.[e.id] ?? '').trim() || '(bỏ trống)',
+        teacherScore: scores[e.id] !== undefined && !Number.isNaN(scores[e.id]) ? scores[e.id] : undefined,
+        maxScore: e.maxScore,
+      }));
+
+      const essayAnswers = [...extraEssays, ...gradedEssays];
+      const essayTotalSummary =
+        a.essays.length > 0
+          ? gradedEssayCount > 0
+            ? `Giáo viên đã chấm tự luận: ${formatScoreVi(essayTotalNow)}/${formatScoreVi(essayMax)} điểm (${gradedEssayCount}/${a.essays.length} câu đã có điểm)`
+            : `Bài có ${a.essays.length} câu tự luận (tối đa ${formatScoreVi(essayMax)} điểm, giáo viên chưa nhập điểm)`
+          : undefined;
 
       const suggestion = await generatePersonalizedFeedbackAI({
         lessonTitle: a.lessonTitle || a.title,
@@ -1192,10 +1232,15 @@ const SubmissionDetail: React.FC<{
         realLabel: sub.studentName,
         station: sub.station,
         scorePercent,
+        mcqSummary,
+        essayTotalSummary,
+        teacherQuickNote: teacherQuickNote.trim() || undefined,
         wrongQuestions,
         essayAnswers,
       });
       setAiFb(suggestion);
+      // Tự điền luôn vào ô nhận xét gửi học sinh để giáo viên xem/chỉnh nhanh rồi bấm Lưu gửi em
+      setFeedback(buildCombinedFeedbackText(suggestion));
     } catch (e) {
       onError(getFriendlyErrorMessage(e, apiKeyManager.getProvider()));
     } finally {
@@ -1209,9 +1254,13 @@ const SubmissionDetail: React.FC<{
       if (v !== undefined && (v < 0 || v > e.maxScore)) return onError(`Điểm tự luận phải từ 0 đến ${e.maxScore}.`);
     }
     setSaving(true);
+    setSavedNotice(null);
     try {
       await gradeSubmission(sub.id, scores, feedback);
       await onSaved();
+      setSavedNotice(
+        `✅ Đã lưu điểm và gửi nhận xét cho ${sub.studentName}. Học sinh mở trang Học sinh → Xem kết quả sẽ thấy ngay!`,
+      );
     } catch (e) {
       onError(friendlyError(e));
     } finally {
@@ -1231,6 +1280,38 @@ const SubmissionDetail: React.FC<{
 
   return (
     <div className="space-y-3 text-sm">
+      {/* Thanh quy trình 3 bước: Tự chấm trắc nghiệm -> GV chấm tự luận -> AI tạo nhận xét gửi HS */}
+      <div className="grid grid-cols-1 gap-2 rounded-xl border border-teal-200 bg-teal-50/50 p-3 text-xs sm:grid-cols-3">
+        <div className="rounded-lg bg-white px-3 py-2">
+          <p className="font-bold text-slate-500">1. Trắc nghiệm (tự chấm)</p>
+          <p className="mt-0.5 font-extrabold text-emerald-700">
+            {isAllFlow && autoFlowSummary
+              ? `✓ SGK: ${autoFlowSummary.coreCompleted}/${autoFlowSummary.coreTotal} trạm${
+                  autoFlowSummary.extAttempted > 0 ? ` (+${autoFlowSummary.extAttempted} MR)` : ''
+                }`
+              : autoMcqGrade
+                ? `✓ Đúng ${autoMcqGrade.correct}/${autoMcqGrade.total} (${autoMcqGrade.percent}%)`
+                : 'Không có câu trắc nghiệm'}
+          </p>
+        </div>
+        <div className="rounded-lg bg-white px-3 py-2">
+          <p className="font-bold text-slate-500">2. Tự luận (GV chấm điểm)</p>
+          <p className={`mt-0.5 font-extrabold ${gradedEssayCount > 0 ? 'text-indigo-700' : 'text-amber-700'}`}>
+            {a.essays.length === 0
+              ? 'Bài không có câu tự luận'
+              : gradedEssayCount > 0
+                ? `${formatScoreVi(essayTotalNow)}/${formatScoreVi(essayMax)} điểm (${gradedEssayCount}/${a.essays.length} câu)`
+                : `Chưa nhập điểm (tối đa ${formatScoreVi(essayMax)})`}
+          </p>
+        </div>
+        <div className="rounded-lg bg-white px-3 py-2">
+          <p className="font-bold text-slate-500">3. AI tạo nhận xét & gửi HS</p>
+          <p className={`mt-0.5 font-extrabold ${feedback.trim() ? 'text-teal-700' : 'text-slate-600'}`}>
+            {feedback.trim() ? '✓ Đã có nội dung nhận xét' : 'Bấm nút AI bên dưới sau khi chấm'}
+          </p>
+        </div>
+      </div>
+
       {isAllFlow && a.allStationFlow ? (
         <div className="space-y-2.5">
           {a.allStationFlow.map((st, idx) => {
@@ -1295,7 +1376,7 @@ const SubmissionDetail: React.FC<{
             {sub.essays?.[e.id] || <em className="text-slate-400">(bỏ trống)</em>}
           </p>
           <label className="mt-2 inline-flex items-center gap-2 text-xs font-bold text-slate-600">
-            Điểm (tối đa {e.maxScore})
+            Điểm giáo viên chấm (tối đa {e.maxScore}):
             <input
               type="number"
               min={0}
@@ -1303,31 +1384,55 @@ const SubmissionDetail: React.FC<{
               step={0.25}
               className="w-24 rounded-lg border border-slate-300 px-2 py-1"
               value={scores[e.id] ?? ''}
-              onChange={(ev) => setScores((p) => ({ ...p, [e.id]: Number(ev.target.value) }))}
+              onChange={(ev) => {
+                const raw = ev.target.value;
+                setScores((p) => {
+                  const next = { ...p };
+                  if (raw === '') {
+                    delete next[e.id];
+                  } else {
+                    next[e.id] = Number(raw);
+                  }
+                  return next;
+                });
+              }}
             />
           </label>
         </div>
       ))}
 
-      {/* AI 5: Đề xuất lời giải thích & phản hồi cá nhân hóa theo đúng lỗi của HS này */}
-      <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3">
+      {/* Bước 3 — AI 5: Đọc kết quả tự chấm trắc nghiệm + điểm tự luận GV vừa chấm -> tạo nhận xét gửi HS */}
+      <div className="space-y-2.5 rounded-xl border-2 border-emerald-200 bg-emerald-50/50 p-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-extrabold text-emerald-950">
-            ✨ AI 5: Đề xuất lời giải thích & phản hồi sát đúng lỗi của {sub.studentName}
-          </span>
+          <div>
+            <span className="text-xs font-extrabold text-emerald-950">
+              ✨ AI 5: Tạo nhận xét gửi {sub.studentName} từ điểm trắc nghiệm tự chấm & điểm tự luận vừa chấm
+            </span>
+            <p className="text-[11px] text-slate-600">
+              Sau khi nhập điểm tự luận ở trên, bấm nút bên phải — AI tự viết lời nhận xét khích lệ sát điểm số và điền sẵn vào ô bên dưới để thầy/cô sửa nếu cần rồi gửi cho HS.
+            </p>
+          </div>
           <button
             type="button"
             disabled={aiFbBusy}
             onClick={() => void handleAiSuggestFeedback()}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1 text-xs font-extrabold text-white hover:bg-emerald-700 disabled:opacity-60"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-extrabold text-white shadow-2xs hover:bg-emerald-700 disabled:opacity-60"
           >
             {aiFbBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <MessageSquareHeart className="h-3.5 w-3.5" />}
-            {aiFbBusy ? 'AI đang đọc lỗi sai...' : 'AI gợi ý phản hồi cá nhân hóa'}
+            {aiFbBusy ? 'AI đang soạn nhận xét...' : 'Nhờ AI tạo nhận xét gửi HS'}
           </button>
         </div>
 
+        <input
+          type="text"
+          value={teacherQuickNote}
+          onChange={(e) => setTeacherQuickNote(e.target.value)}
+          placeholder="Ghi chú nhanh thêm cho AI (tùy chọn, VD: chữ viết sạch đẹp nhưng quên ghi đơn vị đo)..."
+          className="min-h-[36px] w-full rounded-lg border border-emerald-200 bg-white px-3 text-xs text-slate-800 focus:border-emerald-500 focus:outline-none"
+        />
+
         {aiFb && (
-          <div className="mt-2.5 space-y-1.5 rounded-xl border border-emerald-300 bg-white p-3 text-xs animate-fade-slide">
+          <div className="space-y-1.5 rounded-xl border border-emerald-300 bg-white p-3 text-xs animate-fade-slide">
             <p className="text-slate-700">
               <strong>🌟 Điểm mạnh:</strong> {aiFb.strengths}
             </p>
@@ -1337,39 +1442,40 @@ const SubmissionDetail: React.FC<{
               </p>
             )}
             <p className="text-emerald-950">
-              <strong>💬 Gợi ý nhận xét gửi em:</strong> {aiFb.encouragingFeedback}
+              <strong>💬 Bản nhận xét đã điền sẵn bên dưới:</strong> {aiFb.encouragingFeedback}
             </p>
             <button
               type="button"
-              onClick={() =>
-                setFeedback(
-                  [aiFb.encouragingFeedback, aiFb.tailoredExplanation ? `Lưu ý: ${aiFb.tailoredExplanation}` : '']
-                    .filter(Boolean)
-                    .join(' ')
-                    .slice(0, 990),
-                )
-              }
-              className="mt-1 inline-flex items-center gap-1 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-teal-700"
+              onClick={() => setFeedback(buildCombinedFeedbackText(aiFb))}
+              className="mt-1 inline-flex items-center gap-1 rounded-lg border border-teal-300 bg-teal-50 px-2.5 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-100"
             >
-              <CheckCircle2 className="h-3.5 w-3.5" /> Áp dụng vào ô nhận xét bên dưới (GV chỉnh sửa rồi lưu)
+              <CheckCircle2 className="h-3.5 w-3.5" /> Điền lại bản nhận xét của AI vào ô dưới
             </button>
           </div>
         )}
       </div>
 
       <label className="block text-xs font-bold text-slate-600">
-        Nhận xét gửi học sinh
+        Nhận xét gửi học sinh (học sinh nhìn thấy ngay tại trang Học sinh → Xem kết quả)
         <textarea
           className={`${inputCls} mt-1`}
-          rows={3}
+          rows={4}
           value={feedback}
           onChange={(e) => setFeedback(e.target.value)}
+          placeholder="Bấm nút 'Nhờ AI tạo nhận xét gửi HS' ở trên hoặc tự gõ lời nhận xét cho em..."
           maxLength={1000}
         />
       </label>
+
+      {savedNotice && (
+        <p className="rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-950">
+          {savedNotice}
+        </p>
+      )}
+
       <div className="flex flex-wrap gap-2">
         <button type="button" className={btn.primary} onClick={save} disabled={saving}>
-          <Save className="h-4 w-4" /> {saving ? 'Đang lưu…' : 'Lưu điểm và nhận xét'}
+          <Save className="h-4 w-4" /> {saving ? 'Đang lưu & gửi…' : 'Lưu điểm & gửi nhận xét cho học sinh'}
         </button>
         <button type="button" className={btn.secondary} onClick={retry}>
           <RotateCcw className="h-4 w-4" /> Cho làm lại

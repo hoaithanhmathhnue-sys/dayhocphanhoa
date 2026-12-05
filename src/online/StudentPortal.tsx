@@ -698,10 +698,15 @@ const ResultView: React.FC<{ a: AssignmentDoc; sub: SubmissionDoc; onBack: () =>
         )}
         {essayMax > 0 && (
           <p className="mt-1 text-sm font-semibold text-slate-700">
-            Tự luận: {essayTotal !== undefined ? `${essayTotal}/${essayMax} điểm` : 'thầy/cô đang chấm'}
+            Tự luận (thầy/cô chấm): {essayTotal !== undefined ? `${String(Number(essayTotal.toFixed(2))).replace('.', ',')}/${essayMax} điểm` : 'thầy/cô đang chấm'}
           </p>
         )}
-        {sub.feedback && <p className="mt-2 rounded-xl bg-teal-50 p-3 text-sm text-teal-900">Lời nhận xét của thầy/cô: {sub.feedback}</p>}
+        {sub.feedback && (
+          <div className="mt-3 rounded-xl border-2 border-teal-200 bg-teal-50/80 p-3.5 text-sm text-teal-950">
+            <p className="text-xs font-extrabold text-teal-800">💬 Lời nhận xét của thầy/cô gửi em:</p>
+            <p className="mt-1 whitespace-pre-line leading-relaxed font-medium">{sub.feedback}</p>
+          </div>
+        )}
       </div>
       <ErrorBox msg={err} />
       {!key && !err && <Spinner label="Đang tải đáp án…" />}
