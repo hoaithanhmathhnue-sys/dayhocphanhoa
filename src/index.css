@@ -11,6 +11,26 @@
   font-size: 112.5%;
 }
 
+/* Hiển thị công thức KaTeX & ảnh trong câu hỏi */
+.katex {
+  font-size: 1.05em;
+}
+.katex-display {
+  margin: 0.25em 0;
+}
+img.qimg {
+  max-width: 100%;
+  max-height: 220px;
+  vertical-align: middle;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+img.qimg.fig {
+  display: block;
+  margin: 0.5rem auto;
+  border: 1px solid #cbd5e1;
+}
+
 /* Custom scrollbar nhẹ nhàng */
 ::-webkit-scrollbar {
   width: 8px;

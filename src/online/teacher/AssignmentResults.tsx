@@ -1,6 +1,49 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { User } from 'firebase/auth';
-import { ArrowLeft, CalendarClock, Download, Lock, RotateCcw, Save, Trash2, Unlock } from 'lucide-react';
+import {
+  ArrowLeft,
+  Brain,
+  CalendarClock,
+  CheckCircle2,
+  ClipboardCopy,
+  CloudUpload,
+  Dices,
+  Download,
+  Loader2,
+  Lock,
+  MessageSquareHeart,
+  Monitor,
+  RotateCcw,
+  Save,
+  SearchCheck,
+  Send,
+  Target,
+  Trash2,
+  Unlock,
+  X,
+} from 'lucide-react';
+import type {
+  AiErrorAndReviewReport,
+  AiNextExerciseProposal,
+  AiStudentFeedbackSuggestion,
+  StationTier,
+} from '../../types/education';
+import { apiKeyManager } from '../../services/apiKeyManager';
+import {
+  analyzeAnswersAndReviewNeedsAI,
+  generatePersonalizedFeedbackAI,
+  getFriendlyErrorMessage,
+  proposeNextExercisesAI,
+} from '../../services/geminiService';
+import {
+  AI_NEXT_ASSIGNMENT_KEY,
+  GOOGLE_APPS_SCRIPT_TEMPLATE,
+  SHEETS_WEBHOOK_STORAGE_KEY,
+  buildGoogleSheetsTsv,
+  pushRowsToGoogleSheetsWebhook,
+  type SheetsExportRow,
+} from '../../utils/classroomWorkflow';
 import {
   allowRetry,
   deleteAssignment,
@@ -32,6 +75,7 @@ interface Props {
   assignment: AssignmentDoc;
   onBack: () => void;
   onChanged: () => Promise<void>;
+  onCreateFollowUp?: () => void;
 }
 
 function toLocalInput(d: Date): string {
@@ -39,18 +83,45 @@ function toLocalInput(d: Date): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-export const AssignmentResults: React.FC<Props> = ({ user, assignment: a, onBack, onChanged }) => {
+export const AssignmentResults: React.FC<Props> = ({
+  user,
+  assignment: a,
+  onBack,
+  onChanged,
+  onCreateFollowUp,
+}) => {
   const [students, setStudents] = useState<StudentDoc[] | null>(null);
   const [subs, setSubs] = useState<SubmissionDoc[]>([]);
   const [key, setKey] = useState<AnswerKey>({});
   const [err, setErr] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [openNo, setOpenNo] = useState<number | null>(null);
   const [due, setDue] = useState(toLocalInput(a.dueAt));
   const [isOpen, setIsOpen] = useState(a.isOpen);
 
+  // Chế độ Show toàn bộ kết quả các nhóm/HS lên Tivi & Chọn 1 nhóm chữa bài
+  const [showTvBoard, setShowTvBoard] = useState(false);
+  const [spotlightNo, setSpotlightNo] = useState<number | null>(null);
+
+  // AI Biện pháp 4: AI 3 & 4 (Lỗi sai + Ôn tập) và AI 6 (Đề xuất bài tiếp theo)
+  const [aiBusy, setAiBusy] = useState<'analyze' | 'next' | null>(null);
+  const [aiReport, setAiReport] = useState<AiErrorAndReviewReport | null>(null);
+  const [aiNext, setAiNext] = useState<AiNextExerciseProposal | null>(null);
+
+  // Tích hợp Google Sheets (Biện pháp 4)
+  const [showSheetsPanel, setShowSheetsPanel] = useState(false);
+  const [sheetsUrl, setSheetsUrl] = useState(
+    () => localStorage.getItem(SHEETS_WEBHOOK_STORAGE_KEY) ?? '',
+  );
+  const [sheetsBusy, setSheetsBusy] = useState(false);
+
   const load = useCallback(async () => {
     try {
-      const [st, sb, k] = await Promise.all([listStudents(a.classId, user.uid), listSubmissionsForAssignment(a.id, user.uid), getAnswerKey(a.id)]);
+      const [st, sb, k] = await Promise.all([
+        listStudents(a.classId, user.uid),
+        listSubmissionsForAssignment(a.id, user.uid),
+        getAnswerKey(a.id),
+      ]);
       setStudents(st);
       setSubs(sb);
       setKey(k);
@@ -64,7 +135,6 @@ export const AssignmentResults: React.FC<Props> = ({ user, assignment: a, onBack
     void load();
   }, [load]);
 
-  // Ghép bài nộp với học sinh theo số thứ tự (giữ đúng cả khi HS đã được cấp lại PIN); lấy bài nộp mới nhất.
   const latestByNumber = useMemo(() => {
     const m = new Map<number, SubmissionDoc>();
     for (const s of subs) {
@@ -89,7 +159,9 @@ export const AssignmentResults: React.FC<Props> = ({ user, assignment: a, onBack
       if (!sub) return { ...b, submitted: false };
       const qs = a.stations[sub.station] ?? [];
       const mcq = qs.length ? gradeMcq(sub.station, qs, sub.answers ?? {}, key) : undefined;
-      const essayTotal = sub.essayScores ? Object.values(sub.essayScores).reduce((n, v) => n + (Number(v) || 0), 0) : undefined;
+      const essayTotal = sub.essayScores
+        ? Object.values(sub.essayScores).reduce((n, v) => n + (Number(v) || 0), 0)
+        : undefined;
       return {
         ...b,
         station: sub.station,
@@ -104,8 +176,39 @@ export const AssignmentResults: React.FC<Props> = ({ user, assignment: a, onBack
     });
   }, [students, latestByNumber, a, key, essayMax]);
 
-  const submittedCount = rows.filter((r) => r.submitted).length;
+  const submittedRows = useMemo(() => rows.filter((r) => r.submitted), [rows]);
+  const submittedCount = submittedRows.length;
   const passedCount = rows.filter((r) => r.passed).length;
+
+  // Chuẩn bị dữ liệu chi tiết câu sai cho AI 3/4 và Google Sheets
+  const sheetsRows: SheetsExportRow[] = useMemo(() => {
+    return rows.map((r) => {
+      const sub = latestByNumber.get(r.number);
+      const wrongList: string[] = [];
+      if (sub) {
+        const qs = a.stations[sub.station] ?? [];
+        const k = key[sub.station] ?? {};
+        qs.forEach((q, idx) => {
+          const ans = sub.answers?.[q.id];
+          if (ans !== k[q.id]?.correct) {
+            wrongList.push(`C${idx + 1}(chọn:${ans ?? 'trống'}/đúng:${k[q.id]?.correct ?? '?'})`);
+          }
+        });
+      }
+      return {
+        code: `HS${formatStudentNumber(r.number)}`,
+        name: r.name,
+        stationLabel: STATION_LABEL[r.station],
+        submitted: r.submitted ? 'Đã nộp' : 'Chưa nộp',
+        scoreText: r.mcq ? `${r.mcq.correct}/${r.mcq.total}` : '',
+        percent: r.mcq ? String(r.mcq.percent) : '',
+        passedText: r.passed === undefined ? '' : r.passed ? 'Đạt' : 'Cần ôn thêm',
+        wrongDetails: wrongList.join('; '),
+        essayScore: r.essayMax ? `${r.essayTotal ?? ''}/${r.essayMax}` : '',
+        feedback: r.feedback ?? '',
+      };
+    });
+  }, [rows, latestByNumber, a.stations, key]);
 
   const exportCsv = () => {
     const blob = new Blob([resultsToCsv(rows, a.passingScore)], { type: 'text/csv;charset=utf-8' });
@@ -115,6 +218,169 @@ export const AssignmentResults: React.FC<Props> = ({ user, assignment: a, onBack
     link.download = `ket-qua-${a.className}-${a.title}`.replace(/[^\p{L}\p{N}-]+/gu, '-').slice(0, 80) + '.csv';
     link.click();
     URL.revokeObjectURL(url);
+  };
+
+  const copyForGoogleSheets = async (anonymizedOnly: boolean) => {
+    const tsv = buildGoogleSheetsTsv(sheetsRows, anonymizedOnly);
+    try {
+      await navigator.clipboard.writeText(tsv);
+      setInfo(
+        anonymizedOnly
+          ? '📋 Đã copy bảng dữ liệu ĐÃ MÃ HÓA (HS01, HS02...) chuẩn Biện pháp 4! Mở Google Sheets và bấm Ctrl+V vào ô A1.'
+          : '📋 Đã copy toàn bộ bảng kết quả kèm chi tiết câu sai! Mở Google Sheets và bấm Ctrl+V vào ô A1.',
+      );
+    } catch {
+      setErr('Trình duyệt không cho phép copy tự động. Hãy dùng nút Xuất CSV rồi mở bằng Google Sheets.');
+    }
+  };
+
+  const pushToGoogleSheets = async () => {
+    if (!sheetsUrl.trim()) {
+      setErr('Vui lòng dán đường dẫn Google Apps Script Web App trước khi đồng bộ.');
+      return;
+    }
+    localStorage.setItem(SHEETS_WEBHOOK_STORAGE_KEY, sheetsUrl.trim());
+    setSheetsBusy(true);
+    setErr(null);
+    try {
+      const header = [
+        'Mã HS',
+        'Họ và tên',
+        'Trạm',
+        'Trạng thái',
+        'Trắc nghiệm',
+        'Tỉ lệ (%)',
+        'Đạt chuẩn',
+        'Câu sai chi tiết',
+        'Điểm tự luận',
+        'Nhận xét GV/AI',
+      ];
+      const matrix = [
+        header,
+        ...sheetsRows.map((r) => [
+          r.code,
+          r.name,
+          r.stationLabel,
+          r.submitted,
+          r.scoreText,
+          r.percent,
+          r.passedText,
+          r.wrongDetails,
+          r.essayScore,
+          r.feedback,
+        ]),
+      ];
+      await pushRowsToGoogleSheetsWebhook(sheetsUrl.trim(), `${a.className}_${a.title}`, matrix);
+      setInfo('☁️ Đã gửi dữ liệu bảng điểm & lỗi sai sang Google Sheets thành công! Hãy mở trang tính để kiểm tra.');
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Chưa gửi được dữ liệu sang Google Sheets.');
+    } finally {
+      setSheetsBusy(false);
+    }
+  };
+
+  // AI 3 & AI 4: Phân tích lỗi sai phổ biến & Đề xuất nội dung cần ôn tập (Ẩn danh HS01..)
+  const handleRunAiClassAnalysis = async () => {
+    if (!apiKeyManager.hasAnyConfiguredKey()) {
+      setErr('Chưa có API Key Gemini. Hãy vào "Về trang dạy trên lớp" → "Cấu hình API Key" rồi quay lại.');
+      return;
+    }
+    if (submittedRows.length === 0) {
+      setErr('Chưa có học sinh/nhóm nào nộp bài để AI phân tích.');
+      return;
+    }
+    setAiBusy('analyze');
+    setErr(null);
+    try {
+      const items = submittedRows.map((r) => {
+        const sub = latestByNumber.get(r.number)!;
+        const qs = a.stations[sub.station] ?? [];
+        const k = key[sub.station] ?? {};
+        const wrongDetails: string[] = [];
+        qs.forEach((q, idx) => {
+          const ans = sub.answers?.[q.id];
+          if (ans !== k[q.id]?.correct) {
+            wrongDetails.push(
+              `Câu ${idx + 1} ("${q.text}"): chọn "${ans ?? 'bỏ trống'}" (đáp án đúng: "${k[q.id]?.correct ?? '?'}")`,
+            );
+          }
+        });
+        const essaySnippets = a.essays
+          .map((e, idx) =>
+            sub.essays?.[e.id]?.trim()
+              ? `Tự luận ${idx + 1} ("${e.prompt}"): "${sub.essays[e.id].trim().slice(0, 250)}"`
+              : '',
+          )
+          .filter(Boolean);
+
+        return {
+          code: `HS${formatStudentNumber(r.number)}`,
+          realLabel: `${r.name} (STT ${formatStudentNumber(r.number)})`,
+          station: sub.station,
+          scorePercent: r.mcq?.percent,
+          wrongDetails: wrongDetails.length > 0 ? wrongDetails : ['Đúng toàn bộ phần trắc nghiệm'],
+          essaySnippets,
+        };
+      });
+
+      const report = await analyzeAnswersAndReviewNeedsAI({
+        contextTitle: `Bài giao online: ${a.title} (Lớp ${a.className})`,
+        lessonTitle: a.lessonTitle || a.title,
+        items,
+      });
+      setAiReport(report);
+    } catch (e) {
+      setErr(getFriendlyErrorMessage(e, apiKeyManager.getProvider()));
+    } finally {
+      setAiBusy(null);
+    }
+  };
+
+  // AI 6: Đề xuất bộ bài tập tiếp theo dựa trên kết quả học tập
+  const handleRunAiNextExercises = async () => {
+    if (!apiKeyManager.hasAnyConfiguredKey()) {
+      setErr('Chưa có API Key Gemini. Hãy vào "Về trang dạy trên lớp" → "Cấu hình API Key" rồi quay lại.');
+      return;
+    }
+    setAiBusy('next');
+    setErr(null);
+    try {
+      const errorSummary = aiReport
+        ? aiReport.errorClusters.map((c) => `${c.errorType} (${c.rootCause})`).join('; ') || aiReport.summary
+        : sheetsRows
+            .filter((r) => r.wrongDetails)
+            .map((r) => `${r.code}: ${r.wrongDetails}`)
+            .slice(0, 12)
+            .join(' | ') || `Lớp ${a.className} đạt ${passedCount}/${submittedCount} bài trắc nghiệm.`;
+
+      const reviewTopics = aiReport?.reviewTopics.map((t) => t.topic) ?? [
+        `Củng cố lỗi sai và nâng cao kỹ năng bài ${a.lessonTitle || a.title}`,
+      ];
+
+      const prop = await proposeNextExercisesAI({
+        lessonTitle: a.lessonTitle || a.title,
+        errorSummary,
+        reviewTopics,
+      });
+      setAiNext(prop);
+    } catch (e) {
+      setErr(getFriendlyErrorMessage(e, apiKeyManager.getProvider()));
+    } finally {
+      setAiBusy(null);
+    }
+  };
+
+  const handleLaunchFollowUpAssignment = () => {
+    if (!aiNext) return;
+    sessionStorage.setItem(
+      AI_NEXT_ASSIGNMENT_KEY,
+      JSON.stringify({
+        sourceTitle: a.title,
+        classId: a.classId,
+        proposal: aiNext,
+      }),
+    );
+    onCreateFollowUp?.();
   };
 
   const toggleOpen = async () => {
@@ -134,6 +400,7 @@ export const AssignmentResults: React.FC<Props> = ({ user, assignment: a, onBack
       await setAssignmentDue(a.id, d);
       await onChanged();
       setErr(null);
+      setInfo('Đã lưu hạn nộp mới.');
     } catch (e) {
       setErr(friendlyError(e));
     }
@@ -150,17 +417,47 @@ export const AssignmentResults: React.FC<Props> = ({ user, assignment: a, onBack
     }
   };
 
+  const handleRandomSpotlight = () => {
+    if (submittedRows.length === 0) return;
+    const chosen = submittedRows[Math.floor(Math.random() * submittedRows.length)];
+    setSpotlightNo(chosen.number);
+  };
+
+  const spotlightRow = spotlightNo !== null ? rows.find((r) => r.number === spotlightNo) : null;
+  const spotlightSub = spotlightNo !== null ? latestByNumber.get(spotlightNo) : null;
+
   return (
     <div className="space-y-4">
       <button type="button" className={btn.secondary} onClick={onBack}>
         <ArrowLeft className="h-4 w-4" /> Danh sách bài đã giao
       </button>
       <ErrorBox msg={err} onClose={() => setErr(null)} />
-      <div className="rounded-2xl border border-teal-200 bg-white p-4 shadow-xs">
-        <p className="text-xs font-bold uppercase text-slate-500">
-          Lớp {a.className} · {a.lessonTitle}
+      {info && (
+        <p className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-950">
+          {info}
         </p>
-        <h2 className="text-lg font-extrabold text-slate-900">{a.title}</h2>
+      )}
+
+      {/* Header kết quả + Nút Show Tivi + Xuất CSV / Google Sheets */}
+      <div className="rounded-2xl border border-teal-200 bg-white p-4 shadow-xs">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase text-slate-500">
+              Lớp {a.className} · {a.lessonTitle}
+            </p>
+            <h2 className="text-lg font-extrabold text-slate-900">{a.title}</h2>
+          </div>
+
+          <button
+            type="button"
+            disabled={submittedCount === 0}
+            onClick={() => setShowTvBoard(true)}
+            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-indigo-700 disabled:opacity-50"
+          >
+            <Monitor className="h-4 w-4" /> Show kết quả tất cả các nhóm / HS (Chế độ Tivi)
+          </button>
+        </div>
+
         <div className="mt-3 flex flex-wrap items-end gap-2">
           <label className="text-xs font-bold text-slate-600">
             Hạn nộp
@@ -170,21 +467,234 @@ export const AssignmentResults: React.FC<Props> = ({ user, assignment: a, onBack
             <CalendarClock className="h-3.5 w-3.5" /> Lưu hạn mới
           </button>
           <button type="button" className={btn.small} onClick={toggleOpen}>
-            {isOpen ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />} {isOpen ? 'Khoá nhận bài' : 'Mở lại nhận bài'}
+            {isOpen ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}{' '}
+            {isOpen ? 'Khoá nhận bài' : 'Mở lại nhận bài'}
           </button>
           <button type="button" className={btn.small} onClick={exportCsv} disabled={!students}>
-            <Download className="h-3.5 w-3.5" /> Xuất bảng điểm (CSV)
+            <Download className="h-3.5 w-3.5" /> Xuất CSV
+          </button>
+          <button
+            type="button"
+            className={btn.small}
+            onClick={() => void copyForGoogleSheets(false)}
+            disabled={!students}
+          >
+            <ClipboardCopy className="h-3.5 w-3.5 text-emerald-700" /> Copy dán Google Sheets
+          </button>
+          <button
+            type="button"
+            className={btn.small}
+            onClick={() => setShowSheetsPanel((v) => !v)}
+          >
+            <CloudUpload className="h-3.5 w-3.5 text-sky-700" /> Đồng bộ Google Sheets
           </button>
           <button type="button" className={btn.danger} onClick={remove}>
             <Trash2 className="h-3.5 w-3.5" /> Xoá bài giao
           </button>
         </div>
+
         <p className="mt-3 text-sm text-slate-700">
-          Đã nộp <strong>{submittedCount}</strong>/{rows.length} · Đạt phần trắc nghiệm (≥ {a.passingScore}%): <strong>{passedCount}</strong>
+          Đã nộp <strong>{submittedCount}</strong>/{rows.length} · Đạt phần trắc nghiệm (≥ {a.passingScore}%):{' '}
+          <strong>{passedCount}</strong>
           {!isOpen && <span className="ml-2 rounded bg-slate-200 px-2 py-0.5 text-xs font-bold">Đã khoá nhận bài</span>}
         </p>
+
+        {/* Bảng cấu hình kết nối Google Sheets (Biện pháp 4) */}
+        {showSheetsPanel && (
+          <div className="mt-4 space-y-3 rounded-xl border border-sky-200 bg-sky-50/70 p-4 text-xs animate-fade-slide">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-extrabold text-sky-950">
+                📊 Tích hợp Google Sheets (Chuẩn Biện pháp 4 — lưu & theo dõi tiến bộ qua nhiều đợt)
+              </p>
+              <button
+                type="button"
+                className={btn.small}
+                onClick={() => void copyForGoogleSheets(true)}
+              >
+                <ClipboardCopy className="h-3.5 w-3.5" /> Copy bản MÃ HÓA (HS01..) dán vào Sheets
+              </button>
+            </div>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <input
+                type="url"
+                value={sheetsUrl}
+                onChange={(e) => setSheetsUrl(e.target.value)}
+                placeholder="Dán URL Google Apps Script Web App (https://script.google.com/macros/s/.../exec)"
+                className={`${inputCls} flex-1 bg-white text-xs`}
+              />
+              <button
+                type="button"
+                disabled={sheetsBusy}
+                onClick={() => void pushToGoogleSheets()}
+                className={btn.primary}
+              >
+                {sheetsBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <CloudUpload className="h-4 w-4" />}
+                Đẩy thẳng sang Google Sheets
+              </button>
+            </div>
+            <details className="rounded-lg border border-sky-200 bg-white p-2.5">
+              <summary className="cursor-pointer font-bold text-sky-900">
+                Hướng dẫn cài đặt Google Sheets Webhook trong 1 phút (mở xem mã Apps Script)
+              </summary>
+              <ol className="mt-2 ml-4 list-decimal space-y-1 text-slate-700">
+                <li>Mở Google Sheets của thầy/cô → chọn <strong>Tiện ích mở rộng → Apps Script</strong>.</li>
+                <li>Xóa mã cũ, dán đoạn mã bên dưới → bấm <strong>Triển khai (Deploy) → Tùy chọn triển khai mới → Ứng dụng web</strong> (Ai có quyền truy cập: <em>Bất kỳ ai</em>).</li>
+                <li>Copy URL Web App dán vào ô phía trên và bấm <strong>Đẩy thẳng sang Google Sheets</strong>!</li>
+              </ol>
+              <pre className="mt-2 overflow-x-auto rounded-lg bg-slate-900 p-2.5 text-[11px] text-emerald-300">
+                {GOOGLE_APPS_SCRIPT_TEMPLATE}
+              </pre>
+            </details>
+          </div>
+        )}
       </div>
 
+      {/* KHỐI AI PHÂN TÍCH KẾT QUẢ BTVN CHUẨN BIỆN PHÁP 4 (AI 3 · AI 4 · AI 6) */}
+      <div className="rounded-2xl border-2 border-indigo-200 bg-gradient-to-br from-indigo-50/70 via-white to-teal-50/70 p-4 shadow-xs md:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-teal-600 text-white shadow-xs">
+              <Brain className="h-5 w-5" />
+            </span>
+            <div>
+              <h3 className="text-sm font-extrabold text-slate-900 md:text-base">
+                🤖 Phân tích Dữ liệu BTVN bằng AI (Chuẩn Biện pháp 4 — Tự động ẩn danh HS01..)
+              </h3>
+              <p className="text-xs text-slate-600">
+                AI đọc toàn bộ câu sai & tự luận (đã mã hóa không gửi họ tên thật) → nhận diện lỗi sai phổ biến, đề xuất nội dung ôn tập & bài tập tiếp nối!
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={Boolean(aiBusy) || submittedCount === 0}
+              onClick={() => void handleRunAiClassAnalysis()}
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-teal-600 px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-teal-700 disabled:opacity-50"
+            >
+              {aiBusy === 'analyze' ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <SearchCheck className="h-4 w-4" />
+              )}
+              AI 3 & 4: Phân tích lỗi sai & Nội dung cần ôn
+            </button>
+
+            <button
+              type="button"
+              disabled={Boolean(aiBusy) || submittedCount === 0}
+              onClick={() => void handleRunAiNextExercises()}
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-indigo-700 disabled:opacity-50"
+            >
+              {aiBusy === 'next' ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Target className="h-4 w-4" />
+              )}
+              AI 6: Đề xuất bài tập tiếp theo theo kết quả
+            </button>
+          </div>
+        </div>
+
+        {/* Kết quả AI 3 & AI 4 */}
+        {aiReport && (
+          <div className="mt-4 space-y-3 rounded-2xl border border-teal-300 bg-white p-4 text-xs animate-fade-slide">
+            <p className="text-sm font-extrabold text-teal-950">📊 {aiReport.summary}</p>
+            {aiReport.errorClusters.length > 0 && (
+              <div className="space-y-2">
+                <p className="font-extrabold uppercase text-rose-800">
+                  🔍 AI 3 — Các cụm lỗi sai phổ biến học sinh hay gặp:
+                </p>
+                <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                  {aiReport.errorClusters.map((c, idx) => (
+                    <div key={idx} className="rounded-xl border border-rose-200 bg-rose-50/50 p-3">
+                      <p className="font-extrabold text-rose-950">
+                        {idx + 1}. {c.errorType} ({c.affectedCount} HS/nhóm)
+                      </p>
+                      <p className="mt-1 text-[11px] font-semibold text-slate-700">
+                        <strong>Gặp ở:</strong> {c.affectedLabels.join(', ')}
+                      </p>
+                      <p className="mt-0.5 text-slate-700">
+                        <strong>Dẫn chứng:</strong> {c.evidence}
+                      </p>
+                      <p className="mt-0.5 text-slate-700">
+                        <strong>Nguyên nhân:</strong> {c.rootCause}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {aiReport.reviewTopics.length > 0 && (
+              <div className="space-y-1.5 rounded-xl border border-amber-200 bg-amber-50/60 p-3">
+                <p className="font-extrabold uppercase text-amber-950">
+                  📌 AI 4 — Nội dung cần ôn tập trọng tâm ở tiết tiếp theo:
+                </p>
+                {aiReport.reviewTopics.map((t, idx) => (
+                  <div key={idx} className="rounded-lg bg-white p-2.5 text-slate-800">
+                    <span className="mr-1.5 rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-amber-950">
+                      Ưu tiên {t.priority}
+                    </span>
+                    <strong>{t.topic}</strong> ({t.targetGroup}) → {t.suggestedAction}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {aiReport.stationAdjustments.length > 0 && (
+              <div className="rounded-xl bg-teal-50 p-3 text-teal-950">
+                <p className="font-extrabold">🔄 Gợi ý điều chỉnh nhóm / trạm linh hoạt:</p>
+                <ul className="mt-1 ml-4 list-disc space-y-0.5">
+                  {aiReport.stationAdjustments.map((s, i) => (
+                    <li key={i}>{s}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Kết quả AI 6: Đề xuất bài tập tiếp theo + 1-click tạo bài giao tiếp nối */}
+        {aiNext && (
+          <div className="mt-4 space-y-3 rounded-2xl border-2 border-indigo-300 bg-white p-4 text-xs animate-fade-slide">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-sm font-extrabold text-indigo-950">
+                  🚀 AI 6 — Đề xuất bài tập tiếp theo: {aiNext.focusSummary}
+                </p>
+                <p className="text-slate-600">{aiNext.rationale}</p>
+              </div>
+              {onCreateFollowUp && (
+                <button
+                  type="button"
+                  onClick={handleLaunchFollowUpAssignment}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-emerald-700"
+                >
+                  <Send className="h-3.5 w-3.5" /> Duyệt & Tạo bài giao tiếp nối ngay
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
+              {(['khoi-hanh', 'tang-toc', 'but-pha'] as StationTier[]).map((st) => (
+                <div key={st} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <p className="font-extrabold text-slate-900">
+                    {STATION_EMOJI[st]} {STATION_LABEL[st]} ({aiNext.stations[st].length} câu)
+                  </p>
+                  <ul className="mt-1.5 space-y-1 text-[11px] text-slate-700">
+                    {aiNext.stations[st].map((q, idx) => (
+                      <li key={idx}>• {q.text}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Bảng kết quả từng HS / nhóm */}
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
         {students === null ? (
           <Spinner />
@@ -193,7 +703,7 @@ export const AssignmentResults: React.FC<Props> = ({ user, assignment: a, onBack
             <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
               <tr>
                 <th className="px-3 py-2">STT</th>
-                <th className="px-3 py-2">Họ và tên</th>
+                <th className="px-3 py-2">Họ và tên / Nhóm</th>
                 <th className="px-3 py-2">Trạm</th>
                 <th className="px-3 py-2">Nộp lúc</th>
                 <th className="px-3 py-2">Trắc nghiệm</th>
@@ -210,20 +720,42 @@ export const AssignmentResults: React.FC<Props> = ({ user, assignment: a, onBack
                     <td className="px-3 py-2 text-xs">
                       {STATION_EMOJI[r.station]} {STATION_LABEL[r.station]}
                     </td>
-                    <td className="px-3 py-2 text-xs">{r.submitted ? (r.submittedAt ? formatViDateTime(r.submittedAt) : 'Đã nộp') : <span className="text-slate-400">Chưa nộp</span>}</td>
+                    <td className="px-3 py-2 text-xs">
+                      {r.submitted ? (
+                        r.submittedAt ? (
+                          formatViDateTime(r.submittedAt)
+                        ) : (
+                          'Đã nộp'
+                        )
+                      ) : (
+                        <span className="text-slate-400">Chưa nộp</span>
+                      )}
+                    </td>
                     <td className="px-3 py-2">
                       {r.mcq && (
-                        <span className={`rounded-lg px-2 py-0.5 text-xs font-bold ${r.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}`}>
+                        <span
+                          className={`rounded-lg px-2 py-0.5 text-xs font-bold ${
+                            r.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'
+                          }`}
+                        >
                           {r.mcq.correct}/{r.mcq.total} ({r.mcq.percent}%)
                         </span>
                       )}
                     </td>
                     <td className="px-3 py-2 text-xs">
-                      {r.submitted && essayMax > 0 ? (r.essayTotal !== undefined ? `${r.essayTotal}/${essayMax}` : 'Chưa chấm') : ''}
+                      {r.submitted && essayMax > 0
+                        ? r.essayTotal !== undefined
+                          ? `${r.essayTotal}/${essayMax}`
+                          : 'Chưa chấm'
+                        : ''}
                     </td>
                     <td className="px-3 py-2 text-right">
                       {r.submitted && (
-                        <button type="button" className={btn.small} onClick={() => setOpenNo(openNo === r.number ? null : r.number)}>
+                        <button
+                          type="button"
+                          className={btn.small}
+                          onClick={() => setOpenNo(openNo === r.number ? null : r.number)}
+                        >
                           {openNo === r.number ? 'Thu gọn' : 'Xem / chấm'}
                         </button>
                       )}
@@ -248,6 +780,161 @@ export const AssignmentResults: React.FC<Props> = ({ user, assignment: a, onBack
           </table>
         )}
       </div>
+
+      {/* MODAL SHOW KẾT QUẢ TẤT CẢ CÁC NHÓM / HỌC SINH LÊN TIVI */}
+      {showTvBoard &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/85 p-3 backdrop-blur-sm md:p-6"
+            role="dialog"
+            aria-modal="true"
+            onClick={() => setShowTvBoard(false)}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl border-2 border-indigo-400 bg-white shadow-2xl animate-fade-slide"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-indigo-700 to-teal-600 px-6 py-4 text-white">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-indigo-100">
+                    📺 Trình chiếu Tivi • Lớp {a.className} • Đã nộp {submittedCount}/{rows.length}
+                  </span>
+                  <h3 className="text-xl font-extrabold">{a.title}</h3>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleRandomSpotlight}
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-300"
+                  >
+                    <Dices className="h-4 w-4" /> Chọn ngẫu nhiên 1 bài chữa
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowTvBoard(false)}
+                    aria-label="Đóng"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-white hover:bg-white/30"
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid flex-1 grid-cols-1 gap-4 overflow-y-auto bg-slate-50 p-5 sm:grid-cols-2 lg:grid-cols-3">
+                {submittedRows.map((r) => {
+                  const sub = latestByNumber.get(r.number)!;
+                  const qs = a.stations[sub.station] ?? [];
+                  const k = key[sub.station] ?? {};
+                  return (
+                    <div
+                      key={r.number}
+                      className="flex flex-col justify-between rounded-2xl border-2 border-slate-200 bg-white p-4 shadow-xs"
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="text-base font-extrabold text-slate-900">{r.name}</p>
+                            <p className="text-xs text-slate-500">
+                              {STATION_EMOJI[r.station]} {STATION_LABEL[r.station]}
+                            </p>
+                          </div>
+                          {r.mcq && (
+                            <span
+                              className={`rounded-xl px-2.5 py-1 text-xs font-extrabold ${
+                                r.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'
+                              }`}
+                            >
+                              {r.mcq.correct}/{r.mcq.total} ({r.mcq.percent}%)
+                            </span>
+                          )}
+                        </div>
+
+                        {qs.length > 0 && (
+                          <div className="mt-3 flex flex-wrap gap-1.5">
+                            {qs.map((q, idx) => {
+                              const ok = sub.answers?.[q.id] === k[q.id]?.correct;
+                              return (
+                                <span
+                                  key={q.id}
+                                  className={`rounded-lg px-2 py-1 text-xs font-extrabold ${
+                                    ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                                  }`}
+                                >
+                                  C{idx + 1}: {ok ? '✓' : '✗'}
+                                </span>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        {a.essays.length > 0 && (
+                          <div className="mt-2.5 rounded-xl bg-slate-50 p-2.5 text-xs text-slate-700">
+                            <p className="font-bold text-slate-500">Tự luận:</p>
+                            <p className="mt-0.5 line-clamp-3 whitespace-pre-wrap">
+                              {sub.essays?.[a.essays[0].id] || '(bỏ trống)'}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setSpotlightNo(r.number)}
+                        className="mt-3 min-h-[38px] w-full rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-indigo-700"
+                      >
+                        🎤 Phóng to chữa bài này
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
+
+      {/* MODAL PHÓNG TO CHỮA 1 BÀI ĐẠI DIỆN TRÊN TIVI */}
+      {spotlightRow &&
+        spotlightSub &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/90 p-3 backdrop-blur-sm md:p-6"
+            role="dialog"
+            aria-modal="true"
+            onClick={() => setSpotlightNo(null)}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border-2 border-amber-400 bg-white shadow-2xl animate-fade-slide"
+            >
+              <div className="flex items-center justify-between bg-gradient-to-r from-amber-500 to-orange-600 px-6 py-4 text-white">
+                <div>
+                  <span className="text-xs font-bold uppercase text-amber-100">
+                    🎤 Chữa bài đại diện trước lớp • {STATION_LABEL[spotlightRow.station]}
+                  </span>
+                  <h3 className="text-2xl font-extrabold">{spotlightRow.name}</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSpotlightNo(null)}
+                  className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-white hover:bg-white/30"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto p-6">
+                <SubmissionDetail
+                  a={a}
+                  sub={spotlightSub}
+                  answerKey={key}
+                  onSaved={load}
+                  onError={(m) => setErr(m)}
+                />
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 };
@@ -262,8 +949,47 @@ const SubmissionDetail: React.FC<{
   const [scores, setScores] = useState<Record<string, number>>(sub.essayScores ?? {});
   const [feedback, setFeedback] = useState(sub.feedback ?? '');
   const [saving, setSaving] = useState(false);
+  const [aiFbBusy, setAiFbBusy] = useState(false);
+  const [aiFb, setAiFb] = useState<AiStudentFeedbackSuggestion | null>(null);
+
   const qs = a.stations[sub.station] ?? [];
   const k = answerKey[sub.station] ?? {};
+
+  const handleAiSuggestFeedback = async () => {
+    if (!apiKeyManager.hasAnyConfiguredKey()) {
+      onError('Chưa có API Key Gemini. Hãy vào "Về trang dạy trên lớp" → "Cấu hình API Key" rồi quay lại.');
+      return;
+    }
+    setAiFbBusy(true);
+    try {
+      const wrongQuestions = qs
+        .filter((q) => sub.answers?.[q.id] !== k[q.id]?.correct)
+        .map((q) => ({
+          question: q.text,
+          chosen: sub.answers?.[q.id] ?? '(bỏ trống)',
+          correct: k[q.id]?.correct ?? '?',
+        }));
+      const g = qs.length > 0 ? gradeMcq(sub.station, qs, sub.answers ?? {}, answerKey) : undefined;
+      const essayAnswers = a.essays
+        .map((e) => ({ prompt: e.prompt, answer: sub.essays?.[e.id] ?? '' }))
+        .filter((e) => e.answer.trim());
+
+      const suggestion = await generatePersonalizedFeedbackAI({
+        lessonTitle: a.lessonTitle || a.title,
+        studentCode: `HS${formatStudentNumber(sub.number)}`,
+        realLabel: sub.studentName,
+        station: sub.station,
+        scorePercent: g?.percent,
+        wrongQuestions,
+        essayAnswers,
+      });
+      setAiFb(suggestion);
+    } catch (e) {
+      onError(getFriendlyErrorMessage(e, apiKeyManager.getProvider()));
+    } finally {
+      setAiFbBusy(false);
+    }
+  };
 
   const save = async () => {
     for (const e of a.essays) {
@@ -314,7 +1040,9 @@ const SubmissionDetail: React.FC<{
           <p className="text-xs font-bold text-slate-600">
             Tự luận {i + 1}: {e.prompt}
           </p>
-          <p className="mt-1 whitespace-pre-wrap text-slate-900">{sub.essays?.[e.id] || <em className="text-slate-400">(bỏ trống)</em>}</p>
+          <p className="mt-1 whitespace-pre-wrap text-slate-900">
+            {sub.essays?.[e.id] || <em className="text-slate-400">(bỏ trống)</em>}
+          </p>
           <label className="mt-2 inline-flex items-center gap-2 text-xs font-bold text-slate-600">
             Điểm (tối đa {e.maxScore})
             <input
@@ -329,9 +1057,64 @@ const SubmissionDetail: React.FC<{
           </label>
         </div>
       ))}
+
+      {/* AI 5: Đề xuất lời giải thích & phản hồi cá nhân hóa theo đúng lỗi của HS này */}
+      <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-extrabold text-emerald-950">
+            ✨ AI 5: Đề xuất lời giải thích & phản hồi sát đúng lỗi của {sub.studentName}
+          </span>
+          <button
+            type="button"
+            disabled={aiFbBusy}
+            onClick={() => void handleAiSuggestFeedback()}
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1 text-xs font-extrabold text-white hover:bg-emerald-700 disabled:opacity-60"
+          >
+            {aiFbBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <MessageSquareHeart className="h-3.5 w-3.5" />}
+            {aiFbBusy ? 'AI đang đọc lỗi sai...' : 'AI Gợi ý phản hồi cá nhân hóa'}
+          </button>
+        </div>
+
+        {aiFb && (
+          <div className="mt-2.5 space-y-1.5 rounded-xl border border-emerald-300 bg-white p-3 text-xs animate-fade-slide">
+            <p className="text-slate-700">
+              <strong>🌟 Điểm mạnh:</strong> {aiFb.strengths}
+            </p>
+            {aiFb.tailoredExplanation && (
+              <p className="rounded-lg bg-teal-50 p-2 text-slate-900">
+                <strong>💡 Lời giải thích sát lỗi sai:</strong> {aiFb.tailoredExplanation}
+              </p>
+            )}
+            <p className="text-emerald-950">
+              <strong>💬 Gợi ý nhận xét gửi em:</strong> {aiFb.encouragingFeedback}
+            </p>
+            <button
+              type="button"
+              onClick={() =>
+                setFeedback(
+                  [aiFb.encouragingFeedback, aiFb.tailoredExplanation ? `Lưu ý: ${aiFb.tailoredExplanation}` : '']
+                    .filter(Boolean)
+                    .join(' ')
+                    .slice(0, 990),
+                )
+              }
+              className="mt-1 inline-flex items-center gap-1 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-teal-700"
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" /> Áp dụng vào ô nhận xét bên dưới (GV chỉnh sửa rồi Lưu)
+            </button>
+          </div>
+        )}
+      </div>
+
       <label className="block text-xs font-bold text-slate-600">
         Nhận xét gửi học sinh
-        <textarea className={`${inputCls} mt-1`} rows={2} value={feedback} onChange={(e) => setFeedback(e.target.value)} maxLength={1000} />
+        <textarea
+          className={`${inputCls} mt-1`}
+          rows={3}
+          value={feedback}
+          onChange={(e) => setFeedback(e.target.value)}
+          maxLength={1000}
+        />
       </label>
       <div className="flex flex-wrap gap-2">
         <button type="button" className={btn.primary} onClick={save} disabled={saving}>

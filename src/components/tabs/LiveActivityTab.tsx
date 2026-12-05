@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import {
   Activity,
+  AlertCircle,
+  ArrowRight,
   CheckCircle2,
   Clock,
   Eye,
+  GraduationCap,
   Lightbulb,
   Maximize2,
   Pause,
@@ -11,10 +14,12 @@ import {
   RotateCcw,
   Ruler,
   Sparkles,
-  AlertCircle,
 } from 'lucide-react';
 import type {
+  AiProvider,
   DifferentiatedLesson,
+  GroupStationResult,
+  SolutionPost,
   StationTier,
   Student,
   StudentLiveStatus,
@@ -24,21 +29,58 @@ import {
   STATION_META,
   STATUS_META,
 } from '../../utils/scoring';
+import { resolveStationLeveledQuestions } from '../../utils/classroomWorkflow';
+import { GroupStationShowcase } from '../GroupStationShowcase';
+import { MathRichText } from '../MathRichText';
 import { SpotlightModal } from '../SpotlightModal';
 
 interface LiveActivityTabProps {
   lesson: DifferentiatedLesson;
   students: Student[];
   tvMode: boolean;
+  hasApiKey: boolean;
+  provider: AiProvider;
+  groupResults: Record<string, GroupStationResult>;
+  onOpenApiModal: () => void;
+  onUpdateGroupResult: (station: StationTier, groupName: string, patch: Partial<GroupStationResult>) => void;
+  onPinToBoard: (post: SolutionPost) => void;
+  onAwardGroupStars: (groupName: string, stars: number) => void;
+  onGoToStep4: () => void;
   onCycleStudentStatus: (studentId: string) => void;
   onSetStationStatusAll: (station: StationTier, status: StudentLiveStatus) => void;
   onJumpToCopilotWithIssue: (issueText: string) => void;
 }
 
+const LEVEL_STYLE: Record<1 | 2 | 3, { badge: string; border: string; bg: string }> = {
+  1: {
+    badge: 'bg-emerald-600 text-white',
+    border: 'border-emerald-200',
+    bg: 'bg-emerald-50/40',
+  },
+  2: {
+    badge: 'bg-sky-600 text-white',
+    border: 'border-sky-200',
+    bg: 'bg-sky-50/40',
+  },
+  3: {
+    badge: 'bg-amber-600 text-white',
+    border: 'border-amber-200',
+    bg: 'bg-amber-50/40',
+  },
+};
+
 export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
   lesson,
   students,
   tvMode,
+  hasApiKey,
+  provider,
+  groupResults,
+  onOpenApiModal,
+  onUpdateGroupResult,
+  onPinToBoard,
+  onAwardGroupStars,
+  onGoToStep4,
   onCycleStudentStatus,
   onSetStationStatusAll,
   onJumpToCopilotWithIssue,
@@ -47,7 +89,21 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
   const [secondsLeft, setSecondsLeft] = useState(180);
   const [timerRunning, setTimerRunning] = useState(false);
 
-  // Mở khóa gợi ý từng bước cho từng trạm
+  // Tiến trình Chạy Trạm tuần tự (đúng yêu cầu: làm xong từng trạm → show kết quả nhóm → chọn 1 nhóm chữa bài → sang trạm tiếp)
+  const [flowMode, setFlowMode] = useState<'sequential' | 'parallel'>('sequential');
+  const [activeStation, setActiveStation] = useState<StationTier>('khoi-hanh');
+  const [completedStations, setCompletedStations] = useState<Record<StationTier, boolean>>({
+    'khoi-hanh': false,
+    'tang-toc': false,
+    'but-pha': false,
+  });
+
+  // Mở gợi ý & đáp án cho từng câu hỏi 3 mức độ trong Trạm
+  const [shownLvHint, setShownLvHint] = useState<Record<string, boolean>>({});
+  const [shownLvAns, setShownLvAns] = useState<Record<string, boolean>>({});
+  const [zoomedSgkImage, setZoomedSgkImage] = useState<{ url: string; caption: string } | null>(null);
+
+  // Mở khóa gợi ý từng bước chung của trạm
   const [revealedHints, setRevealedHints] = useState<Record<StationTier, number>>({
     'khoi-hanh': 0,
     'tang-toc': 0,
@@ -65,9 +121,6 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
   const [pinnedOnLineIds, setPinnedOnLineIds] = useState<string[]>([]);
   const [showUnitConversion, setShowUnitConversion] = useState(false);
 
-  // Chế độ xem 3 cột song song hay phóng to 1 Trạm trên Tivi
-  const [focusedStation, setFocusedStation] = useState<StationTier | 'all'>('all');
-
   // Chế độ mô phỏng tiến độ real-time khi báo cáo SKKN
   const [isSimulatingLive, setIsSimulatingLive] = useState(false);
 
@@ -81,6 +134,10 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
 
   // Reset trạng thái học cụ khi đổi bài học
   useEffect(() => {
+    setActiveStation('khoi-hanh');
+    setCompletedStations({ 'khoi-hanh': false, 'tang-toc': false, 'but-pha': false });
+    setShownLvHint({});
+    setShownLvAns({});
     setRevealedHints({ 'khoi-hanh': 0, 'tang-toc': 0, 'but-pha': 0 });
     setRevealedRows({});
     setSelectedOrderIds([]);
@@ -178,10 +235,20 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
   };
 
   const stations: StationTier[] = ['khoi-hanh', 'tang-toc', 'but-pha'];
-  const visibleStations =
-    focusedStation === 'all' ? stations : [focusedStation];
-
+  const visibleStations = flowMode === 'parallel' ? stations : [activeStation];
   const strugglingStudents = students.filter((s) => s.status === 'struggling');
+
+  const handleFinishAndAdvanceStation = (current: StationTier) => {
+    setCompletedStations((prev) => ({ ...prev, [current]: true }));
+    const idx = stations.indexOf(current);
+    if (idx < stations.length - 1) {
+      setActiveStation(stations[idx + 1]);
+      setTimerRunning(false);
+      setSecondsLeft(180);
+    } else {
+      onGoToStep4();
+    }
+  };
 
   return (
     <div className="space-y-6 animate-fade-slide">
@@ -253,7 +320,7 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
             {lesson.contextStory}
           </p>
 
-          {/* 3 Thẻ Hình ảnh Tình huống (3 Cây cầu cho Bài 21) */}
+          {/* 3 Thẻ Hình ảnh Tình huống */}
           {lesson.situationItems.length > 0 && (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               {lesson.situationItems.map((item) => (
@@ -312,56 +379,99 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
         </div>
       </section>
 
-      {/* KHỐI 2: GIAO NHIỆM VỤ PHÂN HÓA 3 TRẠM & CÔNG CỤ TƯƠNG TÁC TRÊN BẢNG TIVI */}
+      {/* KHỐI 2: CHẠY TRẠM PHÂN HÓA 3 MỨC (SGK → MR1 → MR2) & SHOW KẾT QUẢ CÁC NHÓM */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-lg font-extrabold text-slate-900 md:text-xl">
-              📋 Bảng Giao Nhiệm Vụ Phân Hóa & Học Cụ Tương Tác Theo Trạm
+              🏁 Trạm Học Tập Phân Hóa 3 Mức Độ (Câu 1 SGK · Câu 2 MR1 · Câu 3 MR2)
             </h3>
             <p className="text-xs text-slate-600 md:text-sm">
-              Chiếu song song cả 3 Trạm để các nhóm thảo luận, hoặc chọn từng Trạm để mời học sinh lên Màn hình Tivi thao tác trực tiếp.
+              Mỗi nhóm hỗn hợp (Giỏi–Khá–TB) làm theo khả năng, HSG hỗ trợ giải đáp vướng mắc → GV Show kết quả tất cả các nhóm → Chọn 1 nhóm chữa bài → Chuyển Trạm tiếp theo.
             </p>
           </div>
 
           <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-1">
             <button
               type="button"
-              onClick={() => setFocusedStation('all')}
-              className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                focusedStation === 'all'
-                  ? 'bg-slate-900 text-white'
+              onClick={() => setFlowMode('sequential')}
+              className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
+                flowMode === 'sequential'
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              🏁 Chạy từng Trạm tuần tự
+            </button>
+            <button
+              type="button"
+              onClick={() => setFlowMode('parallel')}
+              className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
+                flowMode === 'parallel'
+                  ? 'bg-slate-900 text-white shadow-xs'
                   : 'text-slate-700 hover:bg-slate-100'
               }`}
             >
               Xem song song 3 Trạm
             </button>
-            {stations.map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => setFocusedStation(t)}
-                className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                  focusedStation === t
-                    ? 'bg-teal-600 text-white'
-                    : 'text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                {STATION_META[t].emoji} {STATION_META[t].name}
-              </button>
-            ))}
           </div>
         </div>
 
+        {/* Thanh Tiến trình 3 Trạm khi ở chế độ tuần tự */}
+        {flowMode === 'sequential' && (
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            {stations.map((tier, idx) => {
+              const meta = STATION_META[tier];
+              const isCurrent = activeStation === tier;
+              const isDone = completedStations[tier];
+              return (
+                <button
+                  key={tier}
+                  type="button"
+                  onClick={() => setActiveStation(tier)}
+                  className={`flex min-h-[58px] items-center justify-between rounded-2xl border-2 px-4 py-3 text-left transition ${
+                    isCurrent
+                      ? `${meta.cardBorder} bg-gradient-to-r ${meta.headerGradient} text-white shadow-md`
+                      : isDone
+                        ? 'border-emerald-300 bg-emerald-50 text-emerald-950'
+                        : 'border-slate-200 bg-white text-slate-800 hover:border-teal-300'
+                  }`}
+                >
+                  <div>
+                    <span className="text-[11px] font-bold uppercase opacity-90">
+                      Trạm {idx + 1} / 3 {isDone ? '· ✓ Đã chữa xong' : isCurrent ? '· Đang thực hiện' : ''}
+                    </span>
+                    <p className="text-sm font-extrabold md:text-base">
+                      {meta.emoji} {meta.name}
+                    </p>
+                  </div>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${
+                      isCurrent
+                        ? 'bg-white/25 text-white'
+                        : isDone
+                          ? 'bg-emerald-200 text-emerald-900'
+                          : 'bg-slate-100 text-slate-600'
+                    }`}
+                  >
+                    3 mức
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         <div
           className={`grid grid-cols-1 gap-5 ${
-            focusedStation === 'all' ? 'lg:grid-cols-3' : 'lg:grid-cols-1'
+            flowMode === 'parallel' ? 'lg:grid-cols-3' : 'lg:grid-cols-1'
           }`}
         >
           {visibleStations.map((tier) => {
             const meta = STATION_META[tier];
             const task = lesson.stationTasks[tier];
             const hintCount = revealedHints[tier];
+            const leveledQuestions = resolveStationLeveledQuestions(task);
 
             return (
               <div
@@ -387,11 +497,13 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                           setSpotlightData({
                             badgeText: `${meta.emoji} ${meta.name}`,
                             title: task.subtitle,
-                            mainContent: task.corePrompt,
+                            mainContent: leveledQuestions
+                              .map((q) => `${q.label}:\n${q.prompt}`)
+                              .join('\n\n'),
                             hints: task.progressiveHints,
                           })
                         }
-                        title="Phóng to nhiệm vụ Trạm này lên Tivi"
+                        title="Phóng to nhiệm vụ 3 mức của Trạm này lên Tivi"
                         className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 text-white transition hover:bg-white/30"
                       >
                         <Maximize2 className="h-4 w-4" />
@@ -400,14 +512,116 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                   </div>
 
                   <div className="space-y-4 p-4 md:p-5">
-                    {/* Câu lệnh nhiệm vụ */}
-                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                      <p className="text-xs font-bold text-slate-500 uppercase">
-                        Nhiệm vụ của nhóm:
-                      </p>
-                      <p className="mt-1 text-sm leading-relaxed font-bold text-slate-900 md:text-base">
-                        {task.corePrompt}
-                      </p>
+                    {/* ẢNH BÀI TẬP SGK CỦA TRẠM (Từ file BT đưa lên mathdiff5.docx) */}
+                    {task.sgkImageUrl && (
+                      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
+                        <div className="mb-2 flex items-center justify-between gap-2">
+                          <span className="text-xs font-extrabold text-teal-900">
+                            📖 {task.sgkImageCaption || `Đề bài SGK tại ${meta.name}`}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setZoomedSgkImage({
+                                url: task.sgkImageUrl!,
+                                caption: task.sgkImageCaption || meta.name,
+                              })
+                            }
+                            className="inline-flex items-center gap-1 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-800 hover:bg-teal-50"
+                          >
+                            <Maximize2 className="h-3.5 w-3.5" /> Phóng to đề SGK
+                          </button>
+                        </div>
+                        <img
+                          src={task.sgkImageUrl}
+                          alt={task.sgkImageCaption || `Bài tập SGK ${meta.name}`}
+                          className={`mx-auto rounded-xl border border-slate-200 bg-white object-contain ${
+                            flowMode === 'sequential' ? 'max-h-72' : 'max-h-48'
+                          }`}
+                        />
+                      </div>
+                    )}
+
+                    {/* 3 CÂU HỎI PHÂN HÓA 3 MỨC ĐỘ TRONG MỖI TRẠM */}
+                    <div
+                      className={`grid grid-cols-1 gap-3 ${
+                        flowMode === 'sequential' ? 'lg:grid-cols-3' : 'grid-cols-1'
+                      }`}
+                    >
+                      {leveledQuestions.map((lq) => {
+                        const st = LEVEL_STYLE[lq.level];
+                        const isHintOpen = Boolean(shownLvHint[lq.id]);
+                        const isAnsOpen = Boolean(shownLvAns[lq.id]);
+                        return (
+                          <div
+                            key={lq.id}
+                            className={`flex flex-col justify-between rounded-2xl border-2 ${st.border} ${st.bg} p-3.5`}
+                          >
+                            <div>
+                              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                                <span
+                                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${st.badge}`}
+                                >
+                                  {lq.label}
+                                </span>
+                                <span className="text-[10px] font-bold text-slate-500">
+                                  Mức {lq.level}/3
+                                </span>
+                              </div>
+
+                              <MathRichText
+                                content={lq.prompt}
+                                className="mt-2.5 text-sm leading-relaxed font-bold text-slate-900 md:text-[15px]"
+                              />
+
+                              {lq.peerSupportTip && !tvMode && (
+                                <p className="mt-2.5 flex items-start gap-1.5 rounded-xl border border-amber-200 bg-amber-50/80 px-2.5 py-1.5 text-[11px] font-semibold text-amber-950">
+                                  <GraduationCap className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
+                                  <span>{lq.peerSupportTip}</span>
+                                </p>
+                              )}
+                            </div>
+
+                            <div className="mt-3 space-y-2 border-t border-slate-200/70 pt-2.5">
+                              <div className="flex flex-wrap gap-1.5">
+                                {lq.hint && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setShownLvHint((p) => ({ ...p, [lq.id]: !p[lq.id] }))
+                                    }
+                                    className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-bold text-amber-900 hover:bg-amber-50"
+                                  >
+                                    <Lightbulb className="h-3.5 w-3.5 text-amber-600" />
+                                    {isHintOpen ? 'Ẩn gợi ý' : 'Gợi ý'}
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setShownLvAns((p) => ({ ...p, [lq.id]: !p[lq.id] }))
+                                  }
+                                  className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-50"
+                                >
+                                  <Eye className="h-3.5 w-3.5 text-teal-600" />
+                                  {isAnsOpen ? 'Ẩn đáp án' : 'Chữa bài / Đáp án'}
+                                </button>
+                              </div>
+
+                              {isHintOpen && lq.hint && (
+                                <div className="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs font-medium text-amber-950">
+                                  <MathRichText content={`💡 ${lq.hint}`} />
+                                </div>
+                              )}
+                              {isAnsOpen && (
+                                <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-2.5 text-xs font-semibold text-emerald-950">
+                                  <MathRichText content={`✅ ${lq.expectedAnswer}`} />
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
 
                     {/* HỌC CỤ TƯƠNG TÁC CẢM ỨNG RIÊNG THEO TỪNG TRẠM */}
@@ -595,7 +809,6 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                           </button>
                         </div>
 
-                        {/* Nút chạm ghim từng số lên trục số */}
                         <div className="flex flex-wrap gap-1.5">
                           {lesson.situationItems.map((item) => {
                             const pinned = pinnedOnLineIds.includes(item.id);
@@ -623,7 +836,6 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                           })}
                         </div>
 
-                        {/* Hình vẽ Trục số SVG/CSS trực quan (tự xếp so le khi các cờ gần nhau) */}
                         {(() => {
                           const pinnedWithPct = lesson.situationItems
                             .filter((i) => pinnedOnLineIds.includes(i.id))
@@ -654,7 +866,6 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                               }`}
                             >
                               <div className="h-2 w-full rounded-full bg-slate-300" />
-                              {/* Các vạch chia từ minLine đến maxLine */}
                               {[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
                                 const val = +(minLine + ratio * safeSpan).toFixed(2);
                                 return (
@@ -673,7 +884,6 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                                 );
                               })}
 
-                              {/* Các cờ đã ghim */}
                               {placedPins.map(({ item, pct, lane }) => {
                                 const topClass = hasUpperLane
                                   ? lane === 1
@@ -717,11 +927,11 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                       </div>
                     )}
 
-                    {/* HỘP GỢI Ý MỞ KHÓA TỪNG BƯỚC (KHÔNG LỘ ĐÁP ÁN) */}
+                    {/* HỘP GỢI Ý MỞ KHÓA TỪNG BƯỚC CHUNG (KHÔNG LỘ ĐÁP ÁN) */}
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-amber-800">
-                          💡 Gợi ý dẫn dắt ({hintCount}/{task.progressiveHints.length}):
+                          💡 Gợi ý dẫn dắt chung của Trạm ({hintCount}/{task.progressiveHints.length}):
                         </span>
                         {hintCount < task.progressiveHints.length && (
                           <button
@@ -749,10 +959,49 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                         </div>
                       ))}
                     </div>
+
+                    {/* BẢNG SHOW KẾT QUẢ CÁC NHÓM & CHỮA BÀI TỪNG TRẠM (Chế độ tuần tự) */}
+                    {flowMode === 'sequential' && (
+                      <>
+                        <GroupStationShowcase
+                          lesson={lesson}
+                          station={tier}
+                          students={students}
+                          results={groupResults}
+                          onUpdateResult={(gName, patch) => onUpdateGroupResult(tier, gName, patch)}
+                          onPinToBoard={onPinToBoard}
+                          onAwardGroupStars={onAwardGroupStars}
+                          hasApiKey={hasApiKey}
+                          provider={provider}
+                          onOpenApiModal={onOpenApiModal}
+                          tvMode={tvMode}
+                        />
+
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-300 bg-emerald-50/70 p-4">
+                          <p className="text-xs font-bold text-emerald-950 md:text-sm">
+                            {tier === 'but-pha'
+                              ? '🎉 Đã hoàn thành cả 3 Trạm! Bấm để chuyển sang Bước 4: Bức tường Đa Cách Giải tổng hợp.'
+                              : `Sau khi Show kết quả các nhóm và chữa bài xong tại ${meta.name}, bấm để chuyển sang Trạm tiếp theo:`}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => handleFinishAndAdvanceStation(tier)}
+                            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-2.5 text-sm font-extrabold text-white shadow-md transition hover:from-emerald-700 hover:to-teal-700"
+                          >
+                            {tier === 'khoi-hanh'
+                              ? '✅ Chốt Khởi Hành → Sang Trạm Tăng Tốc'
+                              : tier === 'tang-toc'
+                                ? '✅ Chốt Tăng Tốc → Sang Trạm Bứt Phá'
+                                : '✅ Hoàn thành 3 Trạm → Sang Bước 4 Đa Cách Giải'}
+                            <ArrowRight className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
 
-                {/* Ghi chú riêng của GV (tự động ẩn khi bật Chế độ Tivi) */}
+                {/* Ghi chú riêng của GV */}
                 {!tvMode && (
                   <div className="border-t border-slate-100 bg-slate-50 px-4 py-2.5 text-xs text-slate-600">
                     <strong>👩‍🏫 Lưu ý GV:</strong> {task.teacherGuidance}
@@ -764,7 +1013,7 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
         </div>
       </section>
 
-      {/* KHỐI 3: LIVE DASHBOARD THEO DÕI TIẾN ĐỘ REAL-TIME (CẢM HỨNG QUIZIZZ LESSONS) */}
+      {/* KHỐI 3: LIVE DASHBOARD THEO DÕI TIẾN ĐỘ REAL-TIME */}
       <section className="rounded-3xl border-2 border-slate-200 bg-white p-5 shadow-sm md:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
           <div className="flex items-center gap-2.5">
@@ -799,7 +1048,7 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
           </div>
         </div>
 
-        {/* Cảnh báo thông minh khi phát hiện HS đang gặp khó khăn -> nối thẳng sang Bước 5 AI Ứng biến nóng */}
+        {/* Cảnh báo thông minh khi phát hiện HS đang gặp khó khăn -> nối thẳng sang Bước 5 AI Ứng biến nóng (ẩn danh tự động) */}
         {strugglingStudents.length > 0 && (
           <div
             role="status"
@@ -817,11 +1066,7 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
               type="button"
               onClick={() =>
                 onJumpToCopilotWithIssue(
-                  `Một số học sinh (${strugglingStudents
-                    .map((s) => s.name)
-                    .join(', ')}) đang lúng túng khi thực hiện nhiệm vụ bài "${lesson.lessonCode}: ${
-                    lesson.title
-                  }", cần một câu hỏi dẫn dắt từng bước để tự nhận ra quy tắc và sửa nhầm lẫn (không lộ đáp án).`,
+                  `Có ${strugglingStudents.length} học sinh đang lúng túng khi thực hiện nhiệm vụ bài "${lesson.lessonCode}: ${lesson.title}", cần một câu hỏi dẫn dắt từng bước để tự nhận ra quy tắc và sửa nhầm lẫn (không lộ đáp án).`,
                 )
               }
               className="min-h-[40px] rounded-xl bg-rose-600 px-3.5 py-1.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-rose-700"
@@ -899,6 +1144,37 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
           })}
         </div>
       </section>
+
+      {/* Modal phóng to ảnh SGK */}
+      {zoomedSgkImage && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setZoomedSgkImage(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[92vh] w-full max-w-4xl overflow-hidden rounded-3xl bg-white p-4 shadow-2xl"
+          >
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <p className="text-sm font-extrabold text-slate-900">{zoomedSgkImage.caption}</p>
+              <button
+                type="button"
+                onClick={() => setZoomedSgkImage(null)}
+                className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200"
+              >
+                Đóng
+              </button>
+            </div>
+            <img
+              src={zoomedSgkImage.url}
+              alt={zoomedSgkImage.caption}
+              className="mx-auto max-h-[78vh] w-full rounded-2xl object-contain"
+            />
+          </div>
+        </div>
+      )}
 
       {/* Spotlight Modal phóng to Tivi */}
       <SpotlightModal

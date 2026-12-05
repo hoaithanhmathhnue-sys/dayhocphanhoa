@@ -162,7 +162,16 @@ const TeacherHome: React.FC<{ user: User }> = ({ user }) => {
           }}
         />
       ) : opened ? (
-        <AssignmentResults user={user} assignment={opened} onBack={() => setOpenAid(null)} onChanged={reloadAssignments} />
+        <AssignmentResults
+          user={user}
+          assignment={opened}
+          onBack={() => setOpenAid(null)}
+          onChanged={reloadAssignments}
+          onCreateFollowUp={() => {
+            setOpenAid(null);
+            setTab('new');
+          }}
+        />
       ) : assignments === null ? (
         <Spinner />
       ) : assignments.length === 0 ? (

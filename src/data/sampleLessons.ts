@@ -1,4 +1,5 @@
 import type { DifferentiatedLesson, Student } from '../types/education';
+import { applyBtEnrichment } from './btUploadedData';
 
 /**
  * Kịch bản mẫu trọng tâm trích xuất chính xác 100% từ văn bản Biện pháp 3.docx:
@@ -1845,11 +1846,11 @@ export const LESSON_14_DECIMAL_REVIEW: DifferentiatedLesson = {
 };
 
 export const SAMPLE_LESSONS: DifferentiatedLesson[] = [
-  LESSON_21_DECIMAL_COMPARE,
-  LESSON_10_T1_DECIMAL_CONCEPT,
-  LESSON_10_T2_PLACE_VALUE_READ_WRITE,
-  LESSON_10_T3_DECIMAL_PRACTICE,
-  LESSON_14_DECIMAL_REVIEW,
+  applyBtEnrichment(LESSON_21_DECIMAL_COMPARE),
+  applyBtEnrichment(LESSON_10_T1_DECIMAL_CONCEPT),
+  applyBtEnrichment(LESSON_10_T2_PLACE_VALUE_READ_WRITE),
+  applyBtEnrichment(LESSON_10_T3_DECIMAL_PRACTICE),
+  applyBtEnrichment(LESSON_14_DECIMAL_REVIEW),
   LESSON_19_ROUNDING_DECIMALS,
   LESSON_22_ADDING_DECIMALS,
 ];

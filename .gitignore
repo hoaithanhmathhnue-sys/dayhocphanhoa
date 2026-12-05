@@ -1,6 +1,14 @@
 
-# Văn bản luận văn & tài liệu gốc (chỉ giữ trên máy)
+# Văn bản luận văn, đề thi & tài liệu gốc (chỉ giữ trên máy)
 *.docx
+*.doc
+*.pdf
+*.xlsx
 tailieu/
 node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.local
+
 

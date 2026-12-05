@@ -5,6 +5,7 @@ import type { Student, StationTier } from '../../types/education';
 import {
   addStudents,
   createClass,
+  deleteClass,
   listStudents,
   removeStudent,
   resetPin,
@@ -137,6 +138,38 @@ export const ClassManager: React.FC<Props> = ({ user, classes, onClassesChanged,
     }
   };
 
+  const handleDeleteClass = async () => {
+    if (!cls) return;
+    if (
+      !window.confirm(
+        `Xoá lớp "${cls.name}" (${cls.code}) cùng toàn bộ tài khoản học sinh trong lớp này? Không thể hoàn tác.`,
+      )
+    )
+      return;
+    setBusy('del-class');
+    setErr(null);
+    try {
+      await deleteClass(cls.id, user.uid);
+      await onClassesChanged('');
+    } catch (e) {
+      setErr(friendlyError(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const handlePrepareGroupAccounts = (count: number) => {
+    const entries = Array.from({ length: count }, (_, idx) => ({
+      name: `Nhóm ${idx + 1}`,
+      station,
+    }));
+    setImportLabel(`(${count} tài khoản Nhóm dùng chung thiết bị trên lớp)`);
+    setLocalImport(entries);
+    setNotice(
+      `Đã chuẩn bị ${count} tài khoản Nhóm (Nhóm 1 → Nhóm ${count}) để mỗi nhóm dùng 1 máy tính bảng/điện thoại làm bài trên lớp. Bấm "Tạo tài khoản và in phiếu PIN" để cấp mã!`,
+    );
+  };
+
   const patch = async (st: StudentDoc, p: Partial<Pick<StudentDoc, 'station' | 'active'>>) => {
     try {
       await updateStudent(st.uid, p);
@@ -204,9 +237,20 @@ export const ClassManager: React.FC<Props> = ({ user, classes, onClassesChanged,
                 <p className="text-xs font-bold uppercase text-slate-500">Lớp</p>
                 <p className="text-xl font-extrabold text-slate-900">{cls.name}</p>
               </div>
-              <div className="text-right">
-                <p className="text-xs font-bold uppercase text-slate-500">Mã lớp</p>
-                <p className="font-mono text-2xl font-extrabold tracking-widest text-teal-700">{cls.code}</p>
+              <div className="flex items-center gap-3 text-right">
+                <div>
+                  <p className="text-xs font-bold uppercase text-slate-500">Mã lớp</p>
+                  <p className="font-mono text-2xl font-extrabold tracking-widest text-teal-700">{cls.code}</p>
+                </div>
+                <button
+                  type="button"
+                  className={btn.danger}
+                  disabled={Boolean(busy)}
+                  onClick={() => void handleDeleteClass()}
+                  title="Xoá lớp học này"
+                >
+                  <Trash2 className="h-3.5 w-3.5" /> Xoá lớp
+                </button>
               </div>
             </div>
 
@@ -256,6 +300,20 @@ export const ClassManager: React.FC<Props> = ({ user, classes, onClassesChanged,
                       }}
                     >
                       Lấy tên và trạm từ danh sách Bước 1
+                    </button>
+                    <button
+                      type="button"
+                      className={btn.small}
+                      onClick={() => handlePrepareGroupAccounts(4)}
+                    >
+                      👥 Tạo nhanh 4 tài khoản Nhóm (làm nhóm trên lớp)
+                    </button>
+                    <button
+                      type="button"
+                      className={btn.small}
+                      onClick={() => handlePrepareGroupAccounts(6)}
+                    >
+                      👥 Tạo nhanh 6 tài khoản Nhóm
                     </button>
                     <ClassFileUpload
                       onError={(m) => setErr(m)}

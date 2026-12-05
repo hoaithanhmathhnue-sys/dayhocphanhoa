@@ -1,18 +1,25 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { CheckCircle2, Plus, Send, Sparkles, Trash2 } from 'lucide-react';
-import type { DifferentiatedLesson, StationTier } from '../../types/education';
+import { CheckCircle2, FileUp, Plus, Send, Sparkles, Trash2 } from 'lucide-react';
+import type { AiNextExerciseProposal, DifferentiatedLesson, StationTier } from '../../types/education';
 import { SAMPLE_LESSONS } from '../../data/sampleLessons';
 import { apiKeyManager } from '../../services/apiKeyManager';
-import { generateStationQuestionsAI, getFriendlyErrorMessage } from '../../services/geminiService';
+import {
+  generateCustomMcqAI,
+  generateStationQuestionsAI,
+  getFriendlyErrorMessage,
+} from '../../services/geminiService';
+import { AI_NEXT_ASSIGNMENT_KEY } from '../../utils/classroomWorkflow';
+import { importDocxQuestionsFile } from '../../utils/docxLoader';
 import { publishAssignment, type ClassDoc } from '../api';
 import {
   STATIONS,
   STATION_EMOJI,
   STATION_LABEL,
   emptyStations,
+  homeworkEssaysFromLesson,
+  homeworkStationsFromLesson,
   newId,
-  stationsFromLesson,
   validateDraft,
   type EssayItem,
   type McqItem,
@@ -44,7 +51,14 @@ function defaultDue(): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-const blankQuestion = (): McqItem => ({ id: newId('q'), text: '', options: ['', '', '', ''], correct: '', explanation: '', source: 'teacher' });
+const blankQuestion = (): McqItem => ({
+  id: newId('q'),
+  text: '',
+  options: ['', '', '', ''],
+  correct: '',
+  explanation: '',
+  source: 'teacher',
+});
 
 interface Props {
   user: User;
@@ -58,26 +72,88 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
   const [lessonId, setLessonId] = useState(lessons[0]?.id ?? '');
   const lesson = lessons.find((l) => l.id === lessonId) ?? lessons[0];
   const [title, setTitle] = useState(lesson ? `Bài tập về nhà: ${lesson.lessonCode} – ${lesson.title}` : '');
-  const [instructions, setInstructions] = useState('Em đọc kĩ từng câu, chọn một đáp án. Làm xong bấm "Nộp bài"; mỗi em chỉ nộp được một lần.');
+  const [instructions, setInstructions] = useState(
+    'Em đọc kĩ từng câu, chọn một đáp án. Làm xong bấm "Nộp bài"; mỗi em chỉ nộp được một lần.',
+  );
   const [due, setDue] = useState(defaultDue());
   const [passing, setPassing] = useState(lesson?.passingScore ?? 75);
-  const [stations, setStations] = useState<StationQuestions>(() => (lesson ? stationsFromLesson(lesson) : emptyStations()));
-  const [essays, setEssays] = useState<EssayItem[]>([]);
+  const [stations, setStations] = useState<StationQuestions>(() =>
+    lesson ? homeworkStationsFromLesson(lesson) : emptyStations(),
+  );
+  const [essays, setEssays] = useState<EssayItem[]>(() =>
+    lesson ? homeworkEssaysFromLesson(lesson) : [],
+  );
   const [tab, setTab] = useState<StationTier>('khoi-hanh');
+  const [customAiPrompt, setCustomAiPrompt] = useState('');
   const [aiBusy, setAiBusy] = useState(false);
+  const [infoMsg, setInfoMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [publishing, setPublishing] = useState(false);
+  const docxInputRef = useRef<HTMLInputElement>(null);
+
+  // Tự động nhận bộ bài tập tiếp nối do AI 6 đề xuất từ trang Kết quả (nếu có)
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(AI_NEXT_ASSIGNMENT_KEY);
+      if (!raw) return;
+      sessionStorage.removeItem(AI_NEXT_ASSIGNMENT_KEY);
+      const payload = JSON.parse(raw) as {
+        sourceTitle?: string;
+        classId?: string;
+        proposal: AiNextExerciseProposal;
+      };
+      if (payload.classId && classes.some((c) => c.id === payload.classId)) {
+        setClassId(payload.classId);
+      }
+      setTitle(`Bài tập tiếp nối (AI 6): ${payload.proposal.focusSummary || payload.sourceTitle || 'Ôn tập phân hóa'}`);
+      setInstructions(
+        `Bài tập củng cố được AI đề xuất dựa trên kết quả bài trước (${payload.proposal.focusSummary}). Em làm cẩn thận và xem lời giải thích sau khi nộp nhé!`,
+      );
+      const nextSt: StationQuestions = emptyStations();
+      for (const s of STATIONS) {
+        nextSt[s] = (payload.proposal.stations[s] ?? []).map((q) => ({
+          id: newId('ai6'),
+          text: q.text,
+          options: q.options,
+          correct: q.correct,
+          explanation: q.explanation,
+          source: 'ai' as const,
+        }));
+      }
+      setStations(nextSt);
+      setEssays(
+        (payload.proposal.essays ?? []).map((e) => ({
+          id: newId('e'),
+          prompt: e.prompt,
+          maxScore: e.maxScore,
+        })),
+      );
+      setInfoMsg(
+        '🚀 Đã nạp sẵn bộ bài tập tiếp nối do AI 6 đề xuất! Thầy/cô rà soát đáp án từng Trạm rồi bấm "Giao bài cho lớp".',
+      );
+    } catch {
+      // Ignore parse error
+    }
+  }, [classes]);
 
   const changeLesson = (id: string) => {
     setLessonId(id);
     const l = lessons.find((x) => x.id === id);
     if (!l) return;
     const total = STATIONS.reduce((n, s) => n + stations[s].length, 0);
-    if (total === 0 || window.confirm('Thay bộ câu hỏi hiện tại bằng câu hỏi luyện tập của bài học mới chọn?')) {
-      setStations(stationsFromLesson(l));
+    if (total === 0 || window.confirm('Thay bộ câu hỏi hiện tại bằng bộ câu hỏi BTVN của bài học mới chọn?')) {
+      setStations(homeworkStationsFromLesson(l));
+      setEssays(homeworkEssaysFromLesson(l));
       setTitle(`Bài tập về nhà: ${l.lessonCode} – ${l.title}`);
       setPassing(l.passingScore ?? 75);
+      if (l.homeworkStations) {
+        setInfoMsg(
+          `✅ Đã nạp trọn bộ Phiếu BTVN phân hóa (Biện pháp 5) của ${l.lessonCode} — gồm cả Trắc nghiệm 3 Trạm & Câu tự luận!`,
+        );
+      } else {
+        setInfoMsg(null);
+      }
     }
   };
 
@@ -98,22 +174,77 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
     setAiBusy(true);
     setErr(null);
     try {
-      const qs = await generateStationQuestionsAI({
-        lessonTitle: `${lesson.lessonCode}: ${lesson.title}`,
-        objectives: lesson.objectives,
-        stationName: STATION_LABEL[tab],
-        stationFocus: STATION_FOCUS[tab],
-        count: 3,
-      });
+      const qs = customAiPrompt.trim()
+        ? await generateCustomMcqAI({
+            lessonTitle: `${lesson.lessonCode}: ${lesson.title}`,
+            customRequirement: customAiPrompt.trim(),
+            station: tab,
+            count: 3,
+          })
+        : await generateStationQuestionsAI({
+            lessonTitle: `${lesson.lessonCode}: ${lesson.title}`,
+            objectives: lesson.objectives,
+            stationName: STATION_LABEL[tab],
+            stationFocus: STATION_FOCUS[tab],
+            count: 3,
+          });
       if (qs.length === 0) throw new Error('AI chưa trả về câu hỏi hợp lệ. Hãy thử lại.');
       setStations((prev) => ({
         ...prev,
         [tab]: [...prev[tab], ...qs.map((q) => ({ ...q, id: newId('ai'), source: 'ai' as const }))],
       }));
+      setInfoMsg(`✨ AI đã tạo thêm ${qs.length} câu hỏi cho ${STATION_LABEL[tab]}. Thầy/cô kiểm duyệt lại trước khi giao nhé!`);
     } catch (e) {
       setErr(e instanceof Error && e.message.startsWith('AI') ? e.message : getFriendlyErrorMessage(e, apiKeyManager.getProvider()));
     } finally {
       setAiBusy(false);
+    }
+  };
+
+  const handleImportDocx = async (file?: File) => {
+    if (!file) return;
+    setErr(null);
+    setInfoMsg(null);
+    try {
+      const parsed = await importDocxQuestionsFile(file);
+      const imported: McqItem[] = [];
+      for (const q of parsed.questions) {
+        if (q.type === 'mc' && q.opts && q.opts.length >= 2) {
+          const ansIdx = typeof q.ans === 'number' && q.ans >= 0 && q.ans < q.opts.length ? q.ans : 0;
+          imported.push({
+            id: newId('docx'),
+            text: q.stem,
+            options: q.opts,
+            correct: q.opts[ansIdx],
+            explanation: q.exp || '',
+            source: 'teacher',
+          });
+        } else if (q.type === 'tf' && q.st && q.truth) {
+          q.st.forEach((stmt, si) => {
+            imported.push({
+              id: newId('docx'),
+              text: `${q.stem}\n${String.fromCharCode(97 + si)}) ${stmt}`,
+              options: ['Đúng', 'Sai'],
+              correct: q.truth?.[si] ? 'Đúng' : 'Sai',
+              explanation: q.exp || '',
+              source: 'teacher',
+            });
+          });
+        }
+      }
+      if (imported.length === 0) {
+        setErr('Không tìm thấy câu trắc nghiệm A/B/C/D trong file Word này. Hãy đảm bảo file có dạng Câu 1: ... A. ... B. ...');
+        return;
+      }
+      setStations((prev) => ({
+        ...prev,
+        [tab]: [...prev[tab], ...imported],
+      }));
+      setInfoMsg(
+        `📄 Đã nhập ${imported.length} câu hỏi từ file Word "${file.name}" (${parsed.stats.mathtype} MathType, ${parsed.stats.omml} OMML) vào ${STATION_LABEL[tab]}!`,
+      );
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Không đọc được file Word (.docx).');
     }
   };
 
@@ -158,6 +289,11 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
   return (
     <div className="space-y-5">
       <ErrorBox msg={err} onClose={() => setErr(null)} />
+      {infoMsg && (
+        <p className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-950">
+          {infoMsg}
+        </p>
+      )}
       <div className="grid grid-cols-1 gap-3 rounded-2xl border border-teal-200 bg-white p-4 shadow-xs md:grid-cols-2">
         <label className="text-xs font-bold text-slate-600">
           Giao cho lớp
@@ -170,11 +306,11 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
           </select>
         </label>
         <label className="text-xs font-bold text-slate-600">
-          Bài học (nạp sẵn câu luyện tập theo trạm)
+          Bài học (nạp sẵn Phiếu BTVN phân hóa theo trạm)
           <select className={`${inputCls} mt-1`} value={lessonId} onChange={(e) => changeLesson(e.target.value)}>
             {lessons.map((l) => (
               <option key={l.id} value={l.id}>
-                {l.lessonCode}: {l.title}
+                {l.lessonCode}: {l.title} {l.homeworkStations ? '★ Có Phiếu BP5' : ''}
               </option>
             ))}
           </select>
@@ -199,11 +335,45 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
 
       <div className="rounded-2xl border border-teal-200 bg-white p-4 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-extrabold text-slate-900">Câu trắc nghiệm theo trạm (mỗi học sinh chỉ thấy bộ câu của trạm mình)</h3>
+          <h3 className="text-sm font-extrabold text-slate-900">
+            Câu trắc nghiệm theo trạm (mỗi học sinh / nhóm chỉ thấy bộ câu của trạm mình)
+          </h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              className={btn.small}
+              onClick={() => docxInputRef.current?.click()}
+            >
+              <FileUp className="h-4 w-4 text-emerald-700" /> Nhập câu hỏi từ Word (.docx)
+            </button>
+            <input
+              ref={docxInputRef}
+              type="file"
+              accept=".docx"
+              className="hidden"
+              onChange={(e) => {
+                void handleImportDocx(e.target.files?.[0]);
+                e.target.value = '';
+              }}
+            />
+          </div>
+        </div>
+
+        {/* Ô yêu cầu tùy chọn cho AI 1 */}
+        <div className="mt-3 flex flex-col gap-2 rounded-xl border border-amber-200 bg-amber-50/50 p-3 sm:flex-row">
+          <input
+            type="text"
+            className={`${inputCls} flex-1 bg-white`}
+            value={customAiPrompt}
+            onChange={(e) => setCustomAiPrompt(e.target.value)}
+            placeholder={`AI 1 — Nhập yêu cầu tạo câu hỏi riêng cho ${STATION_LABEL[tab]} (để trống = AI tự bám yêu cầu cần đạt)...`}
+          />
           <button type="button" className={btn.secondary} onClick={aiGenerate} disabled={aiBusy}>
-            <Sparkles className="h-4 w-4 text-amber-500" /> {aiBusy ? 'AI đang soạn…' : `AI tạo thêm 3 câu cho ${STATION_LABEL[tab]}`}
+            <Sparkles className="h-4 w-4 text-amber-500" />{' '}
+            {aiBusy ? 'AI đang soạn…' : `AI tạo thêm 3 câu cho ${STATION_LABEL[tab]}`}
           </button>
         </div>
+
         <div className="mt-3 flex flex-wrap gap-2" role="tablist">
           {STATIONS.map((s) => (
             <button
@@ -225,7 +395,12 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
             <div key={q.id} className={`rounded-xl border p-3 ${q.source === 'ai' ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200'}`}>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-extrabold text-slate-600">
-                  Câu {i + 1} {q.source === 'ai' && <span className="ml-1 rounded bg-amber-200 px-1.5 py-0.5 text-amber-900">AI tạo — cần duyệt</span>}
+                  Câu {i + 1}{' '}
+                  {q.source === 'ai' && (
+                    <span className="ml-1 rounded bg-amber-200 px-1.5 py-0.5 text-amber-900">
+                      AI tạo — cần duyệt
+                    </span>
+                  )}
                 </span>
                 <div className="flex gap-1">
                   {q.source === 'ai' && (
@@ -247,7 +422,7 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
                 className={`${inputCls} mt-2`}
                 rows={2}
                 value={q.text}
-                placeholder="Nội dung câu hỏi"
+                placeholder="Nội dung câu hỏi (hỗ trợ công thức KaTeX như $\frac{3}{10}$)"
                 onChange={(e) => updateQ(tab, q.id, { text: e.target.value })}
                 aria-label={`Nội dung câu ${i + 1}`}
               />
@@ -308,7 +483,7 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
               </button>
             </div>
           ))}
-          <button type="button" className={btn.small} onClick={() => setEssays((p) => [...p, { id: newId('e'), prompt: '', maxScore: 2 }])}>
+          <button type="button" className={btn.small} onClick={() => setEssays((p) => [...p, { id: newId('e'), prompt: '', maxScore: 5 }])}>
             <Plus className="h-3.5 w-3.5" /> Thêm câu tự luận
           </button>
         </div>

@@ -2,6 +2,8 @@ export type AiProvider = 'gemini' | 'agent-platform';
 
 export type StationTier = 'khoi-hanh' | 'tang-toc' | 'but-pha';
 
+export type AbilityTier = 'gioi' | 'kha' | 'tb';
+
 export type StudentLiveStatus =
   | 'working'
   | 'need-hint'
@@ -27,6 +29,17 @@ export interface Student {
   badges: string[];
   hintsUsed: number;
   completedExercises: number;
+  // Phân hóa theo nhóm hỗn hợp Giỏi – Khá – TB (ẩn nhãn nhạy cảm khi bật Chế độ Tivi)
+  abilityLevel?: AbilityTier;
+  mixedGroup?: string; // VD: "Nhóm 1", "Nhóm 2"...
+  isPeerMentor?: boolean; // HSG hỗ trợ & giải đáp vướng mắc trong nhóm
+  recentNote?: string; // Biểu hiện/lỗi sai gần đây dùng cho AI phân tích nhóm
+}
+
+export interface ClassroomRoster {
+  id: string;
+  name: string;
+  students: Student[];
 }
 
 export interface SituationItem {
@@ -40,6 +53,16 @@ export interface SituationItem {
   accentColor: string;
 }
 
+export interface StationLevelQuestion {
+  id: string;
+  level: 1 | 2 | 3; // 1 = BT trong SGK, 2 = Mở rộng mức 1, 3 = Mở rộng mức 2
+  label: string;
+  prompt: string;
+  hint?: string;
+  expectedAnswer: string;
+  peerSupportTip?: string; // Gợi ý cách HSG trong nhóm giải đáp vướng mắc cho bạn
+}
+
 export interface StationTask {
   station: StationTier;
   stationName: string;
@@ -49,6 +72,10 @@ export interface StationTask {
   expectedProduct: string;
   teacherGuidance: string;
   interactiveWidget: 'place-value-table' | 'symbol-compare' | 'number-line' | 'general';
+  // Phân hóa 3 mức độ ngay trong MỖI trạm (Câu 1 SGK, Câu 2 MR1, Câu 3 MR2) + ảnh SGK
+  sgkImageUrl?: string;
+  sgkImageCaption?: string;
+  leveledQuestions?: StationLevelQuestion[];
 }
 
 export interface Question {
@@ -61,6 +88,13 @@ export interface Question {
   explanation: string; // BẮT BUỘC — luôn giải thích đáp án rõ ràng cho HS lớp 5
   hint?: string;
   difficulty: 1 | 2 | 3;
+}
+
+export interface HomeworkEssaySpec {
+  id: string;
+  prompt: string;
+  maxScore: number;
+  suggestedAnswer?: string;
 }
 
 export interface SolutionPost {
@@ -96,6 +130,9 @@ export interface DifferentiatedLesson {
   coreRules: CoreRuleStep[];
   initialBoardPosts: SolutionPost[];
   practiceQuestions: Question[];
+  // Bộ phiếu BTVN phân hóa đầy đủ (Biện pháp 5) nạp sẵn khi Giao bài online
+  homeworkStations?: Record<StationTier, Question[]>;
+  homeworkEssays?: HomeworkEssaySpec[];
   passingScore: number; // 75%
   isApprovedByTeacher: boolean;
   updatedAt?: number; // mốc sửa gần nhất (ms) — dùng khi đồng bộ bài học giữa các máy
@@ -118,4 +155,83 @@ export interface LiveAiCopilotResponse {
   teacherNote: string;
   targetStation: StationTier | 'all';
   approved: boolean;
+}
+
+// ---------------- Kết quả làm việc theo nhóm từng Trạm trên lớp ----------------
+
+export type GroupLevelCheck = 'pending' | 'correct' | 'needs-fix';
+
+export interface GroupStationResult {
+  groupName: string;
+  station: StationTier;
+  q1Status: GroupLevelCheck;
+  q2Status: GroupLevelCheck;
+  q3Status: GroupLevelCheck;
+  summaryAnswer: string;
+  errorNote: string;
+  photoDataUrl?: string;
+  starsAwarded: number;
+}
+
+// ---------------- 6 Năng lực AI Sư phạm (Biện pháp 3 kết nối BP 1, 2, 4, 5) ----------------
+
+export interface AiGroupSuggestion {
+  mode: 'mixed-groups' | 'three-stations';
+  summary: string;
+  rationale: string;
+  assignments: {
+    studentCode: string;
+    studentId: string;
+    studentName: string;
+    recommendedStation: StationTier;
+    recommendedGroup: string;
+    isPeerMentor: boolean;
+    learningNeed: string;
+  }[];
+}
+
+export interface AiErrorCluster {
+  errorType: string;
+  affectedCount: number;
+  affectedLabels: string[];
+  evidence: string;
+  rootCause: string;
+}
+
+export interface AiErrorAndReviewReport {
+  summary: string;
+  errorClusters: AiErrorCluster[];
+  reviewTopics: {
+    topic: string;
+    priority: 'cao' | 'trung-binh' | 'mo-rong';
+    targetGroup: string;
+    suggestedAction: string;
+  }[];
+  stationAdjustments: string[];
+  teacherNote: string;
+}
+
+export interface AiStudentFeedbackSuggestion {
+  studentLabel: string;
+  strengths: string;
+  detectedErrors: string[];
+  tailoredExplanation: string;
+  encouragingFeedback: string;
+  nextStepTip: string;
+}
+
+export interface AiNextExerciseProposal {
+  focusSummary: string;
+  rationale: string;
+  stations: Record<
+    StationTier,
+    {
+      text: string;
+      options: string[];
+      correct: string;
+      explanation: string;
+      hint?: string;
+    }[]
+  >;
+  essays: { prompt: string; maxScore: number }[];
 }

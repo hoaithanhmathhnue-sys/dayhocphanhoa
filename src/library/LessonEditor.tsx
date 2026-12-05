@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
-import { ArrowLeft, ChevronDown, ImagePlus, Plus, Save, Trash2 } from 'lucide-react';
-import type { DifferentiatedLesson, Question, SituationItem, SolutionPost, StationTier } from '../types/education';
+import React, { useRef, useState } from 'react';
+import { ArrowLeft, ChevronDown, FileUp, ImagePlus, Plus, Save, Trash2 } from 'lucide-react';
+import type { DifferentiatedLesson, Question, SituationItem, SolutionPost, StationLevelQuestion, StationTier } from '../types/education';
 import { checkLesson, compressImage, finalizeLesson, genId } from '../services/lessonStore';
+import { importDocxQuestionsFile } from '../utils/docxLoader';
+import { resolveStationLeveledQuestions } from '../utils/classroomWorkflow';
 import { STATIONS, STATION_EMOJI, STATION_LABEL } from '../online/model';
 import { btn, inputCls } from '../online/ui';
 
@@ -42,13 +44,78 @@ export const LessonEditor: React.FC<Props> = ({ initial, isNew, onSave, onCancel
   const [qTab, setQTab] = useState<StationTier>('khoi-hanh');
   const [check, setCheck] = useState<{ errors: string[]; warnings: string[] } | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [docxInfo, setDocxInfo] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const docxRef = useRef<HTMLInputElement>(null);
 
   const set = <K extends keyof DifferentiatedLesson>(k: K, v: DifferentiatedLesson[K]) => setL((p) => ({ ...p, [k]: v }));
   const setItem = (i: number, p: Partial<SituationItem>) =>
     set('situationItems', l.situationItems.map((x, j) => (j === i ? { ...x, ...p } : x)));
   const setTask = (s: StationTier, p: Partial<DifferentiatedLesson['stationTasks'][StationTier]>) =>
     set('stationTasks', { ...l.stationTasks, [s]: { ...l.stationTasks[s], ...p } });
+  const setLevelQ = (s: StationTier, level: 1 | 2 | 3, patch: Partial<StationLevelQuestion>) => {
+    const current = resolveStationLeveledQuestions(l.stationTasks[s]);
+    const updated = current.map((q) => (q.level === level ? { ...q, ...patch } : q));
+    setTask(s, { leveledQuestions: updated });
+  };
+  const uploadStationSgkImage = async (s: StationTier, file?: File) => {
+    if (!file) return;
+    try {
+      const data = await compressImage(file, 900, 0.82);
+      if (data.length > 480_000) return setErr('Ảnh đề SGK quá lớn sau khi nén. Hãy chọn ảnh nhẹ hơn.');
+      setTask(s, { sgkImageUrl: data });
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    }
+  };
+  const handleImportDocx = async (file?: File) => {
+    if (!file) return;
+    setErr(null);
+    setDocxInfo(null);
+    try {
+      const parsed = await importDocxQuestionsFile(file);
+      const diff: 1 | 2 | 3 = qTab === 'khoi-hanh' ? 1 : qTab === 'tang-toc' ? 2 : 3;
+      const added: Question[] = [];
+      for (const q of parsed.questions) {
+        if (q.type === 'mc' && q.opts && q.opts.length >= 2) {
+          const ansIdx = typeof q.ans === 'number' && q.ans >= 0 && q.ans < q.opts.length ? q.ans : 0;
+          added.push({
+            id: genId('docx'),
+            station: qTab,
+            text: q.stem,
+            type: 'multiple-choice',
+            options: q.opts,
+            correctAnswer: q.opts[ansIdx],
+            explanation: q.exp || '',
+            difficulty: diff,
+          });
+        } else if (q.type === 'tf' && q.st && q.truth) {
+          q.st.forEach((stmt, si) => {
+            added.push({
+              id: genId('docx'),
+              station: qTab,
+              text: `${q.stem}\n${String.fromCharCode(97 + si)}) ${stmt}`,
+              type: 'true-false',
+              options: ['Đúng', 'Sai'],
+              correctAnswer: q.truth?.[si] ? 'Đúng' : 'Sai',
+              explanation: q.exp || '',
+              difficulty: diff,
+            });
+          });
+        }
+      }
+      if (added.length === 0) {
+        setErr('Không nhận diện được câu trắc nghiệm A/B/C/D trong file Word này.');
+        return;
+      }
+      set('practiceQuestions', [...l.practiceQuestions, ...added]);
+      setDocxInfo(
+        `✅ Đã nhập ${added.length} câu từ "${file.name}" (${parsed.stats.mathtype} MathType, ${parsed.stats.omml} OMML) vào ${STATION_LABEL[qTab]}.`,
+      );
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    }
+  };
   const setPost = (i: number, p: Partial<SolutionPost>) => set('initialBoardPosts', l.initialBoardPosts.map((x, j) => (j === i ? { ...x, ...p } : x)));
   const setQ = (id: string, p: Partial<Question>) => set('practiceQuestions', l.practiceQuestions.map((q) => (q.id === id ? { ...q, ...p } : q)));
 
@@ -180,18 +247,64 @@ export const LessonEditor: React.FC<Props> = ({ initial, isNew, onSave, onCancel
         )}
       </Section>
 
-      <Section title="3. Nhiệm vụ và gợi ý của ba trạm (Bước 3)">
+      <Section title="3. Nhiệm vụ 3 mức độ (SGK → MR1 → MR2), ảnh SGK & gợi ý của ba trạm (Bước 3)">
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
           {STATIONS.map((s) => {
             const t = l.stationTasks[s];
+            const leveled = resolveStationLeveledQuestions(t);
             return (
               <div key={s} className="space-y-2 rounded-xl border border-slate-200 p-3">
                 <p className="text-sm font-extrabold">
                   {STATION_EMOJI[s]} {STATION_LABEL[s]}
                 </p>
                 <input className={inputCls} placeholder="Phụ đề ngắn" value={t.subtitle} onChange={(e) => setTask(s, { subtitle: e.target.value })} />
-                <textarea className={inputCls} rows={3} placeholder="Nhiệm vụ của nhóm" value={t.corePrompt} onChange={(e) => setTask(s, { corePrompt: e.target.value })} aria-label={`Nhiệm vụ ${STATION_LABEL[s]}`} />
-                <textarea className={inputCls} rows={3} placeholder="Gợi ý mở từng bước (mỗi dòng một gợi ý, không lộ đáp án)" value={lines(t.progressiveHints)} onChange={(e) => setTask(s, { progressiveHints: e.target.value.split('\n') })} />
+                <textarea className={inputCls} rows={2} placeholder="Nhiệm vụ tổng quát của trạm" value={t.corePrompt} onChange={(e) => setTask(s, { corePrompt: e.target.value })} aria-label={`Nhiệm vụ ${STATION_LABEL[s]}`} />
+
+                {/* Ảnh bài tập SGK của Trạm */}
+                {t.sgkImageUrl ? (
+                  <div className="relative">
+                    <img src={t.sgkImageUrl} alt="" className="max-h-28 w-full rounded-lg border border-slate-200 bg-slate-50 object-contain" />
+                    <button
+                      type="button"
+                      className="absolute top-1 right-1 rounded bg-white/90 px-2 py-0.5 text-xs font-bold text-rose-700"
+                      onClick={() => setTask(s, { sgkImageUrl: undefined })}
+                    >
+                      Bỏ ảnh SGK
+                    </button>
+                  </div>
+                ) : (
+                  <label className={`${btn.small} w-full cursor-pointer`}>
+                    <ImagePlus className="h-3.5 w-3.5" /> Thêm ảnh đề bài SGK cho Trạm
+                    <input type="file" accept="image/*" className="hidden" onChange={(e) => void uploadStationSgkImage(s, e.target.files?.[0])} />
+                  </label>
+                )}
+
+                {/* 3 Câu hỏi phân hóa trong Trạm */}
+                <div className="space-y-2 border-t border-slate-100 pt-2">
+                  <p className="text-[11px] font-extrabold uppercase text-indigo-800">
+                    3 Câu hỏi phân hóa trong Trạm (SGK · MR1 · MR2):
+                  </p>
+                  {leveled.map((lq) => (
+                    <div key={lq.level} className="space-y-1 rounded-lg border border-indigo-100 bg-indigo-50/40 p-2">
+                      <span className="text-[11px] font-bold text-indigo-900">{lq.label}</span>
+                      <textarea
+                        className={`${inputCls} text-xs`}
+                        rows={2}
+                        placeholder={`Nội dung ${lq.label}`}
+                        value={lq.prompt}
+                        onChange={(e) => setLevelQ(s, lq.level, { prompt: e.target.value })}
+                      />
+                      <input
+                        className={`${inputCls} text-xs`}
+                        placeholder="Đáp án / hướng dẫn chữa bài"
+                        value={lq.expectedAnswer}
+                        onChange={(e) => setLevelQ(s, lq.level, { expectedAnswer: e.target.value })}
+                      />
+                    </div>
+                  ))}
+                </div>
+
+                <textarea className={inputCls} rows={2} placeholder="Gợi ý mở từng bước (mỗi dòng một gợi ý, không lộ đáp án)" value={lines(t.progressiveHints)} onChange={(e) => setTask(s, { progressiveHints: e.target.value.split('\n') })} />
                 <input className={inputCls} placeholder="Sản phẩm mong đợi" value={t.expectedProduct} onChange={(e) => setTask(s, { expectedProduct: e.target.value })} />
                 <input className={inputCls} placeholder="Lưu ý cho giáo viên" value={t.teacherGuidance} onChange={(e) => setTask(s, { teacherGuidance: e.target.value })} />
               </div>
@@ -248,13 +361,29 @@ export const LessonEditor: React.FC<Props> = ({ initial, isNew, onSave, onCancel
       </Section>
 
       <Section title="6. Câu luyện tập theo trạm (Bước 5 và giao bài về nhà)">
-        <div className="flex flex-wrap gap-2" role="tablist">
-          {STATIONS.map((s) => (
-            <button key={s} type="button" role="tab" aria-selected={qTab === s} onClick={() => setQTab(s)} className={`rounded-xl px-3 py-2 text-sm font-bold ${qTab === s ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
-              {STATION_EMOJI[s]} {STATION_LABEL[s]} ({l.practiceQuestions.filter((q) => q.station === s).length})
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-2" role="tablist">
+            {STATIONS.map((s) => (
+              <button key={s} type="button" role="tab" aria-selected={qTab === s} onClick={() => setQTab(s)} className={`rounded-xl px-3 py-2 text-sm font-bold ${qTab === s ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
+                {STATION_EMOJI[s]} {STATION_LABEL[s]} ({l.practiceQuestions.filter((q) => q.station === s).length})
+              </button>
+            ))}
+          </div>
+          <button type="button" className={btn.small} onClick={() => docxRef.current?.click()}>
+            <FileUp className="h-3.5 w-3.5 text-emerald-700" /> Nhập câu hỏi từ Word (.docx)
+          </button>
+          <input
+            ref={docxRef}
+            type="file"
+            accept=".docx"
+            className="hidden"
+            onChange={(e) => {
+              void handleImportDocx(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
         </div>
+        {docxInfo && <p className="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900">{docxInfo}</p>}
         {qs.map((q, i) => {
           const opts = [...(q.options ?? []), '', '', '', ''].slice(0, Math.max(4, q.options?.length ?? 0));
           return (

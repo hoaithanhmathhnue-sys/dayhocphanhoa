@@ -2,29 +2,42 @@ import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   BookCheck,
+  Brain,
   CheckCircle2,
   Compass,
   Lightbulb,
   Loader2,
   Maximize2,
+  MessageSquareHeart,
+  Plus,
   Rocket,
   RotateCcw,
+  SearchCheck,
   Sparkles,
+  Target,
   Trophy,
   Zap,
 } from 'lucide-react';
 import type {
+  AiErrorAndReviewReport,
+  AiNextExerciseProposal,
   AiProvider,
+  AiStudentFeedbackSuggestion,
   DifferentiatedLesson,
   LiveAiCopilotResponse,
+  Question,
   StationTier,
   Student,
 } from '../../types/education';
 import {
+  analyzeAnswersAndReviewNeedsAI,
   generateLiveCopilotPromptAI,
+  generatePersonalizedFeedbackAI,
   getFriendlyErrorMessage,
+  proposeNextExercisesAI,
 } from '../../services/geminiService';
 import { calculateQuizXP, STATION_META } from '../../utils/scoring';
+import { MathRichText } from '../MathRichText';
 import { SpotlightModal } from '../SpotlightModal';
 
 interface AdaptivePracticeTabProps {
@@ -37,6 +50,7 @@ interface AdaptivePracticeTabProps {
   onClearPrefilledIssue: () => void;
   onOpenApiModal: () => void;
   onRewardPracticeStudent: (studentId: string, starsEarned: number, xpEarned: number) => void;
+  onAppendPracticeQuestions: (questions: Question[]) => void;
 }
 
 export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
@@ -49,6 +63,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
   onClearPrefilledIssue,
   onOpenApiModal,
   onRewardPracticeStudent,
+  onAppendPracticeQuestions,
 }) => {
   // Khối 1: AI Ứng Biến Nóng (Live Classroom AI Co-pilot)
   const buildDefaultSituation = (l: DifferentiatedLesson) =>
@@ -75,6 +90,13 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
   const [openedQuizHints, setOpenedQuizHints] = useState<Record<string, boolean>>({});
   const [rewardedDone, setRewardedDone] = useState<boolean>(false);
 
+  // Khối 4: AI 3, 4, 5, 6 sau Luyện tập trên lớp
+  const [aiDiagBusy, setAiDiagBusy] = useState<'review' | 'feedback' | 'next' | null>(null);
+  const [aiDiagErr, setAiDiagErr] = useState<string | null>(null);
+  const [aiReviewReport, setAiReviewReport] = useState<AiErrorAndReviewReport | null>(null);
+  const [aiFeedback, setAiFeedback] = useState<AiStudentFeedbackSuggestion | null>(null);
+  const [aiNextProposal, setAiNextProposal] = useState<AiNextExerciseProposal | null>(null);
+
   useEffect(() => {
     if (prefilledIssue) {
       setScenarioType('misconception');
@@ -88,6 +110,9 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
     setRevealedRulesCount(1);
     setCopilotResult(null);
     setCopilotError(null);
+    setAiReviewReport(null);
+    setAiFeedback(null);
+    setAiNextProposal(null);
     if (!prefilledIssue) {
       setSituationText(buildDefaultSituation(lesson));
     }
@@ -158,6 +183,120 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
         hintsUsed: Object.values(openedQuizHints).filter(Boolean).length,
       })
     : 0;
+
+  const wrongInCurrentTurn = stationQuestions
+    .filter((q) => selectedAnswers[q.id] && selectedAnswers[q.id] !== q.correctAnswer)
+    .map((q) => ({
+      question: q.text,
+      chosen: selectedAnswers[q.id],
+      correct: q.correctAnswer,
+    }));
+
+  const activeStudentObj = students.find((s) => s.id === activeStudentId);
+
+  const handleAiAnalyzePractice = async () => {
+    if (!hasApiKey) return onOpenApiModal();
+    setAiDiagBusy('review');
+    setAiDiagErr(null);
+    try {
+      const wrongDetails =
+        wrongInCurrentTurn.length > 0
+          ? wrongInCurrentTurn.map(
+              (w) => `Câu "${w.question}": HS chọn "${w.chosen}" (đáp án đúng: "${w.correct}")`,
+            )
+          : ['Lượt làm bài hiện tại đúng 100% — đề xuất nội dung mở rộng củng cố sâu'];
+      const report = await analyzeAnswersAndReviewNeedsAI({
+        contextTitle: `Kết quả luyện tập trên lớp tại ${STATION_META[practiceStation].name}`,
+        lessonTitle: `${lesson.lessonCode}: ${lesson.title}`,
+        items: [
+          {
+            code: 'HS01',
+            realLabel: activeStudentObj?.name || `Đại diện ${STATION_META[practiceStation].name}`,
+            station: practiceStation,
+            scorePercent,
+            wrongDetails,
+          },
+        ],
+      });
+      setAiReviewReport(report);
+    } catch (e) {
+      setAiDiagErr(getFriendlyErrorMessage(e, provider));
+    } finally {
+      setAiDiagBusy(null);
+    }
+  };
+
+  const handleAiFeedbackPractice = async () => {
+    if (!hasApiKey) return onOpenApiModal();
+    setAiDiagBusy('feedback');
+    setAiDiagErr(null);
+    try {
+      const fb = await generatePersonalizedFeedbackAI({
+        lessonTitle: `${lesson.lessonCode}: ${lesson.title}`,
+        studentCode: 'HS01',
+        realLabel: activeStudentObj?.name || `Đại diện ${STATION_META[practiceStation].name}`,
+        station: practiceStation,
+        scorePercent,
+        wrongQuestions: wrongInCurrentTurn,
+      });
+      setAiFeedback(fb);
+    } catch (e) {
+      setAiDiagErr(getFriendlyErrorMessage(e, provider));
+    } finally {
+      setAiDiagBusy(null);
+    }
+  };
+
+  const handleAiProposeNext = async () => {
+    if (!hasApiKey) return onOpenApiModal();
+    setAiDiagBusy('next');
+    setAiDiagErr(null);
+    try {
+      const errSummary =
+        wrongInCurrentTurn.length > 0
+          ? wrongInCurrentTurn.map((w) => `Nhầm "${w.chosen}" thay vì "${w.correct}" ở câu "${w.question}"`).join('; ')
+          : `Đạt ${scorePercent}% ở ${STATION_META[practiceStation].name}, cần bài tập tiếp nối nâng tầm tư duy.`;
+      const reviewTopics = aiReviewReport?.reviewTopics.map((t) => t.topic) ?? [
+        `Củng cố ${lesson.title} theo kết quả ${STATION_META[practiceStation].name}`,
+      ];
+      const nextProp = await proposeNextExercisesAI({
+        lessonTitle: `${lesson.lessonCode}: ${lesson.title}`,
+        objectives: lesson.objectives,
+        errorSummary: errSummary,
+        reviewTopics,
+      });
+      setAiNextProposal(nextProp);
+    } catch (e) {
+      setAiDiagErr(getFriendlyErrorMessage(e, provider));
+    } finally {
+      setAiDiagBusy(null);
+    }
+  };
+
+  const handleAdoptNextExercises = () => {
+    if (!aiNextProposal) return;
+    const toAdd: Question[] = [];
+    (['khoi-hanh', 'tang-toc', 'but-pha'] as StationTier[]).forEach((st) => {
+      const diff: 1 | 2 | 3 = st === 'khoi-hanh' ? 1 : st === 'tang-toc' ? 2 : 3;
+      for (const q of aiNextProposal.stations[st]) {
+        toAdd.push({
+          id: `ai-next-${st}-${Date.now()}-${toAdd.length}`,
+          station: st,
+          text: q.text,
+          type: 'multiple-choice',
+          options: q.options,
+          correctAnswer: q.correct,
+          explanation: q.explanation,
+          hint: q.hint,
+          difficulty: diff,
+        });
+      }
+    });
+    if (toAdd.length > 0) {
+      onAppendPracticeQuestions(toAdd);
+      setAiNextProposal(null);
+    }
+  };
 
   return (
     <div className="space-y-7 animate-fade-slide">
@@ -255,7 +394,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
           </div>
         )}
 
-        {/* Kết quả AI Ứng biến nóng (Cho phép GV sửa & bấm chiếu toàn màn hình Tivi) */}
+        {/* Kết quả AI Ứng biến nóng */}
         {copilotResult && (
           <div className="mt-4 rounded-2xl border-2 border-teal-400 bg-teal-50/50 p-4 md:p-5 animate-fade-slide">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -361,7 +500,6 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
             </p>
           </div>
 
-          {/* Chọn học sinh đại diện đang lên bảng để cộng Sao & XP tự động */}
           <div className="flex flex-wrap items-center gap-2">
             <select
               aria-label="Chọn học sinh lên bảng làm bài"
@@ -372,7 +510,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
               <option value="">-- Chọn HS lên bảng nhận Sao (Tuỳ chọn) --</option>
               {stationStudents.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.avatar} {s.name} ({s.groupTable})
+                  {s.avatar} {s.name} ({s.mixedGroup || s.groupTable})
                 </option>
               ))}
             </select>
@@ -438,9 +576,9 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
                 className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 md:p-5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <p className="text-base font-extrabold text-slate-900 md:text-lg">
-                    Câu {idx + 1}: {q.text}
-                  </p>
+                  <div className="text-base font-extrabold text-slate-900 md:text-lg">
+                    <MathRichText content={`Câu ${idx + 1}: ${q.text}`} />
+                  </div>
                   {q.hint && !isRevealed && (
                     <button
                       type="button"
@@ -455,9 +593,9 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
                 </div>
 
                 {hintShown && !isRevealed && q.hint && (
-                  <p className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-950">
-                    💡 {q.hint}
-                  </p>
+                  <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-950">
+                    <MathRichText content={`💡 ${q.hint}`} />
+                  </div>
                 )}
 
                 <div className="mt-3.5 grid grid-cols-1 gap-2.5 md:grid-cols-2">
@@ -489,13 +627,12 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
                         }
                         className={`flex min-h-[50px] items-center justify-between rounded-xl border-2 px-4 py-3 text-left text-sm font-bold transition md:text-base ${btnStyle}`}
                       >
-                        <span>
-                          <strong className="mr-2 text-teal-700">
+                        <span className="flex items-start gap-2">
+                          <strong className="text-teal-700">
                             {String.fromCharCode(65 + optIdx)}.
                           </strong>
-                          {opt}
+                          <MathRichText content={opt} />
                         </span>
-                        {/* Luôn hiển thị cả biểu tượng ✓ / ✗ chuẩn Accessibility */}
                         {isRevealed && isCorrectOpt && (
                           <span aria-label="Đáp án đúng" className="text-lg font-extrabold text-emerald-700">
                             ✓
@@ -527,7 +664,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
                         ? '✅ Chính xác! Giỏi lắm!'
                         : '💡 Cùng xem lại cách suy luận đúng nhé:'}
                     </strong>
-                    <p className="mt-1 leading-relaxed">{q.explanation}</p>
+                    <MathRichText content={q.explanation} className="mt-1 leading-relaxed" />
                   </div>
                 )}
               </div>
@@ -578,11 +715,133 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
             )}
             {rewardedDone && (
               <span className="rounded-xl bg-emerald-200 px-4 py-2 text-xs font-extrabold text-emerald-950">
-                ✓ Đã cộng Sao vào bảng lớp 5A!
+                ✓ Đã cộng Sao vào bảng lớp!
               </span>
             )}
           </div>
         )}
+
+        {/* PHẦN 4: TRUNG TÂM AI 3, 4, 5, 6 PHÂN TÍCH KẾT QUẢ & ĐỀ XUẤT BÀI TẬP TIẾP THEO */}
+        <div className="mt-6 rounded-2xl border-2 border-indigo-200 bg-indigo-50/40 p-4 md:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white">
+                <Brain className="h-5 w-5" />
+              </span>
+              <div>
+                <h4 className="text-sm font-extrabold text-indigo-950 md:text-base">
+                  Trợ lý AI Đánh giá kết quả, Phản hồi cá nhân hóa & Đề xuất bài tiếp theo (AI 3 · 4 · 5 · 6)
+                </h4>
+                <p className="text-xs text-slate-600">
+                  Dựa trên các câu HS vừa trả lời (đúng {correctCount}/{answeredCount || stationQuestions.length} câu tại {STATION_META[practiceStation].name})
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={Boolean(aiDiagBusy)}
+              onClick={() => void handleAiAnalyzePractice()}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rose-300 bg-white px-3.5 py-2 text-xs font-extrabold text-rose-900 hover:bg-rose-50 disabled:opacity-60"
+            >
+              {aiDiagBusy === 'review' ? <Loader2 className="h-4 w-4 animate-spin" /> : <SearchCheck className="h-4 w-4 text-rose-600" />}
+              AI 3 & 4: Nhận diện lỗi sai & Nội dung cần ôn
+            </button>
+
+            <button
+              type="button"
+              disabled={Boolean(aiDiagBusy)}
+              onClick={() => void handleAiFeedbackPractice()}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3.5 py-2 text-xs font-extrabold text-emerald-900 hover:bg-emerald-50 disabled:opacity-60"
+            >
+              {aiDiagBusy === 'feedback' ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageSquareHeart className="h-4 w-4 text-emerald-600" />}
+              AI 5: Đề xuất giải thích & Phản hồi đúng lỗi HS
+            </button>
+
+            <button
+              type="button"
+              disabled={Boolean(aiDiagBusy)}
+              onClick={() => void handleAiProposeNext()}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-extrabold text-white hover:bg-indigo-700 disabled:opacity-60"
+            >
+              {aiDiagBusy === 'next' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Target className="h-4 w-4" />}
+              AI 6: Đề xuất bộ bài tập tiếp theo theo kết quả
+            </button>
+          </div>
+
+          {aiDiagErr && (
+            <div role="alert" className="mt-3 flex items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs font-semibold text-rose-900">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600" />
+              <span>{aiDiagErr}</span>
+            </div>
+          )}
+
+          {aiReviewReport && (
+            <div className="mt-3 space-y-2 rounded-xl border border-teal-300 bg-white p-4 text-xs animate-fade-slide">
+              <p className="font-extrabold text-teal-900">🔍 AI 3 & 4 — Nhận diện lỗi & Nội dung cần ôn tập:</p>
+              <p className="text-slate-800">{aiReviewReport.summary}</p>
+              {aiReviewReport.errorClusters.map((c, i) => (
+                <p key={i} className="rounded-lg bg-rose-50 px-2.5 py-1.5 text-rose-950">
+                  <strong>• {c.errorType}:</strong> {c.rootCause}
+                </p>
+              ))}
+              {aiReviewReport.reviewTopics.map((t, i) => (
+                <p key={i} className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-amber-950">
+                  <strong>📌 Cần ôn ({t.topic}):</strong> {t.suggestedAction}
+                </p>
+              ))}
+            </div>
+          )}
+
+          {aiFeedback && (
+            <div className="mt-3 space-y-1.5 rounded-xl border border-emerald-300 bg-white p-4 text-xs animate-fade-slide">
+              <p className="font-extrabold text-emerald-900">💬 AI 5 — Giải thích & Phản hồi cá nhân hóa ({aiFeedback.studentLabel}):</p>
+              <p className="text-slate-700"><strong>Điểm tốt:</strong> {aiFeedback.strengths}</p>
+              {aiFeedback.tailoredExplanation && (
+                <p className="rounded-lg bg-teal-50 p-2.5 text-slate-900">
+                  <strong>Giải thích sát lỗi:</strong> {aiFeedback.tailoredExplanation}
+                </p>
+              )}
+              <p className="font-semibold text-emerald-950">
+                <strong>Lời nhận xét gợi ý:</strong> {aiFeedback.encouragingFeedback}
+              </p>
+            </div>
+          )}
+
+          {aiNextProposal && (
+            <div className="mt-3 space-y-2.5 rounded-xl border-2 border-indigo-300 bg-white p-4 text-xs animate-fade-slide">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-extrabold text-indigo-950">
+                  🚀 AI 6 — Đề xuất bài tập tiếp theo: {aiNextProposal.focusSummary}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleAdoptNextExercises}
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-emerald-700"
+                >
+                  <Plus className="h-3.5 w-3.5" /> Duyệt & Nạp ngay vào Đấu trường luyện tập
+                </button>
+              </div>
+              <p className="text-slate-600">{aiNextProposal.rationale}</p>
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
+                {(['khoi-hanh', 'tang-toc', 'but-pha'] as StationTier[]).map((st) => (
+                  <div key={st} className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+                    <p className="font-extrabold text-slate-800">
+                      {STATION_META[st].emoji} {STATION_META[st].name} ({aiNextProposal.stations[st].length} câu)
+                    </p>
+                    <ul className="mt-1 space-y-1 text-[11px] text-slate-700">
+                      {aiNextProposal.stations[st].map((q, idx) => (
+                        <li key={idx}>• {q.text}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
       </section>
 
       {/* Chiếu câu hỏi AI Ứng biến nóng toàn màn hình Tivi */}

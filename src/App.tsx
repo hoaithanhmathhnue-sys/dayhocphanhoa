@@ -10,7 +10,10 @@ import {
 } from 'lucide-react';
 import type {
   AiProvider,
+  ClassroomRoster,
   DifferentiatedLesson,
+  GroupStationResult,
+  Question,
   SolutionPost,
   StationTier,
   Student,
@@ -25,11 +28,17 @@ import {
   saveCustomLessons,
 } from './services/lessonStore';
 import { setModelFallbackListener } from './services/geminiService';
+import {
+  createEmptyGroupResult,
+  loadClassrooms,
+  saveClassrooms,
+} from './utils/classroomWorkflow';
 import { STATUS_META } from './utils/scoring';
 import { Header } from './components/Header';
 import { AuthorCredit } from './components/Author';
 import { ApiKeyModal } from './components/ApiKeyModal';
 import { VisitCounter } from './components/VisitCounter';
+import { AiCapabilitiesBanner } from './components/AiCapabilitiesBanner';
 import { ClassStationTab } from './components/tabs/ClassStationTab';
 import { AiLessonStudioTab } from './components/tabs/AiLessonStudioTab';
 import { LiveActivityTab } from './components/tabs/LiveActivityTab';
@@ -37,8 +46,6 @@ import { SolutionBoardTab } from './components/tabs/SolutionBoardTab';
 import { AdaptivePracticeTab } from './components/tabs/AdaptivePracticeTab';
 
 type StepTabId = 'step-1' | 'step-2' | 'step-3' | 'step-4' | 'step-5';
-
-const STUDENTS_STORAGE_KEY = 'mathdiff5_students_v1';
 
 const AVATARS = ['🐼', '🐰', '🐻', '🐱', '🐶', '🐨', '🦊', '🐹', '🐯', '🐸', '🦁', '🦄', '🐵', '🐥', '🐧', '🦉', '🐬'];
 
@@ -63,9 +70,8 @@ export const App: React.FC = () => {
   // Chế độ trình chiếu Màn hình tương tác / Tivi lớp học
   const [tvMode, setTvMode] = useState<boolean>(false);
 
-  // Tab hiện tại (Mặc định mở Bước 3 để thấy ngay Bài 21: 3 Cây cầu & Live Dashboard)
+  // Tab hiện tại (Mặc định mở Bước 3 để thấy ngay Tình huống & Tiến trình Chạy Trạm)
   const [activeTab, setActiveTab] = useState<StepTabId>(() => {
-    // Thư viện bài học có thể yêu cầu mở thẳng một bước (ví dụ Xưởng AI soạn bài)
     const t = localStorage.getItem(OPEN_TAB_KEY);
     localStorage.removeItem(OPEN_TAB_KEY);
     return t === 'step-1' || t === 'step-2' || t === 'step-3' || t === 'step-4' || t === 'step-5' ? t : 'step-3';
@@ -85,23 +91,43 @@ export const App: React.FC = () => {
     localStorage.setItem(ACTIVE_LESSON_KEY, activeLessonId);
   }, [activeLessonId]);
 
-  // Danh sách học sinh lớp 5A
-  const [students, setStudents] = useState<Student[]>(() => {
-    try {
-      const saved = localStorage.getItem(STUDENTS_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as Student[];
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {
-      // Ignore storage error
-    }
-    return INITIAL_STUDENTS_5A;
-  });
+  // Quản lý nhiều lớp học (tương thích ngược với mathdiff5_students_v1)
+  const [classroomState, setClassroomState] = useState<{
+    classrooms: ClassroomRoster[];
+    activeClassId: string;
+  }>(() => loadClassrooms(INITIAL_STUDENTS_5A));
+
+  const classrooms = classroomState.classrooms;
+  const activeClassId = classroomState.activeClassId;
+  const activeClassroom =
+    classrooms.find((c) => c.id === activeClassId) ?? classrooms[0];
+  const students = activeClassroom?.students ?? [];
+
+  const updateActiveStudents = useCallback(
+    (updater: (prev: Student[]) => Student[]) => {
+      setClassroomState((prev) => ({
+        ...prev,
+        classrooms: prev.classrooms.map((c) =>
+          c.id === prev.activeClassId ? { ...c, students: updater(c.students) } : c,
+        ),
+      }));
+    },
+    [],
+  );
+
+  // Lưu nhiều lớp xuống localStorage (và đồng bộ lớp đang chọn vào mathdiff5_students_v1)
+  useEffect(() => {
+    saveClassrooms(classroomState.classrooms, classroomState.activeClassId);
+  }, [classroomState]);
 
   // Bức tường Padlet lưu theo từng bài học
   const [boardPostsByLesson, setBoardPostsByLesson] = useState<
     Record<string, SolutionPost[]>
+  >({});
+
+  // Kết quả làm việc của các nhóm hỗn hợp theo từng Trạm của mỗi bài học
+  const [groupResultsByLesson, setGroupResultsByLesson] = useState<
+    Record<string, Record<string, GroupStationResult>>
   >({});
 
   // Chuyển tiếp tình huống HS gặp khó khăn từ Live Dashboard sang Bước 5 AI Ứng biến nóng
@@ -131,15 +157,6 @@ export const App: React.FC = () => {
     return () => setModelFallbackListener(null);
   }, []);
 
-  // Lưu học sinh xuống localStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem(STUDENTS_STORAGE_KEY, JSON.stringify(students));
-    } catch {
-      // Ignore quota errors
-    }
-  }, [students]);
-
   // Lưu các bài học AI tự tạo xuống localStorage
   useEffect(() => {
     try {
@@ -157,20 +174,88 @@ export const App: React.FC = () => {
   const currentBoardPosts =
     boardPostsByLesson[activeLesson.id] ?? activeLesson.initialBoardPosts;
 
-  // Các hàm điều phối Lớp học & Học sinh
-  const handleMoveStudentStation = useCallback(
-    (studentId: string, newStation: StationTier) => {
-      setStudents((prev) =>
-        prev.map((s) => (s.id === studentId ? { ...s, station: newStation } : s)),
-      );
-      showToast('🔄 Đã điều chuyển Trạm linh hoạt cho học sinh!');
+  const currentGroupResults = groupResultsByLesson[activeLesson.id] ?? {};
+
+  // Quản lý nhiều lớp trên Bước 1
+  const handleSelectClass = useCallback(
+    (classId: string) => {
+      setClassroomState((prev) => ({ ...prev, activeClassId: classId }));
+      const target = classrooms.find((c) => c.id === classId);
+      if (target) showToast(`📚 Đã chuyển sang ${target.name}!`);
+    },
+    [classrooms, showToast],
+  );
+
+  const handleCreateClass = useCallback(
+    (name: string) => {
+      const newId = `lop-${Date.now().toString(36)}`;
+      setClassroomState((prev) => ({
+        classrooms: [...prev.classrooms, { id: newId, name, students: [] }],
+        activeClassId: newId,
+      }));
+      showToast(`✅ Đã tạo lớp mới "${name}"! Hãy nhập danh sách học sinh.`);
     },
     [showToast],
   );
 
+  const handleDeleteClass = useCallback(
+    (classId: string) => {
+      setClassroomState((prev) => {
+        if (prev.classrooms.length <= 1) return prev;
+        const nextList = prev.classrooms.filter((c) => c.id !== classId);
+        const nextActive =
+          prev.activeClassId === classId ? nextList[0].id : prev.activeClassId;
+        return { classrooms: nextList, activeClassId: nextActive };
+      });
+      showToast('🗑️ Đã xóa lớp học.');
+    },
+    [showToast],
+  );
+
+  // Các hàm điều phối Lớp học & Học sinh
+  const handleMoveStudentStation = useCallback(
+    (studentId: string, newStation: StationTier) => {
+      updateActiveStudents((prev) =>
+        prev.map((s) => (s.id === studentId ? { ...s, station: newStation } : s)),
+      );
+      showToast('🔄 Đã điều chuyển Trạm linh hoạt cho học sinh!');
+    },
+    [updateActiveStudents, showToast],
+  );
+
+  const handleUpdateStudent = useCallback(
+    (studentId: string, patch: Partial<Student>) => {
+      updateActiveStudents((prev) =>
+        prev.map((s) => (s.id === studentId ? { ...s, ...patch } : s)),
+      );
+    },
+    [updateActiveStudents],
+  );
+
+  const handleDeleteStudent = useCallback(
+    (studentId: string) => {
+      updateActiveStudents((prev) => prev.filter((s) => s.id !== studentId));
+      showToast('🗑️ Đã xóa học sinh khỏi lớp.');
+    },
+    [updateActiveStudents, showToast],
+  );
+
+  const handleClearAllStudents = useCallback(() => {
+    updateActiveStudents(() => []);
+    showToast('🧹 Đã xóa toàn bộ học sinh lớp hiện tại — sẵn sàng nạp danh sách mới!');
+  }, [updateActiveStudents, showToast]);
+
+  const handleReplaceAllStudents = useCallback(
+    (nextStudents: Student[], msg?: string) => {
+      updateActiveStudents(() => nextStudents);
+      if (msg) showToast(msg);
+    },
+    [updateActiveStudents, showToast],
+  );
+
   const handleAwardBadge = useCallback(
     (studentId: string, badgeId: string, points: number) => {
-      setStudents((prev) =>
+      updateActiveStudents((prev) =>
         prev.map((s) =>
           s.id === studentId
             ? {
@@ -184,12 +269,12 @@ export const App: React.FC = () => {
       );
       showToast(`🌟 Đã thưởng +${points} Sao khích lệ!`);
     },
-    [showToast],
+    [updateActiveStudents, showToast],
   );
 
   const handleAwardStationBonus = useCallback(
     (station: StationTier, points: number) => {
-      setStudents((prev) =>
+      updateActiveStudents((prev) =>
         prev.map((s) =>
           s.station === station
             ? { ...s, stars: s.stars + points, xp: s.xp + points * 10 }
@@ -198,17 +283,31 @@ export const App: React.FC = () => {
       );
       showToast(`🎉 Đã thưởng +${points} Sao cho toàn bộ thành viên trong Trạm!`);
     },
-    [showToast],
+    [updateActiveStudents, showToast],
+  );
+
+  const handleAwardGroupStars = useCallback(
+    (groupName: string, points: number) => {
+      updateActiveStudents((prev) =>
+        prev.map((s) =>
+          s.mixedGroup === groupName || (!s.mixedGroup && s.groupTable === groupName)
+            ? { ...s, stars: s.stars + points, xp: s.xp + points * 10 }
+            : s,
+        ),
+      );
+      showToast(`🌟 Đã thưởng +${points} Sao cho toàn bộ thành viên ${groupName}!`);
+    },
+    [updateActiveStudents, showToast],
   );
 
   const handleAddBulkStudents = useCallback(
-    (names: string[], defaultStation: StationTier) => {
-      const added: Student[] = names.map((name, idx) => ({
+    (entries: { name: string; station?: StationTier }[], defaultStation: StationTier) => {
+      const added: Student[] = entries.map((entry, idx) => ({
         id: `hs-custom-${Date.now()}-${idx}`,
-        name,
+        name: entry.name,
         avatar: AVATARS[idx % AVATARS.length],
         groupTable: `Tổ ${(idx % 4) + 1}`,
-        station: defaultStation,
+        station: entry.station ?? defaultStation,
         status: 'working',
         stars: 5,
         xp: 50,
@@ -216,37 +315,40 @@ export const App: React.FC = () => {
         hintsUsed: 0,
         completedExercises: 0,
       }));
-      setStudents((prev) => [...prev, ...added]);
-      showToast(`✅ Đã thêm ${added.length} học sinh vào lớp học!`);
+      updateActiveStudents((prev) => [...prev, ...added]);
+      showToast(`✅ Đã thêm ${added.length} học sinh vào ${activeClassroom?.name || 'lớp học'}!`);
     },
-    [showToast],
+    [updateActiveStudents, activeClassroom?.name, showToast],
   );
 
-  const handleCycleStudentStatus = useCallback((studentId: string) => {
-    setStudents((prev) =>
-      prev.map((s) => {
-        if (s.id !== studentId) return s;
-        const nextStatus = STATUS_META[s.status].next;
-        return {
-          ...s,
-          status: nextStatus,
-          stars: nextStatus === 'completed' ? s.stars + 1 : s.stars,
-        };
-      }),
-    );
-  }, []);
+  const handleCycleStudentStatus = useCallback(
+    (studentId: string) => {
+      updateActiveStudents((prev) =>
+        prev.map((s) => {
+          if (s.id !== studentId) return s;
+          const nextStatus = STATUS_META[s.status].next;
+          return {
+            ...s,
+            status: nextStatus,
+            stars: nextStatus === 'completed' ? s.stars + 1 : s.stars,
+          };
+        }),
+      );
+    },
+    [updateActiveStudents],
+  );
 
   const handleSetStationStatusAll = useCallback(
     (station: StationTier, status: StudentLiveStatus) => {
-      setStudents((prev) =>
+      updateActiveStudents((prev) =>
         prev.map((s) => (s.station === station ? { ...s, status } : s)),
       );
       showToast('✅ Đã cập nhật tiến độ cho toàn bộ Trạm!');
     },
-    [showToast],
+    [updateActiveStudents, showToast],
   );
 
-  // Các hàm cập nhật Bài học & Bức tường Padlet
+  // Các hàm cập nhật Bài học, Kết quả Nhóm & Bức tường Padlet
   const handleAddGeneratedLesson = (newLesson: DifferentiatedLesson) => {
     setLessons((prev) => [{ ...newLesson, updatedAt: Date.now() }, ...prev]);
     setActiveLessonId(newLesson.id);
@@ -259,10 +361,37 @@ export const App: React.FC = () => {
     );
   };
 
+  const handleAppendPracticeQuestions = (newQuestions: Question[]) => {
+    handleUpdateActiveLesson({
+      ...activeLesson,
+      practiceQuestions: [...activeLesson.practiceQuestions, ...newQuestions],
+    });
+    showToast(`🚀 Đã nạp thêm ${newQuestions.length} câu hỏi tiếp nối của AI vào Đấu trường luyện tập!`);
+  };
+
   const handleApproveAndLaunch = () => {
     handleUpdateActiveLesson({ ...activeLesson, isApprovedByTeacher: true });
     setActiveTab('step-3');
     showToast('✅ Đã phê duyệt và chiếu nhiệm vụ 3 Trạm lên Màn hình Tivi!');
+  };
+
+  const handleUpdateGroupResult = (
+    station: StationTier,
+    groupName: string,
+    patch: Partial<GroupStationResult>,
+  ) => {
+    const key = `${station}::${groupName}`;
+    setGroupResultsByLesson((prev) => {
+      const lessonMap = prev[activeLesson.id] ?? {};
+      const existing = lessonMap[key] ?? createEmptyGroupResult(groupName, station);
+      return {
+        ...prev,
+        [activeLesson.id]: {
+          ...lessonMap,
+          [key]: { ...existing, ...patch },
+        },
+      };
+    });
   };
 
   const handleAddPost = (post: SolutionPost) => {
@@ -290,7 +419,7 @@ export const App: React.FC = () => {
     starsEarned: number,
     xpEarned: number,
   ) => {
-    setStudents((prev) =>
+    updateActiveStudents((prev) =>
       prev.map((s) =>
         s.id === studentId
           ? {
@@ -316,36 +445,36 @@ export const App: React.FC = () => {
     {
       id: 'step-1',
       stepNum: 'Bước 1',
-      label: 'Lớp & Phân Trạm',
-      sub: 'ClassDojo không nhãn',
+      label: 'Lớp & Phân Nhóm',
+      sub: 'Nhóm hỗn hợp + AI 2',
       icon: <Users className="h-4 w-4" />,
     },
     {
       id: 'step-2',
       stepNum: 'Bước 2',
       label: 'Xưởng AI Soạn Bài',
-      sub: 'Gemini + GV duyệt',
+      sub: 'AI 1 tạo câu + Word',
       icon: <Wand2 className="h-4 w-4" />,
     },
     {
       id: 'step-3',
       stepNum: 'Bước 3',
-      label: 'Giao Bài & Live',
-      sub: 'Nearpod + Quizizz',
+      label: 'Chạy Trạm & Nhóm',
+      sub: '3 mức + Show nhóm',
       icon: <Activity className="h-4 w-4" />,
     },
     {
       id: 'step-4',
       stepNum: 'Bước 4',
       label: 'Đa Cách Giải',
-      sub: 'Bảng ghim Padlet',
+      sub: 'Bảng ghim + AI hỏi',
       icon: <MessagesSquare className="h-4 w-4" />,
     },
     {
       id: 'step-5',
       stepNum: 'Bước 5',
       label: 'AI Ứng Biến & Quiz',
-      sub: 'Củng cố & Vận dụng',
+      sub: 'AI 3·4·5·6 + Luyện tập',
       icon: <Zap className="h-4 w-4" />,
     },
   ];
@@ -356,7 +485,7 @@ export const App: React.FC = () => {
         tvMode ? 'tv-mode-active' : ''
       }`}
     >
-      {/* Banner cảnh báo vàng tự động chuyển model khi quá tải (tự ẩn ngay khi hoàn tất) */}
+      {/* Banner cảnh báo vàng tự động chuyển model khi quá tải */}
       {fallbackNotice && (
         <div
           role="status"
@@ -394,10 +523,19 @@ export const App: React.FC = () => {
         onOpenApiModal={() => setIsApiModalOpen(true)}
       />
 
+      {/* Trung tâm 6 Năng lực AI Sư phạm (tự ẩn khi bật Chế độ Tivi) */}
+      {!tvMode && (
+        <AiCapabilitiesBanner
+          onJumpToTab={(t) => setActiveTab(t)}
+          hasApiKey={hasApiKey}
+          onOpenApiModal={() => setIsApiModalOpen(true)}
+        />
+      )}
+
       {/* Thanh Điều hướng 5 Bước chuẩn Biện pháp 3 */}
       <nav
         aria-label="Quy trình 5 bước tổ chức dạy học phân hóa"
-        className="mx-auto mt-4 max-w-7xl px-4 md:px-6"
+        className="mx-auto mt-3 max-w-7xl px-4 md:px-6"
       >
         <div className="grid grid-cols-2 gap-2 rounded-2xl border border-teal-200/80 bg-white p-2 shadow-xs sm:grid-cols-5">
           {stepTabs.map((tab) => {
@@ -440,14 +578,28 @@ export const App: React.FC = () => {
       <main className="mx-auto max-w-7xl px-4 py-6 md:px-6">
         {activeTab === 'step-1' && (
           <ClassStationTab
+            classrooms={classrooms}
+            activeClassId={activeClassId}
+            classroomName={activeClassroom?.name || 'Lớp 5A'}
             students={students}
+            lessonTitle={`${activeLesson.lessonCode}: ${activeLesson.title}`}
             tvMode={tvMode}
+            hasApiKey={hasApiKey}
+            provider={provider}
+            onOpenApiModal={() => setIsApiModalOpen(true)}
+            onSelectClass={handleSelectClass}
+            onCreateClass={handleCreateClass}
+            onDeleteClass={handleDeleteClass}
             onMoveStudentStation={handleMoveStudentStation}
+            onUpdateStudent={handleUpdateStudent}
+            onDeleteStudent={handleDeleteStudent}
+            onClearAllStudents={handleClearAllStudents}
+            onReplaceAllStudents={handleReplaceAllStudents}
             onAwardBadge={handleAwardBadge}
             onAwardStationBonus={handleAwardStationBonus}
             onAddBulkStudents={handleAddBulkStudents}
             onResetDefaultClass={() => {
-              setStudents(INITIAL_STUDENTS_5A);
+              updateActiveStudents(() => INITIAL_STUDENTS_5A);
               showToast('🔄 Đã khôi phục danh sách mẫu lớp 5A!');
             }}
           />
@@ -470,6 +622,14 @@ export const App: React.FC = () => {
             lesson={activeLesson}
             students={students}
             tvMode={tvMode}
+            hasApiKey={hasApiKey}
+            provider={provider}
+            groupResults={currentGroupResults}
+            onOpenApiModal={() => setIsApiModalOpen(true)}
+            onUpdateGroupResult={handleUpdateGroupResult}
+            onPinToBoard={handleAddPost}
+            onAwardGroupStars={handleAwardGroupStars}
+            onGoToStep4={() => setActiveTab('step-4')}
             onCycleStudentStatus={handleCycleStudentStatus}
             onSetStationStatusAll={handleSetStationStatusAll}
             onJumpToCopilotWithIssue={(issueText) => {
@@ -503,6 +663,7 @@ export const App: React.FC = () => {
             onClearPrefilledIssue={() => setPrefilledCopilotIssue('')}
             onOpenApiModal={() => setIsApiModalOpen(true)}
             onRewardPracticeStudent={handleRewardPracticeStudent}
+            onAppendPracticeQuestions={handleAppendPracticeQuestions}
           />
         )}
       </main>

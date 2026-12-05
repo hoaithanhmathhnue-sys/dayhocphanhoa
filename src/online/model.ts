@@ -149,6 +149,30 @@ export function stationsFromLesson(lesson: DifferentiatedLesson): StationQuestio
   return out;
 }
 
+/** Ưu tiên nạp trọn bộ Phiếu BTVN (Biện pháp 5) nếu bài học có sẵn; nếu không, dùng practiceQuestions. */
+export function homeworkStationsFromLesson(lesson: DifferentiatedLesson): StationQuestions {
+  if (lesson.homeworkStations) {
+    const out = emptyStations();
+    for (const s of STATIONS) {
+      for (const q of lesson.homeworkStations[s] ?? []) {
+        const m = questionToMcq(q);
+        if (m) out[s].push(m);
+      }
+    }
+    const total = STATIONS.reduce((n, s) => n + out[s].length, 0);
+    if (total > 0) return out;
+  }
+  return stationsFromLesson(lesson);
+}
+
+export function homeworkEssaysFromLesson(lesson: DifferentiatedLesson): EssayItem[] {
+  return (lesson.homeworkEssays ?? []).map((e) => ({
+    id: e.id,
+    prompt: e.prompt,
+    maxScore: e.maxScore,
+  }));
+}
+
 /** Kiểm tra bài giao trước khi phát; trả về danh sách lỗi (rỗng = hợp lệ). */
 export function validateDraft(d: AssignmentDraft, now: Date = new Date()): string[] {
   const errs: string[] = [];

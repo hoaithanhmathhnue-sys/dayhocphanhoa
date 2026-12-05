@@ -237,6 +237,15 @@ export async function removeStudent(st: StudentDoc): Promise<void> {
   await batch.commit();
 }
 
+export async function deleteClass(classId: string, teacherUid: string): Promise<void> {
+  const { db } = fb();
+  const sts = await listStudents(classId, teacherUid);
+  for (const s of sts) {
+    await removeStudent(s);
+  }
+  await deleteDoc(doc(db, 'classes', classId));
+}
+
 // ----------------------------- Giáo viên: bài giao -----------------------------
 
 const assignmentFrom = (id: string, d: Record<string, unknown>): AssignmentDoc => ({

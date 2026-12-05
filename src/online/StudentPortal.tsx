@@ -28,6 +28,7 @@ import {
   type AnswerKey,
 } from './model';
 import { ErrorBox, OnlineShell, Spinner, btn, friendlyError, inputCls } from './ui';
+import { MathRichText } from '../components/MathRichText';
 
 const StudentPortal: React.FC = () => {
   const [user, setUser] = useState<User | null | undefined>(undefined);
@@ -285,7 +286,7 @@ const DoAssignment: React.FC<{ a: AssignmentDoc; me: StudentDoc; onBack: () => v
       {qs.map((q, i) => (
         <fieldset key={q.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
           <legend className="px-1 text-xs font-bold uppercase text-teal-700">Câu {i + 1}</legend>
-          <p className="text-lg font-bold text-slate-900">{q.text}</p>
+          <MathRichText content={q.text} className="text-lg font-bold text-slate-900" />
           <div className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2">
             {q.options.map((o, oi) => {
               const chosen = answers[q.id] === o;
@@ -295,12 +296,12 @@ const DoAssignment: React.FC<{ a: AssignmentDoc; me: StudentDoc; onBack: () => v
                   type="button"
                   onClick={() => setAnswers((p) => ({ ...p, [q.id]: o }))}
                   aria-pressed={chosen}
-                  className={`min-h-[52px] rounded-xl border-2 px-4 py-2 text-left text-base font-semibold transition ${
+                  className={`flex min-h-[52px] items-start gap-2 rounded-xl border-2 px-4 py-2 text-left text-base font-semibold transition ${
                     chosen ? 'border-teal-600 bg-teal-50 text-teal-900' : 'border-slate-200 bg-white text-slate-800 hover:border-teal-300'
                   }`}
                 >
-                  <span className="mr-2 font-extrabold text-teal-700">{String.fromCharCode(65 + oi)}.</span>
-                  {o}
+                  <span className="font-extrabold text-teal-700">{String.fromCharCode(65 + oi)}.</span>
+                  <MathRichText content={o} />
                 </button>
               );
             })}
@@ -378,10 +379,10 @@ const ResultView: React.FC<{ a: AssignmentDoc; sub: SubmissionDoc; onBack: () =>
           const ok = g?.perQuestion[q.id];
           return (
             <div key={q.id} className={`rounded-2xl border-2 bg-white p-4 ${ok ? 'border-emerald-300' : 'border-rose-300'}`}>
-              <p className="flex items-start gap-2 font-bold text-slate-900">
-                {ok ? <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" /> : <XCircle className="h-5 w-5 shrink-0 text-rose-600" />}
-                Câu {i + 1}: {q.text}
-              </p>
+              <div className="flex items-start gap-2 font-bold text-slate-900">
+                {ok ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" /> : <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />}
+                <MathRichText content={`Câu ${i + 1}: ${q.text}`} />
+              </div>
               <p className="mt-1 text-sm">
                 Em chọn: <strong>{ans ?? '(bỏ trống)'}</strong>
                 {!ok && (
@@ -391,7 +392,7 @@ const ResultView: React.FC<{ a: AssignmentDoc; sub: SubmissionDoc; onBack: () =>
                   </>
                 )}
               </p>
-              {k[q.id]?.explanation && <p className="mt-1 text-sm text-slate-700">{k[q.id].explanation}</p>}
+              {k[q.id]?.explanation && <MathRichText content={k[q.id].explanation} className="mt-1 text-sm text-slate-700" />}
             </div>
           );
         })}

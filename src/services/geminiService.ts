@@ -1,11 +1,18 @@
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import type {
+  AiErrorAndReviewReport,
+  AiGroupSuggestion,
+  AiNextExerciseProposal,
   AiProvider,
+  AiStudentFeedbackSuggestion,
   DifferentiatedLesson,
   LiveAiCopilotResponse,
   SolutionPost,
+  StationLevelQuestion,
   StationTier,
+  Student,
 } from '../types/education';
+import { inferAbilityLevel } from '../utils/classroomWorkflow';
 import { apiKeyManager, type ApiErrorCategory } from './apiKeyManager';
 
 export const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
@@ -692,6 +699,22 @@ Cấu trúc JSON bắt buộc khớp chính xác schema sau:
     widget: 'place-value-table' | 'symbol-compare' | 'number-line' | 'general',
   ) => {
     const rawTask = parsed.stationTasks?.[tier];
+    const leveled = Array.isArray(rawTask?.leveledQuestions)
+      ? rawTask!.leveledQuestions
+          .map((q, idx) => ({
+            id: q.id || `${tier}-ai-lv-${idx + 1}`,
+            level: (idx === 0 ? 1 : idx === 1 ? 2 : 3) as 1 | 2 | 3,
+            label:
+              q.label ||
+              (idx === 0 ? 'Câu 1 — Bài tập SGK / Cơ bản' : idx === 1 ? 'Câu 2 — Mở rộng mức 1' : 'Câu 3 — Mở rộng mức 2'),
+            prompt: String(q.prompt || '').trim(),
+            hint: q.hint ? String(q.hint).trim() : undefined,
+            expectedAnswer: String(q.expectedAnswer || '').trim(),
+            peerSupportTip: q.peerSupportTip ? String(q.peerSupportTip).trim() : undefined,
+          }))
+          .filter((q) => q.prompt)
+      : undefined;
+
     return {
       station: tier,
       stationName: rawTask?.stationName || fallbackName,
@@ -704,6 +727,7 @@ Cấu trúc JSON bắt buộc khớp chính xác schema sau:
       expectedProduct: rawTask?.expectedProduct || 'Trình bày kết quả trên bảng nhóm.',
       teacherGuidance: rawTask?.teacherGuidance || 'Quan sát và khích lệ học sinh.',
       interactiveWidget: widget,
+      leveledQuestions: leveled && leveled.length > 0 ? leveled : undefined,
     };
   };
 
@@ -877,4 +901,524 @@ Trả về JSON là một mảng: [{"text": "...", "options": ["...","...","..."
       explanation: String(q.explanation ?? '').trim(),
     }))
     .filter((q) => q.text && q.options.length >= 2 && q.options.includes(q.correct));
+};
+
+// ============================================================================
+// 6 NĂNG LỰC AI SƯ PHẠM CỐT LÕI (Biện pháp 3 kết nối Biện pháp 1, 2, 4, 5)
+// Nguyên tắc: Ẩn danh dữ liệu HS (HS01, HS02...) trước khi gửi AI; GV thẩm định & quyết định.
+// ============================================================================
+
+/**
+ * AI 1: Tự tạo bộ 3 câu hỏi phân hóa cho 1 Trạm (Câu 1: SGK/Cơ bản, Câu 2: Mở rộng 1, Câu 3: Mở rộng 2)
+ * HOẶC tạo bộ câu trắc nghiệm theo yêu cầu tự do của giáo viên.
+ */
+export const generateLeveledStationQuestionsAI = async (params: {
+  lessonTitle: string;
+  stationName: string;
+  customRequirement: string;
+}): Promise<StationLevelQuestion[]> => {
+  const prompt = `Hãy soạn đúng 3 câu hỏi phân hóa theo 3 mức độ trong cùng "${params.stationName}" của bài "${params.lessonTitle}" (Toán 5 — Kết nối tri thức với cuộc sống).
+Yêu cầu cụ thể của giáo viên: "${params.customRequirement}"
+
+Cấu trúc bắt buộc cho 3 câu hỏi:
+- Câu 1 (level 1): Bài tập cơ bản / bám sát SGK (học sinh trung bình làm được).
+- Câu 2 (level 2): Câu mở rộng mức 1 (rèn suy luận, phát hiện mối liên hệ hoặc so sánh).
+- Câu 3 (level 3): Câu mở rộng mức 2 (vận dụng cao, phát hiện lỗi sai hoặc giải thích bản chất — HS giỏi giải đáp & hỗ trợ bạn trong nhóm).
+
+Quy tắc:
+- Số thập phân viết bằng dấu phẩy (ví dụ 2,75). Kiểm tra thật kĩ đáp án toán học.
+- Phần "hint" KHÔNG được lộ đáp án cuối.
+- Phần "peerSupportTip" gợi ý ngắn gọn cách học sinh giỏi trong nhóm hướng dẫn bạn tự hiểu.
+
+Trả về JSON là mảng đúng 3 đối tượng:
+[
+  {
+    "level": 1,
+    "label": "Câu 1 — Bài tập SGK / Cơ bản",
+    "prompt": "...",
+    "hint": "...",
+    "expectedAnswer": "...",
+    "peerSupportTip": "..."
+  },
+  {
+    "level": 2,
+    "label": "Câu 2 — Mở rộng mức 1",
+    "prompt": "...",
+    "hint": "...",
+    "expectedAnswer": "...",
+    "peerSupportTip": "..."
+  },
+  {
+    "level": 3,
+    "label": "Câu 3 — Mở rộng mức 2",
+    "prompt": "...",
+    "hint": "...",
+    "expectedAnswer": "...",
+    "peerSupportTip": "..."
+  }
+]`;
+
+  const res = await generateContentWithModelFallback({
+    label: 'ai-leveled-station-questions',
+    thinkingLevel: ThinkingLevel.MEDIUM,
+    maxOutputTokens: 4096,
+    responseMimeType: 'application/json',
+    systemInstruction: SYSTEM_PEDAGOGY_TOAN5,
+    contents: prompt,
+  });
+
+  const parsed = JSON.parse(cleanJsonText(res.text));
+  if (!Array.isArray(parsed)) return [];
+  return parsed
+    .slice(0, 3)
+    .map((q: Record<string, unknown>, idx: number) => ({
+      id: `ai-lv-${Date.now()}-${idx + 1}`,
+      level: ((idx === 0 ? 1 : idx === 1 ? 2 : 3) as 1 | 2 | 3),
+      label:
+        String(q.label ?? '').trim() ||
+        (idx === 0 ? 'Câu 1 — Bài tập SGK' : idx === 1 ? 'Câu 2 — Mở rộng mức 1' : 'Câu 3 — Mở rộng mức 2'),
+      prompt: String(q.prompt ?? '').trim(),
+      hint: String(q.hint ?? '').trim() || undefined,
+      expectedAnswer: String(q.expectedAnswer ?? '').trim(),
+      peerSupportTip: String(q.peerSupportTip ?? '').trim() || undefined,
+    }))
+    .filter((q) => q.prompt.length > 0);
+};
+
+export const generateCustomMcqAI = async (params: {
+  lessonTitle: string;
+  customRequirement: string;
+  station: StationTier;
+  count: number;
+}): Promise<{ text: string; options: string[]; correct: string; explanation: string; hint?: string }[]> => {
+  const stationLabel =
+    params.station === 'khoi-hanh'
+      ? 'Trạm Khởi Hành (Cơ bản)'
+      : params.station === 'tang-toc'
+        ? 'Trạm Tăng Tốc (Vận dụng)'
+        : 'Trạm Bứt Phá (Mở rộng / Tư duy cao)';
+
+  const prompt = `Soạn ${params.count} câu hỏi trắc nghiệm (4 phương án A, B, C, D; đúng 1 đáp án) cho học sinh lớp 5 (Toán 5 — Kết nối tri thức với cuộc sống), bài "${params.lessonTitle}", mức độ ${stationLabel}.
+Yêu cầu riêng của giáo viên: "${params.customRequirement}"
+
+Quy tắc bắt buộc:
+- Chỉ dùng kiến thức Toán lớp 5; số thập phân dùng dấu phẩy (ví dụ 3,05).
+- Tự tính lại 2 lần để đáp án đúng 100% và trùng nguyên văn với 1 trong 4 phương án.
+- Mỗi câu có "hint" (gợi ý không lộ đáp án) và "explanation" (lời giải thích dễ hiểu cho HS lớp 5).
+
+Trả về JSON dạng mảng:
+[{"text":"...","options":["...","...","...","..."],"correct":"...","hint":"...","explanation":"..."}]`;
+
+  const res = await generateContentWithModelFallback({
+    label: 'ai-custom-mcq',
+    thinkingLevel: ThinkingLevel.MEDIUM,
+    maxOutputTokens: 4096,
+    responseMimeType: 'application/json',
+    systemInstruction: SYSTEM_PEDAGOGY_TOAN5,
+    contents: prompt,
+  });
+
+  const parsed = JSON.parse(cleanJsonText(res.text));
+  if (!Array.isArray(parsed)) return [];
+  return parsed
+    .map((q: Record<string, unknown>) => ({
+      text: String(q.text ?? '').trim(),
+      options: Array.isArray(q.options) ? q.options.map((o) => String(o).trim()) : [],
+      correct: String(q.correct ?? '').trim(),
+      hint: String(q.hint ?? '').trim() || undefined,
+      explanation: String(q.explanation ?? '').trim(),
+    }))
+    .filter((q) => q.text && q.options.length >= 2 && q.options.includes(q.correct));
+};
+
+/**
+ * AI 2: Phân tích dữ liệu học tập (đã ẩn danh HS01, HS02...) và đề xuất nhóm học sinh linh hoạt:
+ * - Chế độ "mixed-groups": chia nhóm hỗn hợp cân bằng Giỏi – Khá – TB, chỉ định HSG làm Trưởng nhóm hỗ trợ.
+ * - Chế độ "three-stations": phân 3 Trạm theo nhu cầu học tập (không chỉ theo điểm số).
+ */
+export const analyzeAndSuggestGroupsAI = async (params: {
+  lessonTitle: string;
+  mode: 'mixed-groups' | 'three-stations';
+  groupCount: number;
+  students: Student[];
+  extraAssessmentText?: string;
+}): Promise<AiGroupSuggestion> => {
+  // Bắt buộc ẩn danh họ tên HS thành mã HS01, HS02... trước khi gửi lên dịch vụ AI!
+  const codeToStudent = new Map<string, Student>();
+  const anonymizedRows = params.students.map((s, idx) => {
+    const code = `HS${String(idx + 1).padStart(2, '0')}`;
+    codeToStudent.set(code, s);
+    return {
+      code,
+      mucHienTai: inferAbilityLevel(s),
+      tramHienTai: s.station,
+      trangThai: s.status,
+      sao: s.stars,
+      xp: s.xp,
+      soLanMoGoiY: s.hintsUsed,
+      soBaiHoanThanh: s.completedExercises,
+      ghiChu: s.recentNote || '',
+    };
+  });
+
+  const prompt = `Bạn là trợ lý phân tích dữ liệu dạy học phân hóa môn Toán lớp 5 (Biện pháp 1 & 3).
+Bài học chuẩn bị dạy: "${params.lessonTitle}".
+Chế độ chia nhóm yêu cầu: ${
+    params.mode === 'mixed-groups'
+      ? `CHIA ${params.groupCount} NHÓM HỖN HỢP ("Nhóm 1" đến "Nhóm ${params.groupCount}") sao cho MỖI NHÓM ĐỀU CÓ ĐỦ học sinh Giỏi – Khá – Trung bình, và chọn đúng 1 học sinh có năng lực tốt nhất trong mỗi nhóm làm Người hỗ trợ bạn (isPeerMentor = true).`
+      : `PHÂN 3 TRẠM THEO NHU CẦU HỌC TẬP ("khoi-hanh", "tang-toc", "but-pha") chuyển từ phân theo điểm số sang phân theo nhu cầu hỗ trợ thực tế, đồng thời vẫn gán "recommendedGroup" cân bằng từ "Nhóm 1" đến "Nhóm ${params.groupCount}".`
+  }
+
+Dữ liệu lớp đã được mã hóa ẩn danh (KHÔNG chứa tên thật):
+${JSON.stringify(anonymizedRows)}
+${params.extraAssessmentText?.trim() ? `\nGhi chú đánh giá bổ sung của giáo viên:\n${params.extraAssessmentText.trim()}` : ''}
+
+Nguyên tắc sư phạm:
+- Không dùng từ ngữ gắn nhãn tiêu cực ("kém", "dốt", "không có khả năng"); chỉ nêu biểu hiện quan sát được và nhu cầu hỗ trợ cụ thể.
+- PHẢI trả đủ tất cả ${anonymizedRows.length} mã học sinh từ HS01 đến HS${String(anonymizedRows.length).padStart(2, '0')}.
+
+Trả về đúng định dạng JSON sau:
+{
+  "summary": "Tóm tắt bức tranh nhu cầu học tập của lớp trong 2-3 câu",
+  "rationale": "Giải thích tiêu chí sư phạm AI dùng để phân nhóm/trạm",
+  "assignments": [
+    {
+      "studentCode": "HS01",
+      "recommendedStation": "khoi-hanh" | "tang-toc" | "but-pha",
+      "recommendedGroup": "Nhóm 1",
+      "isPeerMentor": false,
+      "learningNeed": "Nhu cầu hỗ trợ ngắn gọn (tối đa 18 từ)"
+    }
+  ]
+}`;
+
+  const res = await generateContentWithModelFallback({
+    label: 'ai-group-suggestion',
+    thinkingLevel: ThinkingLevel.MEDIUM,
+    maxOutputTokens: 8192,
+    responseMimeType: 'application/json',
+    systemInstruction: SYSTEM_PEDAGOGY_TOAN5,
+    contents: prompt,
+  });
+
+  const parsed = JSON.parse(cleanJsonText(res.text)) as {
+    summary?: string;
+    rationale?: string;
+    assignments?: {
+      studentCode?: string;
+      recommendedStation?: StationTier;
+      recommendedGroup?: string;
+      isPeerMentor?: boolean;
+      learningNeed?: string;
+    }[];
+  };
+
+  const validStations: StationTier[] = ['khoi-hanh', 'tang-toc', 'but-pha'];
+  const assignments: AiGroupSuggestion['assignments'] = [];
+  const seen = new Set<string>();
+
+  for (const row of parsed.assignments ?? []) {
+    const code = String(row.studentCode ?? '').toUpperCase().trim();
+    const st = codeToStudent.get(code);
+    if (!st || seen.has(code)) continue;
+    seen.add(code);
+    assignments.push({
+      studentCode: code,
+      studentId: st.id,
+      studentName: st.name,
+      recommendedStation: validStations.includes(row.recommendedStation as StationTier)
+        ? (row.recommendedStation as StationTier)
+        : st.station,
+      recommendedGroup: String(row.recommendedGroup ?? '').trim() || st.mixedGroup || 'Nhóm 1',
+      isPeerMentor: Boolean(row.isPeerMentor),
+      learningNeed: String(row.learningNeed ?? '').trim() || 'Củng cố kiến thức trọng tâm bài học.',
+    });
+  }
+
+  // Bảo đảm không sót học sinh nào nếu AI bỏ quên 1 mã
+  let fallbackIdx = 0;
+  codeToStudent.forEach((st, code) => {
+    if (!seen.has(code)) {
+      assignments.push({
+        studentCode: code,
+        studentId: st.id,
+        studentName: st.name,
+        recommendedStation: st.station,
+        recommendedGroup: st.mixedGroup || `Nhóm ${(fallbackIdx % params.groupCount) + 1}`,
+        isPeerMentor: Boolean(st.isPeerMentor),
+        learningNeed: 'Duy trì nhóm hiện tại để giáo viên theo dõi thêm.',
+      });
+      fallbackIdx += 1;
+    }
+  });
+
+  return {
+    mode: params.mode,
+    summary: parsed.summary?.trim() || 'Đã phân tích dữ liệu học tập và đề xuất cơ cấu nhóm linh hoạt.',
+    rationale:
+      parsed.rationale?.trim() ||
+      'Kết hợp mức độ hoàn thành, số lần cần gợi ý và cân bằng Giỏi – Khá – TB trong mỗi nhóm.',
+    assignments,
+  };
+};
+
+/**
+ * AI 3 & AI 4: Phân tích câu trả lời (của các nhóm trên lớp hoặc bài nộp BTVN cả lớp),
+ * nhận diện các cụm lỗi sai phổ biến (AI 3) và đề xuất nội dung cần ôn tập trọng tâm (AI 4).
+ */
+export const analyzeAnswersAndReviewNeedsAI = async (params: {
+  contextTitle: string;
+  lessonTitle: string;
+  items: {
+    code: string; // Mã ẩn danh: HS01, HS02 hoặc Nhom1, Nhom2
+    realLabel: string; // Tên thật chỉ dùng để khôi phục cục bộ trên máy GV
+    station: StationTier;
+    scorePercent?: number;
+    wrongDetails: string[];
+    essaySnippets?: string[];
+  }[];
+}): Promise<AiErrorAndReviewReport> => {
+  const codeToLabel = new Map<string, string>();
+  const safeItems = params.items.map((it) => {
+    codeToLabel.set(it.code, it.realLabel);
+    return {
+      code: it.code,
+      station: it.station,
+      scorePercent: it.scorePercent,
+      wrongDetails: it.wrongDetails,
+      essaySnippets: it.essaySnippets ?? [],
+    };
+  });
+
+  const prompt = `Bạn là chuyên gia phân tích kết quả đánh giá môn Toán lớp 5 (Biện pháp 3 & 4).
+Bối cảnh đánh giá: "${params.contextTitle}" — Bài học: "${params.lessonTitle}".
+
+Dưới đây là dữ liệu câu trả lời và lỗi sai đã mã hóa ẩn danh:
+${JSON.stringify(safeItems)}
+
+Hãy thực hiện 2 nhiệm vụ cốt lõi:
+1. PHÂN TÍCH CÂU TRẢ LỜI & NHẬN DIỆN LỖI SAI (AI 3): Gom các câu làm sai/nhầm lẫn thành 2–4 cụm lỗi sai phổ biến nhất (ví dụ: bỏ sót chữ số 0 giữ chỗ ở phần thập phân, nhầm mối quan hệ đơn vị đo, nhầm chữ số với giá trị chữ số...). Nêu rõ mã (code) các HS/Nhóm mắc lỗi, bằng chứng từ câu trả lời và nguyên nhân nhận thức. KHÔNG tự suy đoán khi dữ liệu không đủ căn cứ.
+2. ĐỀ XUẤT NỘI DUNG CẦN ÔN TẬP (AI 4): Từ các lỗ hổng trên, đề xuất 2–4 nội dung cần ôn tập/chốt lại (mức ưu tiên "cao" | "trung-binh" | "mo-rong"), đối tượng cần ôn và hoạt động gợi ý cụ thể cho giáo viên.
+
+Trả về JSON đúng cấu trúc:
+{
+  "summary": "Nhận định tổng quan ngắn gọn về kết quả của lớp/các nhóm (2-3 câu)",
+  "errorClusters": [
+    {
+      "errorType": "Tên dạng lỗi sai cụ thể",
+      "affectedCount": 3,
+      "affectedCodes": ["HS01", "HS04"],
+      "evidence": "Dẫn chứng cụ thể từ câu trả lời sai",
+      "rootCause": "Nguyên nhân hiểu nhầm toán học"
+    }
+  ],
+  "reviewTopics": [
+    {
+      "topic": "Nội dung kiến thức cần ôn tập",
+      "priority": "cao" | "trung-binh" | "mo-rong",
+      "targetGroup": "Nhóm/Trạm mục tiêu",
+      "suggestedAction": "Cách giáo viên tổ chức ôn tập ngắn gọn (3-5 phút)"
+    }
+  ],
+  "stationAdjustments": ["Gợi ý điều chỉnh nhóm/trạm linh hoạt 1", "Gợi ý 2"],
+  "teacherNote": "Lưu ý sư phạm ngắn gọn để giáo viên kiểm chứng bằng bài làm thực tế"
+}`;
+
+  const res = await generateContentWithModelFallback({
+    label: 'ai-error-review-analysis',
+    thinkingLevel: ThinkingLevel.MEDIUM,
+    maxOutputTokens: 6144,
+    responseMimeType: 'application/json',
+    systemInstruction: SYSTEM_PEDAGOGY_TOAN5,
+    contents: prompt,
+  });
+
+  const parsed = JSON.parse(cleanJsonText(res.text)) as {
+    summary?: string;
+    errorClusters?: {
+      errorType?: string;
+      affectedCount?: number;
+      affectedCodes?: string[];
+      evidence?: string;
+      rootCause?: string;
+    }[];
+    reviewTopics?: {
+      topic?: string;
+      priority?: 'cao' | 'trung-binh' | 'mo-rong';
+      targetGroup?: string;
+      suggestedAction?: string;
+    }[];
+    stationAdjustments?: string[];
+    teacherNote?: string;
+  };
+
+  return {
+    summary: parsed.summary?.trim() || 'Đã phân tích dữ liệu câu trả lời của lớp.',
+    errorClusters: (parsed.errorClusters ?? []).map((c) => {
+      const codes = Array.isArray(c.affectedCodes) ? c.affectedCodes.map(String) : [];
+      return {
+        errorType: String(c.errorType ?? 'Lỗi cần lưu ý').trim(),
+        affectedCount: typeof c.affectedCount === 'number' ? c.affectedCount : codes.length,
+        affectedLabels: codes.map((cd) => codeToLabel.get(cd) ?? cd),
+        evidence: String(c.evidence ?? '').trim(),
+        rootCause: String(c.rootCause ?? '').trim(),
+      };
+    }),
+    reviewTopics: (parsed.reviewTopics ?? []).map((t) => ({
+      topic: String(t.topic ?? '').trim(),
+      priority: t.priority === 'cao' || t.priority === 'mo-rong' ? t.priority : 'trung-binh',
+      targetGroup: String(t.targetGroup ?? 'Cả lớp').trim(),
+      suggestedAction: String(t.suggestedAction ?? '').trim(),
+    })),
+    stationAdjustments: Array.isArray(parsed.stationAdjustments)
+      ? parsed.stationAdjustments.map((s) => String(s).trim()).filter(Boolean)
+      : [],
+    teacherNote:
+      parsed.teacherNote?.trim() ||
+      'Giáo viên đối chiếu lại bài làm trực tiếp của học sinh trước khi chốt điều chỉnh.',
+  };
+};
+
+/**
+ * AI 5: Đề xuất lời giải thích & phản hồi cá nhân hóa phù hợp với đúng lỗi sai của từng học sinh / nhóm.
+ */
+export const generatePersonalizedFeedbackAI = async (params: {
+  lessonTitle: string;
+  studentCode: string; // Mã ẩn danh (HS01 hoặc Nhóm 1)
+  realLabel: string; // Chỉ gắn lại sau khi nhận phản hồi trên máy GV
+  station: StationTier;
+  scorePercent?: number;
+  wrongQuestions: { question: string; chosen: string; correct: string }[];
+  essayAnswers?: { prompt: string; answer: string }[];
+}): Promise<AiStudentFeedbackSuggestion> => {
+  const prompt = `Bạn là giáo viên Toán lớp 5 tâm lí, giàu kinh nghiệm dạy học phân hóa (Biện pháp 3 & 4).
+Hãy soạn LỜI GIẢI THÍCH ĐÚNG LỖI SAI và PHẢN HỒI CÁ NHÂN HÓA cho mã "${params.studentCode}" (Trạm: ${params.station}, Tỉ lệ trắc nghiệm: ${
+    params.scorePercent !== undefined ? `${params.scorePercent}%` : 'chưa chấm điểm'
+  }) ở bài "${params.lessonTitle}".
+
+Các câu làm sai / nhầm lẫn:
+${params.wrongQuestions.length > 0 ? JSON.stringify(params.wrongQuestions) : '(Không có câu trắc nghiệm sai — em hoàn thành xuất sắc!)'}
+${params.essayAnswers && params.essayAnswers.length > 0 ? `\nBài tự luận của em:\n${JSON.stringify(params.essayAnswers)}` : ''}
+
+Nguyên tắc bắt buộc:
+- Ngôn ngữ tích cực, khích lệ, gần gũi với học sinh lớp 5; tuyệt đối KHÔNG so sánh, chê bai hay gắn nhãn.
+- Nếu em có lỗi sai: chỉ rõ em nhầm ở chỗ nào và giải thích cực kì dễ hiểu bằng ví dụ trực quan để em tự sửa.
+- Nếu em làm đúng hết: ghi nhận điểm mạnh và gợi mở thử thách mở rộng.
+
+Trả về đúng JSON:
+{
+  "strengths": "Điểm mạnh / tiến bộ đáng khen của em",
+  "detectedErrors": ["Lỗi cụ thể 1 (nếu có)"],
+  "tailoredExplanation": "Lời giải thích đánh đúng chỗ hiểu nhầm của em (2-4 câu ngắn, dễ hiểu)",
+  "encouragingFeedback": "Đoạn nhận xét hoàn chỉnh (2-3 câu) xưng hô 'Em...' để giáo viên duyệt và gửi trực tiếp cho học sinh",
+  "nextStepTip": "Gợi ý 1 việc nhỏ em nên luyện thêm ngay"
+}`;
+
+  const res = await generateContentWithModelFallback({
+    label: 'ai-student-feedback',
+    thinkingLevel: ThinkingLevel.LOW,
+    maxOutputTokens: 2048,
+    responseMimeType: 'application/json',
+    systemInstruction: SYSTEM_PEDAGOGY_TOAN5,
+    contents: prompt,
+  });
+
+  const parsed = JSON.parse(cleanJsonText(res.text)) as Partial<AiStudentFeedbackSuggestion>;
+  return {
+    studentLabel: params.realLabel,
+    strengths: String(parsed.strengths ?? 'Em đã cố gắng hoàn thành bài tập đúng hạn.').trim(),
+    detectedErrors: Array.isArray(parsed.detectedErrors)
+      ? parsed.detectedErrors.map((e) => String(e).trim()).filter(Boolean)
+      : [],
+    tailoredExplanation: String(parsed.tailoredExplanation ?? '').trim(),
+    encouragingFeedback: String(parsed.encouragingFeedback ?? '').trim(),
+    nextStepTip: String(parsed.nextStepTip ?? '').trim(),
+  };
+};
+
+/**
+ * AI 6: Đề xuất bộ bài tập tiếp theo cá nhân hóa dựa trên kết quả học tập & lỗ hổng vừa phân tích.
+ */
+export const proposeNextExercisesAI = async (params: {
+  lessonTitle: string;
+  objectives?: string[];
+  errorSummary: string;
+  reviewTopics: string[];
+  focusNote?: string;
+}): Promise<AiNextExerciseProposal> => {
+  const prompt = `Dựa trên kết quả học tập và các lỗi sai vừa phân tích của lớp 5 ở bài "${params.lessonTitle}", hãy thiết kế BỘ BÀI TẬP TIẾP THEO PHÂN HÓA 3 TRẠM nhằm khắc phục đúng lỗ hổng kiến thức và phát triển năng lực.
+- Yêu cầu cần đạt: ${(params.objectives ?? []).join('; ') || 'Chuẩn SGK Toán 5 KNTT'}
+- Tóm tắt lỗi sai phát hiện: ${params.errorSummary}
+- Nội dung cần ôn tập: ${params.reviewTopics.join('; ')}
+${params.focusNote ? `- Yêu cầu thêm của GV: ${params.focusNote}` : ''}
+
+Yêu cầu sản phẩm:
+- Mỗi trạm ("khoi-hanh", "tang-toc", "but-pha") gồm đúng 2 câu trắc nghiệm (4 phương án, đáp án đúng trùng nguyên văn 1 phương án, có hint không lộ đáp án và explanation chi tiết).
+  + Trạm Khởi Hành: đánh trực tiếp vào lỗi sai nền tảng vừa phát hiện, số liệu đơn giản, gợi ý rõ.
+  + Trạm Tăng Tốc: luyện vận dụng chính xác, tránh bẫy chữ số 0 / đổi đơn vị.
+  + Trạm Bứt Phá: bài toán phát hiện lỗi sai hoặc tình huống thực tế nâng cao.
+- Kèm 1 câu tự luận yêu cầu học sinh giải thích cách làm hoặc sửa lỗi sai.
+- Tự kiểm tra toán học thật chính xác, dùng dấu phẩy cho số thập phân.
+
+Trả về JSON đúng cấu trúc:
+{
+  "focusSummary": "Trọng tâm của bộ bài tập tiếp nối này",
+  "rationale": "Vì sao AI đề xuất đúng các bài tập này dựa trên kết quả vừa thu được",
+  "stations": {
+    "khoi-hanh": [{"text":"...","options":["...","...","...","..."],"correct":"...","hint":"...","explanation":"..."}],
+    "tang-toc": [{"text":"...","options":["...","...","...","..."],"correct":"...","hint":"...","explanation":"..."}],
+    "but-pha": [{"text":"...","options":["...","...","...","..."],"correct":"...","hint":"...","explanation":"..."}]
+  },
+  "essays": [{"prompt": "...", "maxScore": 5}]
+}`;
+
+  const res = await generateContentWithModelFallback({
+    label: 'ai-next-exercises',
+    thinkingLevel: ThinkingLevel.MEDIUM,
+    maxOutputTokens: 8192,
+    responseMimeType: 'application/json',
+    systemInstruction: SYSTEM_PEDAGOGY_TOAN5,
+    contents: prompt,
+  });
+
+  const parsed = JSON.parse(cleanJsonText(res.text)) as {
+    focusSummary?: string;
+    rationale?: string;
+    stations?: Partial<
+      Record<
+        StationTier,
+        { text?: string; options?: unknown[]; correct?: string; hint?: string; explanation?: string }[]
+      >
+    >;
+    essays?: { prompt?: string; maxScore?: number }[];
+  };
+
+  const cleanList = (
+    raw: { text?: string; options?: unknown[]; correct?: string; hint?: string; explanation?: string }[] | undefined,
+  ) =>
+    (Array.isArray(raw) ? raw : [])
+      .map((q) => ({
+        text: String(q.text ?? '').trim(),
+        options: Array.isArray(q.options) ? q.options.map((o) => String(o).trim()) : [],
+        correct: String(q.correct ?? '').trim(),
+        hint: String(q.hint ?? '').trim() || undefined,
+        explanation: String(q.explanation ?? '').trim(),
+      }))
+      .filter((q) => q.text && q.options.length >= 2 && q.options.includes(q.correct));
+
+  return {
+    focusSummary: parsed.focusSummary?.trim() || 'Bài tập củng cố và phát triển theo kết quả học tập',
+    rationale: parsed.rationale?.trim() || 'Thiết kế sát các lỗi sai vừa nhận diện ở bài trước.',
+    stations: {
+      'khoi-hanh': cleanList(parsed.stations?.['khoi-hanh']),
+      'tang-toc': cleanList(parsed.stations?.['tang-toc']),
+      'but-pha': cleanList(parsed.stations?.['but-pha']),
+    },
+    essays: (Array.isArray(parsed.essays) ? parsed.essays : [])
+      .map((e) => ({
+        prompt: String(e.prompt ?? '').trim(),
+        maxScore: Number(e.maxScore) > 0 ? Number(e.maxScore) : 5,
+      }))
+      .filter((e) => e.prompt.length > 0),
+  };
 };

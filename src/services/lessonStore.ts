@@ -31,6 +31,20 @@ const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 const tier = (v: unknown): StationTier => (TIERS.includes(v as StationTier) ? (v as StationTier) : 'tang-toc');
 
 function sanitizeTask(t: Partial<StationTask> | undefined, s: StationTier): StationTask {
+  const leveled = arr<Partial<NonNullable<StationTask['leveledQuestions']>[number]>>(t?.leveledQuestions)
+    .map((q, idx) => ({
+      id: str(q.id) || `${s}-lv-${idx + 1}`,
+      level: ([1, 2, 3] as const).includes(q.level as 1) ? (q.level as 1 | 2 | 3) : (((idx % 3) + 1) as 1 | 2 | 3),
+      label:
+        str(q.label) ||
+        (idx === 0 ? 'Câu 1 — Bài tập SGK' : idx === 1 ? 'Câu 2 — Mở rộng mức 1' : 'Câu 3 — Mở rộng mức 2'),
+      prompt: str(q.prompt),
+      hint: str(q.hint) || undefined,
+      expectedAnswer: str(q.expectedAnswer),
+      peerSupportTip: str(q.peerSupportTip) || undefined,
+    }))
+    .filter((q) => q.prompt.trim().length > 0);
+
   return {
     station: s,
     stationName: STATION_NAME[s],
@@ -42,6 +56,9 @@ function sanitizeTask(t: Partial<StationTask> | undefined, s: StationTier): Stat
     interactiveWidget: (['place-value-table', 'symbol-compare', 'number-line', 'general'] as const).includes(t?.interactiveWidget as never)
       ? (t!.interactiveWidget as StationTask['interactiveWidget'])
       : s === 'khoi-hanh' ? 'place-value-table' : s === 'tang-toc' ? 'symbol-compare' : 'number-line',
+    sgkImageUrl: str(t?.sgkImageUrl) || undefined,
+    sgkImageCaption: str(t?.sgkImageCaption) || undefined,
+    leveledQuestions: leveled.length > 0 ? leveled : undefined,
   };
 }
 
@@ -107,6 +124,10 @@ export function sanitizeLesson(raw: unknown): DifferentiatedLesson {
     passingScore: Number.isFinite(Number(r.passingScore)) ? Math.min(100, Math.max(0, Number(r.passingScore))) : 75,
     isApprovedByTeacher: Boolean(r.isApprovedByTeacher),
     updatedAt: Number.isFinite(Number(r.updatedAt)) ? Number(r.updatedAt) : undefined,
+    homeworkStations: r.homeworkStations as DifferentiatedLesson['homeworkStations'],
+    homeworkEssays: Array.isArray(r.homeworkEssays)
+      ? (r.homeworkEssays as DifferentiatedLesson['homeworkEssays'])
+      : undefined,
   };
 }
 
