@@ -47,13 +47,18 @@ Toàn bộ nội dung bài tập trong file Word đã được nạp sẵn đầ
 
 Chỉ cần chọn tên bài học ở thanh **Bài dạy** trên cùng (khi dạy trên lớp) hoặc chọn bài trong mục **Bài học (nạp sẵn phiếu BTVN phân hóa theo trạm)** (khi giao bài online).
 
-### Cách 2: Đẩy trực tiếp file bài tập Word (`.docx`) lên web *(hỗ trợ MathType / Equation / OMML / hình ảnh)*
-1. Chuẩn bị file đề/phiếu bài tập `.docx` (các câu có đánh số `Câu 1:`, phương án `A. B. C. D.`, đáp án đúng tô đỏ hoặc gạch chân).
-2. Vào một trong 3 vị trí sau và bấm nút **📄 Nhập file Word (.docx)** / **Nhập câu hỏi từ Word (.docx)**:
-   - **Bước 2 — Xưởng AI soạn bài** (để thêm câu vào bài đang dạy trên lớp);
-   - **Thư viện bài học (`#/bai-hoc`)** → mở sửa bài → mục *Câu luyện tập theo trạm*;
-   - **Giao bài online (`#/giao-bai`)** → **Giao bài mới**.
-3. Ứng dụng tự phân tích công thức Toán (MathType / Equation / OMML) sang định dạng KaTeX và hình ảnh **100% trên trình duyệt** (không gửi file lên máy chủ ngoài), tự đưa vào danh sách câu hỏi để giáo viên kiểm tra và lưu.
+### Cách 2: Đẩy trực tiếp 1 file Word (`.docx`) chia thẳng **mỗi bài tập SGK vào 1 trạm** + câu mở rộng tự chọn *(hỗ trợ MathType / Equation / OMML / ảnh SGK)*
+
+Đây là cách nhanh nhất khi giáo viên muốn **100% học sinh đều đi qua đủ 3 trạm** (mỗi bài tập trong SGK đặt vào 1 trạm làm **Câu 1 bắt buộc**, HS yếu chỉ cần làm xong Câu 1 là chuyển trạm; **Câu 2 và Câu 3 là mở rộng tự chọn** cho HS khá, giỏi làm nhanh xong trước):
+
+1. Mở một trong 3 vị trí:
+   - **Bước 2 — Xưởng AI soạn bài** (khung *Chia mỗi bài tập SGK vào 1 trạm* ở cột phải);
+   - **Thư viện bài học (`#/bai-hoc`)** → mở sửa bài → *Mục 3: Chia bài tập SGK vào 3 trạm*;
+   - **Giao bài online (`#/giao-bai`)** → **Giao bài mới** → chọn chế độ **🏁 100% HS đi qua đủ 3 trạm (SGK bắt buộc + mở rộng tự chọn)**.
+2. Bấm nút **📥 Tải file Word mẫu 3 trạm** để tải tệp `Mau_soan_3_tram_MathDiff5.docx` chuẩn bố cục (`Trạm 1 — Bài 1 SGK`, `Trạm 2 — Bài 2 SGK`, `Trạm 3 — Bài 3 SGK`, trong mỗi trạm có `Câu 1 (bắt buộc — bài tập SGK)`, `Câu 2 (mở rộng 1)`, `Câu 3 (mở rộng 2)`, `Gợi ý:`, `Đáp án:`). Thầy/cô có thể dán trực tiếp **ảnh chụp đề bài SGK** vào dưới Câu 1 từng trạm — hoặc chỉ cần gõ `Bài 1:`, `Bài 2:`, `Bài 3:` hệ thống vẫn tự chia thành 3 trạm.
+3. Bấm **📄 Đẩy file Word (.docx) vào 3 trạm** và chọn file Word vừa soạn → ứng dụng chạy **100% trên trình duyệt** (hỗ trợ MathType / Equation / OMML sang KaTeX và tự gắn ảnh đề bài SGK vào đúng từng trạm).
+4. **Mẹo tiết kiệm thời gian:** Nếu thầy/cô mới chỉ có 3 bài tập SGK mà chưa kịp nghĩ câu mở rộng cho HS khá, giỏi, chỉ cần nhập hoặc dán **Câu 1 (bài tập SGK)** rồi bấm nút **✨ AI 1: Tự tạo câu mở rộng 1 & 2 từ Câu 1 SGK** — AI sẽ tự sinh 2 câu mở rộng bám sát đúng bài tập SGK đó kèm gợi ý và đáp án để thầy/cô duyệt.
+5. *(Ngoài ra, với các đề trắc nghiệm A/B/C/D truyền thống có đáp án tô đỏ/gạch chân, vẫn có nút **Nhập câu hỏi từ Word (.docx)** tại Bước 2, Mục 6 Thư viện bài học và chế độ Phiếu phân hóa theo trạm cố định.)*
 
 ### Cách 3: Dùng **AI 1** tự tạo câu hỏi theo yêu cầu
 - Tại **Bước 2** (Xưởng AI): nhập yêu cầu cụ thể ở khung **AI 1: Tự tạo câu hỏi theo yêu cầu**, chọn tạo **3 câu 3 mức (SGK → MR1 → MR2)** cho một trạm bất kỳ hoặc tạo **3 câu trắc nghiệm + giải thích**, kiểm duyệt rồi bấm **Duyệt & gắn vào trạm**.
@@ -96,10 +101,12 @@ Khi điều kiện thực tế trên lớp **chưa có đủ mỗi học sinh 1 
    - Chọn chế độ **Nhóm hỗn hợp (Giỏi – Khá – TB)**.
    - Chọn số nhóm (ví dụ `4 nhóm` hoặc `6 nhóm`) → bấm **Chia ngẫu nhiên Giỏi – Khá – TB** (hoặc dùng **AI 2** để AI phân tích dữ liệu và đề xuất chia nhóm).
    - Hệ thống tự rải cân bằng đủ **Giỏi – Khá – TB** vào từng nhóm và gắn nhãn **`⭐ HSG hỗ trợ`** cho học sinh Giỏi phụ trách giải đáp vướng mắc trong nhóm (giáo viên có thể bấm nút ngôi sao trên thẻ HS để đổi người hỗ trợ nếu muốn).
-2. **Chạy từng trạm tuần tự ở Bước 3 (Trạm 1 → Trạm 2 → Trạm 3):**
+2. **Chạy từng trạm tuần tự ở Bước 3 (100% HS qua đủ 3 trạm: Trạm 1 → Trạm 2 → Trạm 3):**
    - Để chế độ mặc định **Chạy từng trạm tuần tự**, bắt đầu từ **🌱 Trạm Khởi hành**.
-   - Chiếu **ảnh SGK** (bấm **Phóng to đề SGK** nếu cần) và **3 câu hỏi phân hóa** (`Câu 1 — Bài tập SGK`, `Câu 2 — Mở rộng mức 1`, `Câu 3 — Mở rộng mức 2`) lên Tivi.
-   - Học sinh làm vào phiếu cá nhân/bảng nhóm theo khả năng; khi vướng, **HSG trong nhóm gợi ý hỗ trợ** (có dòng gợi ý hỗ trợ ngay dưới mỗi câu).
+   - Chiếu **ảnh SGK** (bấm **Phóng to đề SGK** nếu cần) và **3 câu hỏi phân hóa** tách rõ hai mức yêu cầu:
+     - **★ Câu 1 — Bài tập SGK (bắt buộc):** 100% học sinh (kể cả HS yếu) chỉ cần hoàn thành Câu 1 là đạt chuẩn trạm và sẵn sàng chuyển sang trạm tiếp theo (trên thẻ nhóm tự hiện huy hiệu `✅ Đạt chuẩn trạm (xong SGK)`).
+     - **+ Câu 2 & Câu 3 — Mở rộng tự chọn:** dành cho HS khá, giỏi làm nhanh xong trước có cơ hội tư duy sâu thêm trong khi chờ lớp chữa bài (trên thẻ nhóm ghi nhận thêm `⭐ +1/+2 mở rộng`).
+   - Khi bạn gặp vướng, **HSG trong nhóm gợi ý hỗ trợ** (không làm hộ).
 3. **Ghi nhận và hiển thị hết kết quả các nhóm lên Tivi:**
    - Ngay bên dưới 3 câu hỏi là **Bảng kết quả các nhóm hỗn hợp tại trạm hiện tại**.
    - Khi hết giờ Trạm 1, GV chạm nhanh trạng thái `Câu 1 / Câu 2 / Câu 3` của từng nhóm (`Chưa chốt → Đạt → Có lỗi`), gõ nhanh tóm tắt hoặc bấm nút **Ảnh phiếu** ở từng thẻ nhóm để đính kèm ảnh chụp phiếu/bảng nhóm.
@@ -122,10 +129,11 @@ Khi điều kiện thực tế trên lớp **chưa có đủ mỗi học sinh 1 
 
 ---
 
-## 6. Giao bài về nhà & kết nối Google Sheets (Biện pháp 4 & Biện pháp 5)
+## 6. Giao bài online (2 chế độ) & kết nối Google Sheets (Biện pháp 4 & Biện pháp 5)
 
-1. **Giao phiếu BTVN phân hóa (Biện pháp 5):**
-   - Vào `#/giao-bai` → **Giao bài mới** → chọn bài học (ví dụ *Bài 10 Tiết 1*, *Bài 10 Tiết 2*, *Bài 14*) → hệ thống tự nạp trọn bộ **phiếu bài tập về nhà 3 mức** (trắc nghiệm + tự luận mở rộng).
+1. **Chọn 1 trong 2 chế độ giao bài online tại `#/giao-bai → Giao bài mới`:**
+   - **Chế độ 1 — `🏁 100% HS đi qua đủ 3 trạm (SGK bắt buộc + mở rộng tự chọn)`:** Phù hợp khi muốn **mọi học sinh đều đi qua đủ cả 3 bài tập SGK** (mỗi bài SGK là 1 trạm). Khi HS làm bài ở `#/hoc-sinh`, chỉ cần hoàn thành **Câu 1 (bài tập SGK)** là hệ thống báo `✅ Em đã hoàn thành bài tập SGK của trạm này!` và mở nút **Chuyển sang Trạm tiếp theo →** (HS yếu không bị kẹt và không bị trừ điểm vì bỏ qua câu mở rộng); HS khá, giỏi làm nhanh có sẵn khung **🌟 Em làm xong sớm? Thử sức thêm câu mở rộng (không bắt buộc)** ngay bên dưới.
+   - **Chế độ 2 — `🌱 Phiếu phân hóa theo trạm cố định (BTVN Biện pháp 5)`:** Chọn bài học (*Bài 10 Tiết 1*, *Bài 10 Tiết 2*, *Bài 14*...) → hệ thống nạp sẵn trọn bộ phiếu BTVN phân hóa theo từng trạm cố định (mỗi em chỉ thấy bộ câu trạm mình + tự luận mở rộng).
 2. **AI thu thập dữ liệu & phân tích lỗi sai (Biện pháp 4):**
    - Mở **Bài đã giao & kết quả** sau khi học sinh làm bài ở nhà.
    - Bấm **AI 3 & 4: Phân tích lỗi sai & nội dung cần ôn** → AI tự tổng hợp dữ liệu ẩn danh (`HS01..`), phân loại từng cụm lỗi phổ biến và đề xuất nội dung ôn tập trọng tâm cho tiết sau.

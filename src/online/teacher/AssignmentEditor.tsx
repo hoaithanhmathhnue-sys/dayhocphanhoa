@@ -1,16 +1,22 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { CheckCircle2, FileUp, Plus, Send, Sparkles, Trash2 } from 'lucide-react';
+import { CheckCircle2, Download, FileUp, ImagePlus, Plus, Send, Sparkles, Trash2 } from 'lucide-react';
 import type { AiNextExerciseProposal, DifferentiatedLesson, StationTier } from '../../types/education';
 import { SAMPLE_LESSONS } from '../../data/sampleLessons';
 import { apiKeyManager } from '../../services/apiKeyManager';
 import {
   generateCustomMcqAI,
+  generateExtensionsFromCoreQuestionAI,
   generateStationQuestionsAI,
   getFriendlyErrorMessage,
 } from '../../services/geminiService';
+import { compressImage } from '../../services/lessonStore';
 import { AI_NEXT_ASSIGNMENT_KEY } from '../../utils/classroomWorkflow';
 import { importDocxQuestionsFile } from '../../utils/docxLoader';
+import {
+  downloadThreeStationWordTemplate,
+  importThreeStationsFromDocxFile,
+} from '../../utils/stationDocxParser';
 import { publishAssignment, type ClassDoc } from '../api';
 import {
   STATIONS,
@@ -20,9 +26,13 @@ import {
   homeworkEssaysFromLesson,
   homeworkStationsFromLesson,
   newId,
+  stationFlowFromLesson,
   validateDraft,
+  type AssignmentMode,
   type EssayItem,
+  type FlowQuestionItem,
   type McqItem,
+  type StationFlowDraft,
   type StationQuestions,
 } from '../model';
 import { ErrorBox, btn, friendlyError, inputCls } from '../ui';
@@ -77,6 +87,11 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
   );
   const [due, setDue] = useState(defaultDue());
   const [passing, setPassing] = useState(lesson?.passingScore ?? 75);
+  const [mode, setMode] = useState<AssignmentMode>('all-stations-core-plus-ext');
+  const [allStationFlow, setAllStationFlow] = useState<StationFlowDraft[]>(() =>
+    lesson ? stationFlowFromLesson(lesson) : [],
+  );
+  const [flowTabIdx, setFlowTabIdx] = useState(0);
   const [stations, setStations] = useState<StationQuestions>(() =>
     lesson ? homeworkStationsFromLesson(lesson) : emptyStations(),
   );
@@ -91,6 +106,7 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
   const [errors, setErrors] = useState<string[]>([]);
   const [publishing, setPublishing] = useState(false);
   const docxInputRef = useRef<HTMLInputElement>(null);
+  const threeStationWordRef = useRef<HTMLInputElement>(null);
 
   // Tự động nhận bộ bài tập tiếp nối do AI 6 đề xuất từ trang Kết quả (nếu có)
   useEffect(() => {
@@ -106,6 +122,7 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
       if (payload.classId && classes.some((c) => c.id === payload.classId)) {
         setClassId(payload.classId);
       }
+      setMode('per-student-station');
       setTitle(`Bài tập tiếp nối (AI 6): ${payload.proposal.focusSummary || payload.sourceTitle || 'Ôn tập phân hóa'}`);
       setInstructions(
         `Bài tập củng cố được AI đề xuất dựa trên kết quả bài trước (${payload.proposal.focusSummary}). Em làm cẩn thận và xem lời giải thích sau khi nộp nhé!`,
@@ -142,18 +159,173 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
     const l = lessons.find((x) => x.id === id);
     if (!l) return;
     const total = STATIONS.reduce((n, s) => n + stations[s].length, 0);
-    if (total === 0 || window.confirm('Thay bộ câu hỏi hiện tại bằng bộ câu hỏi BTVN của bài học mới chọn?')) {
+    if (total === 0 || window.confirm('Thay bộ câu hỏi hiện tại bằng nội dung của bài học mới chọn?')) {
       setStations(homeworkStationsFromLesson(l));
+      setAllStationFlow(stationFlowFromLesson(l));
+      setFlowTabIdx(0);
       setEssays(homeworkEssaysFromLesson(l));
-      setTitle(`Bài tập về nhà: ${l.lessonCode} – ${l.title}`);
+      setTitle(
+        mode === 'all-stations-core-plus-ext'
+          ? `Luyện tập 3 trạm: ${l.lessonCode} – ${l.title}`
+          : `Bài tập về nhà: ${l.lessonCode} – ${l.title}`,
+      );
       setPassing(l.passingScore ?? 75);
-      if (l.homeworkStations) {
-        setInfoMsg(
-          `✅ Đã nạp trọn bộ phiếu BTVN phân hóa (Biện pháp 5) của ${l.lessonCode} — gồm cả trắc nghiệm 3 trạm và câu tự luận.`,
-        );
-      } else {
-        setInfoMsg(null);
+      setInfoMsg(
+        `✅ Đã nạp sẵn nội dung ${l.lessonCode} cho cả chế độ 3 trạm (mỗi bài SGK = 1 trạm + câu mở rộng) và phiếu BTVN phân hóa.`,
+      );
+    }
+  };
+
+  const updateFlowStation = (idx: number, patch: Partial<StationFlowDraft>) =>
+    setAllStationFlow((prev) => prev.map((st, i) => (i === idx ? { ...st, ...patch } : st)));
+
+  const updateFlowCore = (idx: number, patch: Partial<FlowQuestionItem>) =>
+    setAllStationFlow((prev) =>
+      prev.map((st, i) => (i === idx ? { ...st, coreQuestion: { ...st.coreQuestion, ...patch } } : st)),
+    );
+
+  const updateFlowExt = (idx: number, extIdx: number, patch: Partial<FlowQuestionItem>) =>
+    setAllStationFlow((prev) =>
+      prev.map((st, i) =>
+        i === idx
+          ? {
+              ...st,
+              extensionQuestions: st.extensionQuestions.map((eq, j) =>
+                j === extIdx ? { ...eq, ...patch } : eq,
+              ),
+            }
+          : st,
+      ),
+    );
+
+  const handleUploadFlowSgkImage = async (idx: number, file?: File) => {
+    if (!file) return;
+    setErr(null);
+    try {
+      const dataUrl = await compressImage(file, 720, 0.72);
+      if (dataUrl.length > 220_000) {
+        setErr('Ảnh đề bài SGK hơi lớn để lưu online. Hãy cắt gọn ảnh bài tập rồi tải lại nhé.');
+        return;
       }
+      updateFlowStation(idx, {
+        sgkImageUrl: dataUrl,
+        sgkImageCaption: allStationFlow[idx]?.sgkImageCaption || `Đề bài SGK — Trạm ${idx + 1}`,
+      });
+      setInfoMsg(`✅ Đã gắn ảnh bài tập SGK cho Trạm ${idx + 1}.`);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Không tải được ảnh SGK.');
+    }
+  };
+
+  const handleImportThreeStationsWord = async (file?: File) => {
+    if (!file) return;
+    setErr(null);
+    setInfoMsg(null);
+    try {
+      const parsed = await importThreeStationsFromDocxFile(file);
+      const nextFlow: StationFlowDraft[] = STATIONS.map((tier, idx) => {
+        const block = parsed.stations[tier];
+        const existing = allStationFlow[idx];
+        const q1 = block?.questions.find((q) => q.level === 1);
+        const q2 = block?.questions.find((q) => q.level === 2);
+        const q3 = block?.questions.find((q) => q.level === 3);
+        const toItem = (
+          q: typeof q1 | undefined,
+          fallback: FlowQuestionItem | undefined,
+          suffix: string,
+        ): FlowQuestionItem => ({
+          id: fallback?.id ?? `flow-${tier}-${suffix}`,
+          kind: 'text',
+          text: q?.prompt?.trim() ?? fallback?.text ?? '',
+          options: ['', '', '', ''],
+          correct: q?.expectedAnswer?.trim() ?? fallback?.correct ?? '',
+          explanation: q?.expectedAnswer?.trim() ?? fallback?.explanation ?? '',
+          hint: q?.hint?.trim() ?? fallback?.hint ?? '',
+          source: 'teacher',
+        });
+        const imgUrl = block?.sgkImageUrl && block.sgkImageUrl.length <= 220_000
+          ? block.sgkImageUrl
+          : existing?.sgkImageUrl;
+        return {
+          id: existing?.id ?? `st-${idx + 1}-${tier}`,
+          tier,
+          title: block?.heading
+            ? `Trạm ${idx + 1} · ${STATION_LABEL[tier].replace(/^Trạm\s+/i, '')} — ${block.heading}`
+            : existing?.title ?? `Trạm ${idx + 1} · ${STATION_LABEL[tier].replace(/^Trạm\s+/i, '')}`,
+          sgkImageUrl: imgUrl,
+          sgkImageCaption: block?.sgkImageCaption ?? existing?.sgkImageCaption,
+          coreQuestion: toItem(q1, existing?.coreQuestion, 'core'),
+          extensionQuestions: [
+            toItem(q2, existing?.extensionQuestions[0], 'ext1'),
+            toItem(q3, existing?.extensionQuestions[1], 'ext2'),
+          ],
+        };
+      });
+      setAllStationFlow(nextFlow);
+      setInfoMsg(
+        `📄 Đã đẩy file "${file.name}" vào ${parsed.stationCount} trạm (${parsed.questionCount} câu hỏi, ${parsed.imageCount} ảnh SGK, ${parsed.stats.mathtype} MathType, ${parsed.stats.omml} OMML)!`,
+      );
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Không đọc được tệp Word (.docx).');
+    }
+  };
+
+  const handleGenerateFlowExtensionsAI = async (idx: number) => {
+    const st = allStationFlow[idx];
+    if (!st) return;
+    if (!apiKeyManager.hasAnyConfiguredKey()) {
+      setErr('Chưa có API Key Gemini. Hãy vào "Về trang dạy trên lớp" → "Cấu hình API Key" rồi quay lại.');
+      return;
+    }
+    const coreText = st.coreQuestion.text.trim();
+    if (!coreText) {
+      setErr('Vui lòng nhập nội dung Câu 1 (bài tập SGK) của trạm này trước khi gọi AI tạo câu mở rộng.');
+      return;
+    }
+    setAiBusy(true);
+    setErr(null);
+    try {
+      const extQs = await generateExtensionsFromCoreQuestionAI({
+        lessonTitle: lesson ? `${lesson.lessonCode}: ${lesson.title}` : title,
+        stationName: st.title,
+        coreQuestionText: coreText,
+      });
+      if (extQs.length === 0) throw new Error('AI chưa trả về câu mở rộng hợp lệ. Thầy/cô thử lại nhé.');
+      const e1 = extQs.find((x) => x.level === 2);
+      const e2 = extQs.find((x) => x.level === 3);
+      updateFlowStation(idx, {
+        extensionQuestions: [
+          {
+            id: st.extensionQuestions[0]?.id ?? newId('ext1'),
+            kind: 'text',
+            text: e1?.prompt ?? st.extensionQuestions[0]?.text ?? '',
+            options: ['', '', '', ''],
+            correct: e1?.expectedAnswer ?? '',
+            explanation: e1?.expectedAnswer ?? '',
+            hint: e1?.hint ?? '',
+            source: 'ai',
+          },
+          {
+            id: st.extensionQuestions[1]?.id ?? newId('ext2'),
+            kind: 'text',
+            text: e2?.prompt ?? st.extensionQuestions[1]?.text ?? '',
+            options: ['', '', '', ''],
+            correct: e2?.expectedAnswer ?? '',
+            explanation: e2?.expectedAnswer ?? '',
+            hint: e2?.hint ?? '',
+            source: 'ai',
+          },
+        ],
+      });
+      setInfoMsg(`✨ AI 1 đã tạo xong 2 câu mở rộng bám sát bài SGK cho ${st.title}. Thầy/cô rà soát trước khi giao nhé!`);
+    } catch (e) {
+      setErr(
+        e instanceof Error && e.message.startsWith('AI')
+          ? e.message
+          : getFriendlyErrorMessage(e, apiKeyManager.getProvider()),
+      );
+    } finally {
+      setAiBusy(false);
     }
   };
 
@@ -256,13 +428,22 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
       classId,
       dueAt: new Date(due),
       passingScore: Number(passing),
+      mode,
       stations,
+      allStationFlow,
       essays,
     };
     const errs = validateDraft(draft);
     setErrors(errs);
     if (errs.length) return;
-    const aiPending = STATIONS.some((s) => stations[s].some((q) => q.source === 'ai'));
+    const aiPending =
+      mode === 'all-stations-core-plus-ext'
+        ? allStationFlow.some(
+            (st) =>
+              st.coreQuestion.source === 'ai' ||
+              st.extensionQuestions.some((eq) => eq.text.trim() && eq.source === 'ai'),
+          )
+        : STATIONS.some((s) => stations[s].some((q) => q.source === 'ai'));
     if (aiPending && !window.confirm('Bài có câu hỏi do AI tạo. Thầy/cô đã kiểm tra nội dung, đáp án và lời giải thích chưa?')) return;
     setPublishing(true);
     setErr(null);
@@ -333,6 +514,313 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
         </label>
       </div>
 
+      {/* Bộ chọn chế độ giao bài online */}
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <button
+          type="button"
+          onClick={() => {
+            setMode('all-stations-core-plus-ext');
+            if (allStationFlow.length === 0 && lesson) setAllStationFlow(stationFlowFromLesson(lesson));
+          }}
+          className={`rounded-2xl border-2 p-4 text-left transition ${
+            mode === 'all-stations-core-plus-ext'
+              ? 'border-emerald-600 bg-emerald-50/70 shadow-sm'
+              : 'border-slate-200 bg-white hover:border-teal-300'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm font-extrabold text-slate-900">
+              🏁 100% HS đi qua đủ 3 trạm (SGK bắt buộc + mở rộng tự chọn)
+            </span>
+            {mode === 'all-stations-core-plus-ext' && (
+              <span className="rounded-full bg-emerald-700 px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+                Đang chọn
+              </span>
+            )}
+          </div>
+          <p className="mt-1 text-xs text-slate-600">
+            Mỗi bài tập SGK đặt vào 1 trạm. HS yếu chỉ cần làm xong Câu 1 (bài SGK) là chuyển ngay sang trạm tiếp theo; HS khá, giỏi làm nhanh có thêm Câu 2 & Câu 3 mở rộng tư duy.
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setMode('per-student-station')}
+          className={`rounded-2xl border-2 p-4 text-left transition ${
+            mode === 'per-student-station'
+              ? 'border-teal-600 bg-teal-50/70 shadow-sm'
+              : 'border-slate-200 bg-white hover:border-teal-300'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm font-extrabold text-slate-900">
+              🌱 Phiếu phân hóa theo trạm cố định (BTVN Biện pháp 5)
+            </span>
+            {mode === 'per-student-station' && (
+              <span className="rounded-full bg-teal-700 px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+                Đang chọn
+              </span>
+            )}
+          </div>
+          <p className="mt-1 text-xs text-slate-600">
+            Mỗi học sinh tự động chỉ nhìn thấy bộ câu trắc nghiệm dành riêng cho trạm của mình (Khởi hành / Tăng tốc / Bứt phá).
+          </p>
+        </button>
+      </div>
+
+      {mode === 'all-stations-core-plus-ext' ? (
+        <div className="space-y-4 rounded-2xl border-2 border-emerald-200 bg-white p-4 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h3 className="text-sm font-extrabold text-slate-900 md:text-base">
+                📚 Thiết lập 3 trạm bài tập SGK + câu mở rộng cho HS khá, giỏi
+              </h3>
+              <p className="text-xs text-slate-600">
+                Thầy/cô có thể tải file Word mẫu, dán 3 bài tập SGK + câu mở rộng rồi đẩy 1 lần lên cả 3 trạm, hoặc nhập trực tiếp từng trạm bên dưới.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                className={btn.small}
+                onClick={() => void downloadThreeStationWordTemplate()}
+              >
+                <Download className="h-3.5 w-3.5 text-teal-700" /> Tải file Word mẫu 3 trạm
+              </button>
+              <button
+                type="button"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-emerald-700"
+                onClick={() => threeStationWordRef.current?.click()}
+              >
+                <FileUp className="h-3.5 w-3.5" /> Đẩy file Word (.docx) vào 3 trạm
+              </button>
+              <input
+                ref={threeStationWordRef}
+                type="file"
+                accept=".docx"
+                className="hidden"
+                onChange={(e) => {
+                  void handleImportThreeStationsWord(e.target.files?.[0]);
+                  e.target.value = '';
+                }}
+              />
+            </div>
+          </div>
+
+          {/* 3 tab chọn trạm */}
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="tablist">
+            {allStationFlow.map((st, idx) => (
+              <button
+                key={st.id}
+                type="button"
+                role="tab"
+                aria-selected={flowTabIdx === idx}
+                onClick={() => setFlowTabIdx(idx)}
+                className={`rounded-xl border-2 px-3 py-2 text-left text-xs font-extrabold transition ${
+                  flowTabIdx === idx
+                    ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs'
+                    : 'border-slate-200 bg-slate-50 text-slate-800 hover:border-emerald-300'
+                }`}
+              >
+                {STATION_EMOJI[st.tier]} Trạm {idx + 1}: {STATION_LABEL[st.tier].replace(/^Trạm\s+/i, '')}
+                <span className="mt-0.5 block text-[11px] font-medium opacity-90">
+                  1 bài SGK bắt buộc + {st.extensionQuestions.filter((x) => x.text.trim()).length} mở rộng
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {allStationFlow[flowTabIdx] && (() => {
+            const st = allStationFlow[flowTabIdx];
+            const renderFlowQuestionBox = (
+              q: FlowQuestionItem,
+              isCore: boolean,
+              labelText: string,
+              onPatch: (p: Partial<FlowQuestionItem>) => void,
+            ) => {
+              const opts = [...(q.options ?? []), '', '', '', ''].slice(0, 4);
+              return (
+                <div
+                  className={`space-y-2.5 rounded-2xl border-2 p-4 ${
+                    isCore
+                      ? 'border-emerald-300 bg-emerald-50/40'
+                      : 'border-dashed border-amber-300 bg-amber-50/30'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
+                        isCore ? 'bg-emerald-700 text-white' : 'bg-amber-200 text-amber-950'
+                      }`}
+                    >
+                      {labelText}
+                    </span>
+                    <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-0.5 text-[11px] font-bold">
+                      <button
+                        type="button"
+                        onClick={() => onPatch({ kind: 'text' })}
+                        className={`rounded-md px-2 py-1 ${
+                          q.kind === 'text' ? 'bg-teal-600 text-white' : 'text-slate-600'
+                        }`}
+                      >
+                        Tự luận / điền đáp số
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onPatch({ kind: 'mcq', options: opts })}
+                        className={`rounded-md px-2 py-1 ${
+                          q.kind === 'mcq' ? 'bg-teal-600 text-white' : 'text-slate-600'
+                        }`}
+                      >
+                        Trắc nghiệm (tự chấm)
+                      </button>
+                    </div>
+                  </div>
+
+                  <textarea
+                    rows={3}
+                    className={`${inputCls} bg-white`}
+                    value={q.text}
+                    onChange={(e) => onPatch({ text: e.target.value })}
+                    placeholder={
+                      isCore
+                        ? 'Nhập đề bài tập SGK cho trạm này (bắt buộc để 100% HS hoàn thành rồi chuyển trạm)...'
+                        : 'Nhập câu mở rộng tự chọn cho HS làm nhanh xong trước (để trống nếu không cần)...'
+                    }
+                  />
+
+                  {q.kind === 'mcq' ? (
+                    <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                      {opts.map((o, oi) => (
+                        <label key={oi} className="flex items-center gap-2 text-xs">
+                          <input
+                            type="radio"
+                            name={`flow-ok-${q.id}`}
+                            checked={Boolean(o.trim()) && q.correct === o}
+                            onChange={() => onPatch({ correct: o })}
+                          />
+                          <span className="font-bold">{String.fromCharCode(65 + oi)}.</span>
+                          <input
+                            className={`${inputCls} bg-white`}
+                            value={o}
+                            onChange={(e) => {
+                              const next = opts.map((x, j) => (j === oi ? e.target.value : x));
+                              onPatch({
+                                options: next,
+                                correct: q.correct === o ? e.target.value : q.correct,
+                              });
+                            }}
+                          />
+                        </label>
+                      ))}
+                    </div>
+                  ) : (
+                    <input
+                      className={`${inputCls} bg-white`}
+                      value={q.correct}
+                      onChange={(e) => onPatch({ correct: e.target.value, explanation: e.target.value })}
+                      placeholder="Đáp án mẫu / hướng dẫn chữa bài (hiện cho HS tham khảo sau khi nộp)"
+                    />
+                  )}
+
+                  <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                    <input
+                      className={`${inputCls} bg-white`}
+                      value={q.hint ?? ''}
+                      onChange={(e) => onPatch({ hint: e.target.value })}
+                      placeholder="Gợi ý nhẹ (không lộ đáp án — tùy chọn)"
+                    />
+                    <input
+                      className={`${inputCls} bg-white`}
+                      value={q.explanation}
+                      onChange={(e) => onPatch({ explanation: e.target.value })}
+                      placeholder="Lời giải thích sau khi nộp bài"
+                    />
+                  </div>
+                </div>
+              );
+            };
+
+            return (
+              <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/50 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <input
+                    className={`${inputCls} max-w-md bg-white font-bold`}
+                    value={st.title}
+                    onChange={(e) => updateFlowStation(flowTabIdx, { title: e.target.value })}
+                    placeholder={`Tên hiển thị Trạm ${flowTabIdx + 1}`}
+                  />
+                  <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3 py-1.5 text-xs font-bold text-emerald-900 hover:bg-emerald-50">
+                    <ImagePlus className="h-3.5 w-3.5" />
+                    {st.sgkImageUrl ? 'Đổi ảnh bài tập SGK' : 'Gắn ảnh đề bài SGK'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        void handleUploadFlowSgkImage(flowTabIdx, e.target.files?.[0]);
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                </div>
+
+                {st.sgkImageUrl && (
+                  <div className="relative rounded-xl border border-emerald-200 bg-white p-2">
+                    <img
+                      src={st.sgkImageUrl}
+                      alt={st.sgkImageCaption || st.title}
+                      className="mx-auto max-h-40 rounded-lg object-contain"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => updateFlowStation(flowTabIdx, { sgkImageUrl: undefined })}
+                      className="absolute top-2 right-2 rounded-lg bg-white/90 px-2 py-0.5 text-[11px] font-bold text-rose-700 shadow"
+                    >
+                      Bỏ ảnh
+                    </button>
+                  </div>
+                )}
+
+                {renderFlowQuestionBox(
+                  st.coreQuestion,
+                  true,
+                  '★ Câu 1 — Bài tập SGK (bắt buộc · 100% HS hoàn thành để chuyển trạm)',
+                  (p) => updateFlowCore(flowTabIdx, p),
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <p className="text-xs font-extrabold text-amber-950">
+                    🌟 Câu hỏi mở rộng tự chọn cho HS khá, giỏi làm nhanh xong trước (HS yếu không bắt buộc):
+                  </p>
+                  <button
+                    type="button"
+                    disabled={aiBusy}
+                    onClick={() => void handleGenerateFlowExtensionsAI(flowTabIdx)}
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-teal-600 px-3 py-1.5 text-xs font-extrabold text-white hover:from-indigo-700 hover:to-teal-700 disabled:opacity-60"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                    {aiBusy ? 'AI đang sinh câu mở rộng...' : 'AI 1: Tự tạo câu mở rộng 1 & 2 từ Câu 1 SGK'}
+                  </button>
+                </div>
+
+                {st.extensionQuestions.map((eq, ei) => (
+                  <React.Fragment key={eq.id}>
+                    {renderFlowQuestionBox(
+                      eq,
+                      false,
+                      ei === 0
+                        ? '+ Câu 2 — Mở rộng mức 1 (tự chọn cho HS xong sớm)'
+                        : '+ Câu 3 — Mở rộng mức 2 (tự chọn · thử thách HS giỏi)',
+                      (p) => updateFlowExt(flowTabIdx, ei, p),
+                    )}
+                  </React.Fragment>
+                ))}
+              </div>
+            );
+          })()}
+        </div>
+      ) : (
       <div className="rounded-2xl border border-teal-200 bg-white p-4 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-extrabold text-slate-900">
@@ -455,6 +943,7 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
           </button>
         </div>
       </div>
+      )}
 
       <div className="rounded-2xl border border-teal-200 bg-white p-4 shadow-xs">
         <h3 className="text-sm font-extrabold text-slate-900">Câu tự luận (chung cho cả lớp, giáo viên chấm)</h3>

@@ -26,6 +26,7 @@ import {
 } from '../../services/geminiService';
 import { importDocxQuestionsFile } from '../../utils/docxLoader';
 import { STATION_META } from '../../utils/scoring';
+import { StationAuthoringPanel } from '../StationAuthoringPanel';
 
 interface AiLessonStudioTabProps {
   activeLesson: DifferentiatedLesson;
@@ -275,38 +276,6 @@ export const AiLessonStudioTab: React.FC<AiLessonStudioTabProps> = ({
       setErrorMsg(e instanceof Error ? e.message : 'Không đọc được file Word (.docx).');
     }
   };
-
-  const handleUpdateStationPrompt = (tier: StationTier, value: string) => {
-    onUpdateActiveLesson({
-      ...activeLesson,
-      stationTasks: {
-        ...activeLesson.stationTasks,
-        [tier]: {
-          ...activeLesson.stationTasks[tier],
-          corePrompt: value,
-        },
-      },
-    });
-  };
-
-  const handleUpdateStationHints = (tier: StationTier, multiline: string) => {
-    const hints = multiline
-      .split('\n')
-      .map((h) => h.trim())
-      .filter(Boolean);
-    onUpdateActiveLesson({
-      ...activeLesson,
-      stationTasks: {
-        ...activeLesson.stationTasks,
-        [tier]: {
-          ...activeLesson.stationTasks[tier],
-          progressiveHints: hints,
-        },
-      },
-    });
-  };
-
-  const stations: StationTier[] = ['khoi-hanh', 'tang-toc', 'but-pha'];
 
   return (
     <div className="space-y-6 animate-fade-slide">
@@ -635,50 +604,14 @@ export const AiLessonStudioTab: React.FC<AiLessonStudioTabProps> = ({
                 />
               </div>
 
-              {/* Chỉnh sửa gói nhiệm vụ của từng Trạm */}
-              <div className="space-y-3">
-                {stations.map((tier) => {
-                  const meta = STATION_META[tier];
-                  const task = activeLesson.stationTasks[tier];
-                  return (
-                    <div
-                      key={tier}
-                      className={`rounded-xl border ${meta.cardBorder} bg-slate-50/50 p-3.5`}
-                    >
-                      <div className="mb-2 flex items-center justify-between">
-                        <span className={`text-sm font-extrabold ${meta.accentText}`}>
-                          {meta.emoji} {meta.name} — {task.subtitle}
-                        </span>
-                        {task.leveledQuestions && task.leveledQuestions.length > 0 && (
-                          <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-extrabold text-indigo-900">
-                            ✓ Đã có {task.leveledQuestions.length} câu phân hóa (SGK → MR1 → MR2)
-                          </span>
-                        )}
-                      </div>
-
-                      <label className="mb-1 block text-xs font-semibold text-slate-600">
-                        Nhiệm vụ giao riêng cho trạm:
-                      </label>
-                      <textarea
-                        rows={2}
-                        value={task.corePrompt}
-                        onChange={(e) => handleUpdateStationPrompt(tier, e.target.value)}
-                        className="mb-2 w-full rounded-lg border border-slate-300 bg-white p-2.5 text-sm focus:border-teal-600 focus:outline-none"
-                      />
-
-                      <label className="mb-1 block text-xs font-semibold text-slate-600">
-                        Gợi ý mở khóa từng bước (mỗi dòng 1 bước — đảm bảo không ghi sẵn đáp án cuối):
-                      </label>
-                      <textarea
-                        rows={2}
-                        value={task.progressiveHints.join('\n')}
-                        onChange={(e) => handleUpdateStationHints(tier, e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs text-slate-700 focus:border-teal-600 focus:outline-none"
-                      />
-                    </div>
-                  );
-                })}
-              </div>
+              {/* Khung soạn & đẩy file Word (.docx) chia mỗi bài SGK vào 1 trạm + mở rộng cho HS khá, giỏi */}
+              <StationAuthoringPanel
+                lesson={activeLesson}
+                onChangeLesson={onUpdateActiveLesson}
+                hasApiKey={hasApiKey}
+                provider={provider}
+                onOpenApiModal={onOpenApiModal}
+              />
 
               <div className="flex justify-end pt-2">
                 <button

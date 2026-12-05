@@ -51,21 +51,31 @@ interface LiveActivityTabProps {
   onJumpToCopilotWithIssue: (issueText: string) => void;
 }
 
-const LEVEL_STYLE: Record<1 | 2 | 3, { badge: string; border: string; bg: string }> = {
+const LEVEL_STYLE: Record<
+  1 | 2 | 3,
+  { badge: string; border: string; bg: string; requirementTag: string; requirementNote: string }
+> = {
   1: {
-    badge: 'bg-emerald-600 text-white',
-    border: 'border-emerald-200',
-    bg: 'bg-emerald-50/40',
+    badge: 'bg-emerald-700 text-white',
+    border: 'border-emerald-400',
+    bg: 'bg-emerald-50/50',
+    requirementTag: '★ Bắt buộc · 100% HS hoàn thành để qua trạm',
+    requirementNote:
+      'HS yếu/TB chỉ cần hoàn thành Câu 1 (bài tập SGK) là đạt chuẩn trạm và sẵn sàng chuyển sang trạm tiếp theo.',
   },
   2: {
     badge: 'bg-sky-600 text-white',
-    border: 'border-sky-200',
+    border: 'border-dashed border-sky-300',
     bg: 'bg-sky-50/40',
+    requirementTag: '+ Mở rộng tự chọn · HS làm xong sớm',
+    requirementNote: 'Dành cho HS làm nhanh xong Câu 1 SGK; không bắt buộc với HS yếu/TB.',
   },
   3: {
     badge: 'bg-amber-600 text-white',
-    border: 'border-amber-200',
+    border: 'border-dashed border-amber-300',
     bg: 'bg-amber-50/40',
+    requirementTag: '+ Mở rộng nâng cao · Thử thách HS giỏi',
+    requirementNote: 'Cơ hội tư duy sâu thêm cho HS khá, giỏi trong khi chờ lớp chữa bài.',
   },
 };
 
@@ -384,10 +394,10 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-lg font-extrabold text-slate-900 md:text-xl">
-              🏁 Trạm học tập phân hóa 3 mức độ (Câu 1 SGK · Câu 2 MR1 · Câu 3 MR2)
+              🏁 Trạm học tập phân hóa — 100% HS qua đủ 3 trạm (Câu 1 SGK bắt buộc · Câu 2 & Câu 3 mở rộng tự chọn)
             </h3>
             <p className="text-xs text-slate-600 md:text-sm">
-              Mỗi nhóm hỗn hợp (Giỏi – Khá – TB) làm theo khả năng, HSG hỗ trợ giải đáp vướng mắc → GV chiếu kết quả tất cả các nhóm → chọn 1 nhóm chữa bài → chuyển sang trạm tiếp theo.
+              100% học sinh (kể cả HS yếu) chỉ cần hoàn thành <strong>Câu 1 (bài tập SGK)</strong> là đủ điều kiện chuyển trạm; HS khá, giỏi làm nhanh xong trước tiếp tục làm thêm <strong>Câu 2 & Câu 3 mở rộng</strong> và hỗ trợ bạn trong nhóm → GV chiếu kết quả các nhóm → chọn 1 nhóm chữa bài → chuyển sang trạm tiếp theo.
             </p>
           </div>
 
@@ -564,10 +574,19 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                                 >
                                   {lq.label}
                                 </span>
-                                <span className="text-[10px] font-bold text-slate-500">
-                                  Mức {lq.level}/3
+                                <span
+                                  className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                                    lq.level === 1
+                                      ? 'bg-emerald-100 text-emerald-900'
+                                      : 'bg-white/80 text-slate-700'
+                                  }`}
+                                >
+                                  {st.requirementTag}
                                 </span>
                               </div>
+                              <p className="mt-1.5 text-[11px] font-medium text-slate-600">
+                                {st.requirementNote}
+                              </p>
 
                               <MathRichText
                                 content={lq.prompt}

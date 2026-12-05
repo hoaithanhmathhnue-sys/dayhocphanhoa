@@ -288,6 +288,8 @@ export const GroupStationShowcase: React.FC<GroupStationShowcaseProps> = ({
           const mentor =
             members.find((m) => m.isPeerMentor) ??
             members.find((m) => inferAbilityLevel(m) === 'gioi');
+          const corePassed = r.q1Status === 'correct';
+          const extDoneCount = [r.q2Status, r.q3Status].filter((s) => s === 'correct').length;
 
           return (
             <div
@@ -297,12 +299,24 @@ export const GroupStationShowcase: React.FC<GroupStationShowcaseProps> = ({
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h5 className="text-sm font-extrabold text-slate-900">
-                      {gName}{' '}
-                      <span className="text-xs font-semibold text-slate-500">
-                        ({members.length} HS)
-                      </span>
-                    </h5>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <h5 className="text-sm font-extrabold text-slate-900">
+                        {gName}{' '}
+                        <span className="text-xs font-semibold text-slate-500">
+                          ({members.length} HS)
+                        </span>
+                      </h5>
+                      {corePassed && (
+                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-900">
+                          ✅ Đạt chuẩn trạm (xong SGK)
+                        </span>
+                      )}
+                      {extDoneCount > 0 && (
+                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-900">
+                          ⭐ +{extDoneCount} mở rộng
+                        </span>
+                      )}
+                    </div>
                     {mentor && (
                       <p className="text-[11px] font-bold text-amber-800">
                         ⭐ HSG hỗ trợ: {mentor.name}
@@ -336,13 +350,13 @@ export const GroupStationShowcase: React.FC<GroupStationShowcaseProps> = ({
                   </div>
                 </div>
 
-                {/* Chấm nhanh 3 mức độ: Câu 1 SGK, Câu 2 MR1, Câu 3 MR2 */}
+                {/* Chấm nhanh 3 mức độ: Câu 1 SGK bắt buộc, Câu 2 & 3 mở rộng tự chọn */}
                 <div className="mt-2.5 grid grid-cols-3 gap-1.5">
                   {(
                     [
-                      ['q1Status', 'Câu 1 (SGK)'],
-                      ['q2Status', 'Câu 2 (MR1)'],
-                      ['q3Status', 'Câu 3 (MR2)'],
+                      ['q1Status', 'Câu 1 SGK · Bắt buộc'],
+                      ['q2Status', 'Câu 2 MR1 · Tự chọn'],
+                      ['q3Status', 'Câu 3 MR2 · Tự chọn'],
                     ] as const
                   ).map(([field, lbl]) => {
                     const st = r[field];
@@ -502,6 +516,8 @@ export const GroupStationShowcase: React.FC<GroupStationShowcaseProps> = ({
                   const r = getRes(gName);
                   const members = membersOf(gName);
                   const mentor = members.find((m) => m.isPeerMentor);
+                  const corePassed = r.q1Status === 'correct';
+                  const extDoneCount = [r.q2Status, r.q3Status].filter((s) => s === 'correct').length;
                   return (
                     <div
                       key={gName}
@@ -510,7 +526,19 @@ export const GroupStationShowcase: React.FC<GroupStationShowcaseProps> = ({
                       <div>
                         <div className="flex items-center justify-between gap-2">
                           <div>
-                            <h4 className="text-lg font-extrabold text-slate-900">{gName}</h4>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <h4 className="text-lg font-extrabold text-slate-900">{gName}</h4>
+                              {corePassed && (
+                                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-extrabold text-emerald-900">
+                                  ✅ Đạt chuẩn trạm (SGK)
+                                </span>
+                              )}
+                              {extDoneCount > 0 && (
+                                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-extrabold text-amber-900">
+                                  ⭐ +{extDoneCount} mở rộng
+                                </span>
+                              )}
+                            </div>
                             {mentor && (
                               <p className="text-xs font-bold text-amber-800">
                                 ⭐ Hỗ trợ nhóm: {mentor.name}
@@ -533,9 +561,9 @@ export const GroupStationShowcase: React.FC<GroupStationShowcaseProps> = ({
                         <div className="mt-3 grid grid-cols-3 gap-2">
                           {(
                             [
-                              ['Câu 1 (SGK)', r.q1Status],
-                              ['Câu 2 (MR1)', r.q2Status],
-                              ['Câu 3 (MR2)', r.q3Status],
+                              ['Câu 1 SGK · Bắt buộc', r.q1Status],
+                              ['Câu 2 MR1 · Tự chọn', r.q2Status],
+                              ['Câu 3 MR2 · Tự chọn', r.q3Status],
                             ] as const
                           ).map(([lbl, st]) => (
                             <div

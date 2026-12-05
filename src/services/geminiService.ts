@@ -985,6 +985,65 @@ Trả về JSON là mảng đúng 3 đối tượng:
     .filter((q) => q.prompt.length > 0);
 };
 
+/**
+ * AI 1 (chuyên biệt cho mô hình 100% HS qua tất cả các trạm):
+ * Từ Câu 1 (bài tập SGK bắt buộc) mà giáo viên nhập/dán vào 1 trạm,
+ * AI tự đề xuất Câu 2 (mở rộng mức 1) và Câu 3 (mở rộng mức 2) cho HS khá, giỏi làm nhanh xong trước.
+ */
+export const generateExtensionsFromCoreQuestionAI = async (params: {
+  lessonTitle: string;
+  stationName: string;
+  coreQuestionText: string;
+}): Promise<StationLevelQuestion[]> => {
+  const prompt = `Bạn đang hỗ trợ giáo viên Toán lớp 5 (bộ Kết nối tri thức với cuộc sống) thiết kế câu hỏi mở rộng cho "${params.stationName}" của bài "${params.lessonTitle}".
+
+Trong trạm này, 100% học sinh đều làm Câu 1 (bài tập SGK — bắt buộc):
+"""
+${params.coreQuestionText}
+"""
+Học sinh yếu/trung bình chỉ cần hoàn thành Câu 1 là đủ điều kiện chuyển sang trạm tiếp theo.
+
+Hãy tạo ĐÚNG 2 câu hỏi mở rộng tự chọn bám sát nội dung và số liệu của Câu 1 để học sinh khá, giỏi làm xong sớm có cơ hội tư duy thêm:
+- Câu 2 (level = 2): Mở rộng mức 1 (tự chọn) — yêu cầu giải thích bản chất, đảo chiều câu hỏi hoặc nhận xét quy luật từ Câu 1.
+- Câu 3 (level = 3): Mở rộng mức 2 (tự chọn) — bài toán phát hiện lỗi sai thường gặp, thay đổi dữ kiện hoặc vận dụng thực tiễn nâng cao.
+
+Quy tắc bắt buộc:
+- Chỉ dùng kiến thức Toán lớp 5, viết số thập phân bằng dấu phẩy (ví dụ 2,75).
+- Kiểm tra kĩ tính chính xác toán học của đáp án.
+- Không tự ý viết hoa đầu mỗi từ giữa câu.
+
+Trả về JSON dạng mảng đúng 2 phần tử:
+[
+  {"level":2,"label":"Câu 2 — Mở rộng mức 1 (tự chọn)","prompt":"...","hint":"...","expectedAnswer":"...","peerSupportTip":"..."},
+  {"level":3,"label":"Câu 3 — Mở rộng mức 2 (tự chọn)","prompt":"...","hint":"...","expectedAnswer":"...","peerSupportTip":"..."}
+]`;
+
+  const res = await generateContentWithModelFallback({
+    label: 'ai-extensions-from-core',
+    thinkingLevel: ThinkingLevel.MEDIUM,
+    maxOutputTokens: 3072,
+    responseMimeType: 'application/json',
+    systemInstruction: SYSTEM_PEDAGOGY_TOAN5,
+    contents: prompt,
+  });
+
+  const parsed = JSON.parse(cleanJsonText(res.text));
+  if (!Array.isArray(parsed)) return [];
+  return parsed
+    .slice(0, 2)
+    .map((q: Record<string, unknown>, idx: number) => ({
+      id: `ai-ext-${Date.now()}-${idx + 2}`,
+      level: (idx === 0 ? 2 : 3) as 2 | 3,
+      label:
+        idx === 0 ? 'Câu 2 — Mở rộng mức 1 (tự chọn)' : 'Câu 3 — Mở rộng mức 2 (tự chọn)',
+      prompt: String(q.prompt ?? '').trim(),
+      hint: String(q.hint ?? '').trim() || undefined,
+      expectedAnswer: String(q.expectedAnswer ?? '').trim(),
+      peerSupportTip: String(q.peerSupportTip ?? '').trim() || undefined,
+    }))
+    .filter((q) => q.prompt.length > 0);
+};
+
 export const generateCustomMcqAI = async (params: {
   lessonTitle: string;
   customRequirement: string;

@@ -58,8 +58,10 @@ import {
   type SubmissionDoc,
 } from '../api';
 import {
+  ALL_FLOW_KEY,
   STATION_EMOJI,
   STATION_LABEL,
+  evaluateAllStationsFlow,
   formatStudentNumber,
   formatViDateTime,
   gradeMcq,
@@ -67,6 +69,7 @@ import {
   resultsToCsv,
   type AnswerKey,
   type ResultRow,
+  type StationFlowSummary,
 } from '../model';
 import { ErrorBox, Spinner, btn, friendlyError, inputCls } from '../ui';
 
@@ -145,6 +148,16 @@ export const AssignmentResults: React.FC<Props> = ({
   }, [subs]);
 
   const essayMax = a.essays.reduce((n, e) => n + e.maxScore, 0);
+  const isAllFlow = a.mode === 'all-stations-core-plus-ext' && Boolean(a.allStationFlow?.length);
+
+  const flowSummaryByNumber = useMemo(() => {
+    const m = new Map<number, StationFlowSummary>();
+    if (!isAllFlow || !a.allStationFlow) return m;
+    for (const [num, sub] of latestByNumber.entries()) {
+      m.set(num, evaluateAllStationsFlow(a.allStationFlow, sub.answers ?? {}, key));
+    }
+    return m;
+  }, [isAllFlow, a.allStationFlow, latestByNumber, key]);
 
   const rows: ResultRow[] = useMemo(() => {
     const list = students ?? [];
@@ -157,8 +170,22 @@ export const AssignmentResults: React.FC<Props> = ({
     return base.map((b) => {
       const sub = latestByNumber.get(b.number);
       if (!sub) return { ...b, submitted: false };
-      const qs = a.stations[sub.station] ?? [];
-      const mcq = qs.length ? gradeMcq(sub.station, qs, sub.answers ?? {}, key) : undefined;
+      let mcq = undefined;
+      if (isAllFlow) {
+        const fs = flowSummaryByNumber.get(b.number);
+        if (fs) {
+          const coreScore = fs.coreMcqTotal === fs.coreTotal ? fs.coreMcqCorrect : fs.coreCompleted;
+          mcq = {
+            correct: coreScore,
+            total: fs.coreTotal,
+            percent: fs.corePercent,
+            perQuestion: {},
+          };
+        }
+      } else {
+        const qs = a.stations[sub.station] ?? [];
+        mcq = qs.length ? gradeMcq(sub.station, qs, sub.answers ?? {}, key) : undefined;
+      }
       const essayTotal = sub.essayScores
         ? Object.values(sub.essayScores).reduce((n, v) => n + (Number(v) || 0), 0)
         : undefined;
@@ -174,7 +201,7 @@ export const AssignmentResults: React.FC<Props> = ({
         feedback: sub.feedback,
       };
     });
-  }, [students, latestByNumber, a, key, essayMax]);
+  }, [students, latestByNumber, a, key, essayMax, isAllFlow, flowSummaryByNumber]);
 
   const submittedRows = useMemo(() => rows.filter((r) => r.submitted), [rows]);
   const submittedCount = submittedRows.length;
@@ -182,10 +209,32 @@ export const AssignmentResults: React.FC<Props> = ({
 
   // Chuẩn bị dữ liệu chi tiết câu sai cho AI 3/4 và Google Sheets
   const sheetsRows: SheetsExportRow[] = useMemo(() => {
+    const fk = key[ALL_FLOW_KEY] ?? {};
     return rows.map((r) => {
       const sub = latestByNumber.get(r.number);
       const wrongList: string[] = [];
-      if (sub) {
+      let scoreText = r.mcq ? `${r.mcq.correct}/${r.mcq.total}` : '';
+      if (sub && isAllFlow && a.allStationFlow) {
+        const fs = flowSummaryByNumber.get(r.number);
+        if (fs) {
+          scoreText = `SGK ${fs.coreCompleted}/${fs.coreTotal} trạm${fs.extAttempted > 0 ? ` (+${fs.extAttempted} MR)` : ''}`;
+        }
+        a.allStationFlow.forEach((st, idx) => {
+          const cq = st.coreQuestion;
+          const ans = (sub.answers?.[cq.id] ?? '').trim();
+          if (!ans) {
+            wrongList.push(`T${idx + 1}-SGK: chưa làm`);
+          } else if (cq.kind === 'mcq' && ans !== fk[cq.id]?.correct) {
+            wrongList.push(`T${idx + 1}-SGK(chọn:${ans}/đúng:${fk[cq.id]?.correct ?? '?'})`);
+          }
+          st.extensionQuestions.forEach((eq, ei) => {
+            const eAns = (sub.answers?.[eq.id] ?? '').trim();
+            if (eAns && eq.kind === 'mcq' && eAns !== fk[eq.id]?.correct) {
+              wrongList.push(`T${idx + 1}-MR${ei + 1}(chọn:${eAns}/đúng:${fk[eq.id]?.correct ?? '?'})`);
+            }
+          });
+        });
+      } else if (sub) {
         const qs = a.stations[sub.station] ?? [];
         const k = key[sub.station] ?? {};
         qs.forEach((q, idx) => {
@@ -198,9 +247,9 @@ export const AssignmentResults: React.FC<Props> = ({
       return {
         code: `HS${formatStudentNumber(r.number)}`,
         name: r.name,
-        stationLabel: STATION_LABEL[r.station],
+        stationLabel: isAllFlow ? 'Đủ 3 trạm' : STATION_LABEL[r.station],
         submitted: r.submitted ? 'Đã nộp' : 'Chưa nộp',
-        scoreText: r.mcq ? `${r.mcq.correct}/${r.mcq.total}` : '',
+        scoreText,
         percent: r.mcq ? String(r.mcq.percent) : '',
         passedText: r.passed === undefined ? '' : r.passed ? 'Đạt' : 'Cần ôn thêm',
         wrongDetails: wrongList.join('; '),
@@ -208,7 +257,7 @@ export const AssignmentResults: React.FC<Props> = ({
         feedback: r.feedback ?? '',
       };
     });
-  }, [rows, latestByNumber, a.stations, key]);
+  }, [rows, latestByNumber, a.stations, a.allStationFlow, isAllFlow, flowSummaryByNumber, key]);
 
   const exportCsv = () => {
     const blob = new Blob([resultsToCsv(rows, a.passingScore)], { type: 'text/csv;charset=utf-8' });
@@ -292,33 +341,65 @@ export const AssignmentResults: React.FC<Props> = ({
     setAiBusy('analyze');
     setErr(null);
     try {
+      const fk = key[ALL_FLOW_KEY] ?? {};
       const items = submittedRows.map((r) => {
         const sub = latestByNumber.get(r.number)!;
-        const qs = a.stations[sub.station] ?? [];
-        const k = key[sub.station] ?? {};
         const wrongDetails: string[] = [];
-        qs.forEach((q, idx) => {
-          const ans = sub.answers?.[q.id];
-          if (ans !== k[q.id]?.correct) {
-            wrongDetails.push(
-              `Câu ${idx + 1} ("${q.text}"): chọn "${ans ?? 'bỏ trống'}" (đáp án đúng: "${k[q.id]?.correct ?? '?'}")`,
-            );
-          }
-        });
-        const essaySnippets = a.essays
-          .map((e, idx) =>
-            sub.essays?.[e.id]?.trim()
-              ? `Tự luận ${idx + 1} ("${e.prompt}"): "${sub.essays[e.id].trim().slice(0, 250)}"`
-              : '',
-          )
-          .filter(Boolean);
+        const flowTextSnippets: string[] = [];
+        if (isAllFlow && a.allStationFlow) {
+          a.allStationFlow.forEach((st, idx) => {
+            const cq = st.coreQuestion;
+            const cAns = (sub.answers?.[cq.id] ?? '').trim();
+            if (!cAns) {
+              wrongDetails.push(`Trạm ${idx + 1} - Bài SGK ("${cq.text}"): HS bỏ trống chưa làm`);
+            } else if (cq.kind === 'mcq' && cAns !== fk[cq.id]?.correct) {
+              wrongDetails.push(`Trạm ${idx + 1} - Bài SGK ("${cq.text}"): chọn "${cAns}" (đúng: "${fk[cq.id]?.correct ?? '?'}")`);
+            } else if (cq.kind === 'text') {
+              flowTextSnippets.push(
+                `Trạm ${idx + 1} SGK ("${cq.text}"): HS viết "${cAns.slice(0, 180)}" (đáp án mẫu: "${(fk[cq.id]?.correct ?? '').slice(0, 140)}")`,
+              );
+            }
+            st.extensionQuestions.forEach((eq, ei) => {
+              const eAns = (sub.answers?.[eq.id] ?? '').trim();
+              if (!eAns) return;
+              if (eq.kind === 'mcq' && eAns !== fk[eq.id]?.correct) {
+                wrongDetails.push(`Trạm ${idx + 1} - Mở rộng ${ei + 1}: chọn "${eAns}" (đúng: "${fk[eq.id]?.correct ?? '?'}")`);
+              } else if (eq.kind === 'text') {
+                flowTextSnippets.push(
+                  `Trạm ${idx + 1} Mở rộng ${ei + 1}: HS viết "${eAns.slice(0, 180)}" (đáp án mẫu: "${(fk[eq.id]?.correct ?? '').slice(0, 140)}")`,
+                );
+              }
+            });
+          });
+        } else {
+          const qs = a.stations[sub.station] ?? [];
+          const k = key[sub.station] ?? {};
+          qs.forEach((q, idx) => {
+            const ans = sub.answers?.[q.id];
+            if (ans !== k[q.id]?.correct) {
+              wrongDetails.push(
+                `Câu ${idx + 1} ("${q.text}"): chọn "${ans ?? 'bỏ trống'}" (đáp án đúng: "${k[q.id]?.correct ?? '?'}")`,
+              );
+            }
+          });
+        }
+        const essaySnippets = [
+          ...flowTextSnippets,
+          ...a.essays
+            .map((e, idx) =>
+              sub.essays?.[e.id]?.trim()
+                ? `Tự luận ${idx + 1} ("${e.prompt}"): "${sub.essays[e.id].trim().slice(0, 250)}"`
+                : '',
+            )
+            .filter(Boolean),
+        ];
 
         return {
           code: `HS${formatStudentNumber(r.number)}`,
           realLabel: `${r.name} (STT ${formatStudentNumber(r.number)})`,
           station: sub.station,
           scorePercent: r.mcq?.percent,
-          wrongDetails: wrongDetails.length > 0 ? wrongDetails : ['Đúng toàn bộ phần trắc nghiệm'],
+          wrongDetails: wrongDetails.length > 0 ? wrongDetails : ['Hoàn thành bài làm cơ bản'],
           essaySnippets,
         };
       });
@@ -494,8 +575,16 @@ export const AssignmentResults: React.FC<Props> = ({
         </div>
 
         <p className="mt-3 text-sm text-slate-700">
-          Đã nộp <strong>{submittedCount}</strong>/{rows.length} · Đạt phần trắc nghiệm (≥ {a.passingScore}%):{' '}
-          <strong>{passedCount}</strong>
+          Đã nộp <strong>{submittedCount}</strong>/{rows.length} ·{' '}
+          {isAllFlow ? (
+            <>
+              Hoàn thành nhiệm vụ SGK 3 trạm (≥ {a.passingScore}%): <strong>{passedCount}</strong>
+            </>
+          ) : (
+            <>
+              Đạt phần trắc nghiệm (≥ {a.passingScore}%): <strong>{passedCount}</strong>
+            </>
+          )}
           {!isOpen && <span className="ml-2 rounded bg-slate-200 px-2 py-0.5 text-xs font-bold">Đã khóa nhận bài</span>}
         </p>
 
@@ -706,13 +795,15 @@ export const AssignmentResults: React.FC<Props> = ({
                 <th className="px-3 py-2">Họ và tên / nhóm</th>
                 <th className="px-3 py-2">Trạm</th>
                 <th className="px-3 py-2">Nộp lúc</th>
-                <th className="px-3 py-2">Trắc nghiệm</th>
+                <th className="px-3 py-2">{isAllFlow ? 'Kết quả 3 trạm (SGK + mở rộng)' : 'Trắc nghiệm'}</th>
                 <th className="px-3 py-2">Tự luận</th>
                 <th className="px-3 py-2"></th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
+              {rows.map((r) => {
+                const fs = flowSummaryByNumber.get(r.number);
+                return (
                 <React.Fragment key={r.number}>
                   <tr className="border-t border-slate-100">
                     <td className="px-3 py-2 font-mono font-bold">{formatStudentNumber(r.number)}</td>
@@ -732,14 +823,33 @@ export const AssignmentResults: React.FC<Props> = ({
                       )}
                     </td>
                     <td className="px-3 py-2">
-                      {r.mcq && (
-                        <span
-                          className={`rounded-lg px-2 py-0.5 text-xs font-bold ${
-                            r.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'
-                          }`}
-                        >
-                          {r.mcq.correct}/{r.mcq.total} ({r.mcq.percent}%)
-                        </span>
+                      {isAllFlow && fs ? (
+                        <div className="flex flex-wrap items-center gap-1">
+                          <span
+                            className={`rounded-lg px-2 py-0.5 text-xs font-bold ${
+                              fs.coreCompleted === fs.coreTotal
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : 'bg-amber-100 text-amber-900'
+                            }`}
+                          >
+                            SGK: {fs.coreCompleted}/{fs.coreTotal} trạm
+                          </span>
+                          {fs.extAttempted > 0 && (
+                            <span className="rounded-lg bg-amber-100 px-2 py-0.5 text-xs font-extrabold text-amber-900">
+                              ⭐ +{fs.extAttempted} MR
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        r.mcq && (
+                          <span
+                            className={`rounded-lg px-2 py-0.5 text-xs font-bold ${
+                              r.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'
+                            }`}
+                          >
+                            {r.mcq.correct}/{r.mcq.total} ({r.mcq.percent}%)
+                          </span>
+                        )
                       )}
                     </td>
                     <td className="px-3 py-2 text-xs">
@@ -775,7 +885,8 @@ export const AssignmentResults: React.FC<Props> = ({
                     </tr>
                   )}
                 </React.Fragment>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         )}
@@ -823,6 +934,7 @@ export const AssignmentResults: React.FC<Props> = ({
               <div className="grid flex-1 grid-cols-1 gap-4 overflow-y-auto bg-slate-50 p-5 sm:grid-cols-2 lg:grid-cols-3">
                 {submittedRows.map((r) => {
                   const sub = latestByNumber.get(r.number)!;
+                  const fs = flowSummaryByNumber.get(r.number);
                   const qs = a.stations[sub.station] ?? [];
                   const k = key[sub.station] ?? {};
                   return (
@@ -835,36 +947,94 @@ export const AssignmentResults: React.FC<Props> = ({
                           <div>
                             <p className="text-base font-extrabold text-slate-900">{r.name}</p>
                             <p className="text-xs text-slate-500">
-                              {STATION_EMOJI[r.station]} {STATION_LABEL[r.station]}
+                              {isAllFlow ? '🏁 Đủ 3 trạm' : `${STATION_EMOJI[r.station]} ${STATION_LABEL[r.station]}`}
                             </p>
                           </div>
-                          {r.mcq && (
-                            <span
-                              className={`rounded-xl px-2.5 py-1 text-xs font-extrabold ${
-                                r.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'
-                              }`}
-                            >
-                              {r.mcq.correct}/{r.mcq.total} ({r.mcq.percent}%)
-                            </span>
+                          {isAllFlow && fs ? (
+                            <div className="flex flex-col items-end gap-1">
+                              <span
+                                className={`rounded-xl px-2.5 py-0.5 text-xs font-extrabold ${
+                                  fs.coreCompleted === fs.coreTotal
+                                    ? 'bg-emerald-100 text-emerald-800'
+                                    : 'bg-amber-100 text-amber-900'
+                                }`}
+                              >
+                                SGK: {fs.coreCompleted}/{fs.coreTotal} trạm
+                              </span>
+                              {fs.extAttempted > 0 && (
+                                <span className="rounded-xl bg-amber-100 px-2 py-0.5 text-[11px] font-extrabold text-amber-900">
+                                  ⭐ +{fs.extAttempted} mở rộng
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            r.mcq && (
+                              <span
+                                className={`rounded-xl px-2.5 py-1 text-xs font-extrabold ${
+                                  r.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'
+                                }`}
+                              >
+                                {r.mcq.correct}/{r.mcq.total} ({r.mcq.percent}%)
+                              </span>
+                            )
                           )}
                         </div>
 
-                        {qs.length > 0 && (
-                          <div className="mt-3 flex flex-wrap gap-1.5">
-                            {qs.map((q, idx) => {
-                              const ok = sub.answers?.[q.id] === k[q.id]?.correct;
+                        {isAllFlow && a.allStationFlow ? (
+                          <div className="mt-3 space-y-1.5">
+                            {a.allStationFlow.map((st, idx) => {
+                              const cInfo = fs?.perQuestion[st.coreQuestion.id];
+                              const extDone = st.extensionQuestions.filter(
+                                (eq) => fs?.perQuestion[eq.id]?.answered,
+                              ).length;
                               return (
-                                <span
-                                  key={q.id}
-                                  className={`rounded-lg px-2 py-1 text-xs font-extrabold ${
-                                    ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
-                                  }`}
+                                <div
+                                  key={st.id}
+                                  className="flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs"
                                 >
-                                  C{idx + 1}: {ok ? '✓' : '✗'}
-                                </span>
+                                  <span className="font-bold text-slate-700">
+                                    Trạm {idx + 1} (SGK):
+                                  </span>
+                                  <div className="flex items-center gap-1.5">
+                                    <span
+                                      className={`rounded px-1.5 py-0.5 font-extrabold ${
+                                        cInfo?.answered
+                                          ? cInfo.correct === false
+                                            ? 'bg-rose-100 text-rose-800'
+                                            : 'bg-emerald-100 text-emerald-800'
+                                          : 'bg-slate-200 text-slate-600'
+                                      }`}
+                                    >
+                                      {cInfo?.answered ? (cInfo.correct === false ? '✗ Sai' : '✓ Xong') : '— Chưa làm'}
+                                    </span>
+                                    {extDone > 0 && (
+                                      <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-extrabold text-amber-900">
+                                        +{extDone} MR
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
                               );
                             })}
                           </div>
+                        ) : (
+                          qs.length > 0 && (
+                            <div className="mt-3 flex flex-wrap gap-1.5">
+                              {qs.map((q, idx) => {
+                                const ok = sub.answers?.[q.id] === k[q.id]?.correct;
+                                return (
+                                  <span
+                                    key={q.id}
+                                    className={`rounded-lg px-2 py-1 text-xs font-extrabold ${
+                                      ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                                    }`}
+                                  >
+                                    C{idx + 1}: {ok ? '✓' : '✗'}
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          )
                         )}
 
                         {a.essays.length > 0 && (
@@ -952,6 +1122,8 @@ const SubmissionDetail: React.FC<{
   const [aiFbBusy, setAiFbBusy] = useState(false);
   const [aiFb, setAiFb] = useState<AiStudentFeedbackSuggestion | null>(null);
 
+  const isAllFlow = a.mode === 'all-stations-core-plus-ext' && Boolean(a.allStationFlow?.length);
+  const flowKey = answerKey[ALL_FLOW_KEY] ?? {};
   const qs = a.stations[sub.station] ?? [];
   const k = answerKey[sub.station] ?? {};
 
@@ -962,24 +1134,64 @@ const SubmissionDetail: React.FC<{
     }
     setAiFbBusy(true);
     try {
-      const wrongQuestions = qs
-        .filter((q) => sub.answers?.[q.id] !== k[q.id]?.correct)
-        .map((q) => ({
-          question: q.text,
-          chosen: sub.answers?.[q.id] ?? '(bỏ trống)',
-          correct: k[q.id]?.correct ?? '?',
-        }));
-      const g = qs.length > 0 ? gradeMcq(sub.station, qs, sub.answers ?? {}, answerKey) : undefined;
-      const essayAnswers = a.essays
-        .map((e) => ({ prompt: e.prompt, answer: sub.essays?.[e.id] ?? '' }))
-        .filter((e) => e.answer.trim());
+      let wrongQuestions: { question: string; chosen: string; correct: string }[] = [];
+      let scorePercent: number | undefined;
+      const extraEssays: { prompt: string; answer: string }[] = [];
+
+      if (isAllFlow && a.allStationFlow) {
+        const fs = evaluateAllStationsFlow(a.allStationFlow, sub.answers ?? {}, answerKey);
+        scorePercent = fs.corePercent;
+        a.allStationFlow.forEach((st, idx) => {
+          const cq = st.coreQuestion;
+          const cAns = (sub.answers?.[cq.id] ?? '').trim();
+          if (!cAns || (cq.kind === 'mcq' && cAns !== flowKey[cq.id]?.correct)) {
+            wrongQuestions.push({
+              question: `Trạm ${idx + 1} SGK: ${cq.text}`,
+              chosen: cAns || '(bỏ trống)',
+              correct: flowKey[cq.id]?.correct ?? 'Theo hướng dẫn SGK',
+            });
+          } else if (cq.kind === 'text') {
+            extraEssays.push({ prompt: `Trạm ${idx + 1} SGK: ${cq.text}`, answer: cAns });
+          }
+          st.extensionQuestions.forEach((eq, ei) => {
+            const eAns = (sub.answers?.[eq.id] ?? '').trim();
+            if (!eAns) return;
+            if (eq.kind === 'mcq' && eAns !== flowKey[eq.id]?.correct) {
+              wrongQuestions.push({
+                question: `Trạm ${idx + 1} Mở rộng ${ei + 1}: ${eq.text}`,
+                chosen: eAns,
+                correct: flowKey[eq.id]?.correct ?? '?',
+              });
+            } else if (eq.kind === 'text') {
+              extraEssays.push({ prompt: `Trạm ${idx + 1} Mở rộng ${ei + 1}: ${eq.text}`, answer: eAns });
+            }
+          });
+        });
+      } else {
+        wrongQuestions = qs
+          .filter((q) => sub.answers?.[q.id] !== k[q.id]?.correct)
+          .map((q) => ({
+            question: q.text,
+            chosen: sub.answers?.[q.id] ?? '(bỏ trống)',
+            correct: k[q.id]?.correct ?? '?',
+          }));
+        const g = qs.length > 0 ? gradeMcq(sub.station, qs, sub.answers ?? {}, answerKey) : undefined;
+        scorePercent = g?.percent;
+      }
+
+      const essayAnswers = [
+        ...extraEssays,
+        ...a.essays
+          .map((e) => ({ prompt: e.prompt, answer: sub.essays?.[e.id] ?? '' }))
+          .filter((e) => e.answer.trim()),
+      ];
 
       const suggestion = await generatePersonalizedFeedbackAI({
         lessonTitle: a.lessonTitle || a.title,
         studentCode: `HS${formatStudentNumber(sub.number)}`,
         realLabel: sub.studentName,
         station: sub.station,
-        scorePercent: g?.percent,
+        scorePercent,
         wrongQuestions,
         essayAnswers,
       });
@@ -1019,21 +1231,60 @@ const SubmissionDetail: React.FC<{
 
   return (
     <div className="space-y-3 text-sm">
-      {qs.length > 0 && (
-        <ol className="ml-5 list-decimal space-y-1">
-          {qs.map((q) => {
-            const ans = sub.answers?.[q.id];
-            const ok = ans !== undefined && k[q.id]?.correct === ans;
+      {isAllFlow && a.allStationFlow ? (
+        <div className="space-y-2.5">
+          {a.allStationFlow.map((st, idx) => {
+            const cq = st.coreQuestion;
+            const cAns = (sub.answers?.[cq.id] ?? '').trim();
             return (
-              <li key={q.id}>
-                <span className="text-slate-800">{q.text}</span>{' '}
-                <span className={ok ? 'font-bold text-emerald-700' : 'font-bold text-rose-700'}>
-                  — Em chọn: {ans ?? '(bỏ trống)'} {ok ? '✓' : `✗ (đúng: ${k[q.id]?.correct ?? '?'})`}
-                </span>
-              </li>
+              <div key={st.id} className="space-y-1.5 rounded-xl border border-teal-200 bg-white p-3">
+                <p className="text-xs font-extrabold text-teal-900">
+                  {STATION_EMOJI[st.tier]} Trạm {idx + 1}: {st.title}
+                </p>
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-2.5 text-xs">
+                  <p className="font-bold text-emerald-950">★ Câu 1 SGK (bắt buộc): {cq.text}</p>
+                  <p className="mt-1 whitespace-pre-wrap text-slate-900">
+                    <strong>HS làm:</strong> {cAns || <em className="text-slate-400">(chưa làm)</em>}
+                  </p>
+                  {flowKey[cq.id]?.correct && (
+                    <p className="mt-0.5 text-emerald-800">
+                      <strong>Đáp án mẫu:</strong> {flowKey[cq.id].correct}
+                    </p>
+                  )}
+                </div>
+                {st.extensionQuestions.map((eq, ei) => {
+                  const eAns = (sub.answers?.[eq.id] ?? '').trim();
+                  return (
+                    <div key={eq.id} className="rounded-lg border border-dashed border-amber-300 bg-amber-50/40 p-2.5 text-xs">
+                      <p className="font-bold text-amber-950">+ Câu mở rộng {ei + 1} (tự chọn): {eq.text}</p>
+                      <p className="mt-1 whitespace-pre-wrap text-slate-900">
+                        <strong>HS làm:</strong>{' '}
+                        {eAns || <em className="text-slate-400">(không làm — phần tự chọn)</em>}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
             );
           })}
-        </ol>
+        </div>
+      ) : (
+        qs.length > 0 && (
+          <ol className="ml-5 list-decimal space-y-1">
+            {qs.map((q) => {
+              const ans = sub.answers?.[q.id];
+              const ok = ans !== undefined && k[q.id]?.correct === ans;
+              return (
+                <li key={q.id}>
+                  <span className="text-slate-800">{q.text}</span>{' '}
+                  <span className={ok ? 'font-bold text-emerald-700' : 'font-bold text-rose-700'}>
+                    — Em chọn: {ans ?? '(bỏ trống)'} {ok ? '✓' : `✗ (đúng: ${k[q.id]?.correct ?? '?'})`}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        )
       )}
       {a.essays.map((e, i) => (
         <div key={e.id} className="rounded-lg border border-slate-200 bg-white p-3">

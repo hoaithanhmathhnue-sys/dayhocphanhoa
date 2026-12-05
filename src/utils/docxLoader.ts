@@ -77,7 +77,7 @@ export async function ensureKatexLoaded(): Promise<boolean> {
   if (w.renderMathInElement) return true;
   try {
     await loadPublicScript('/katex/katex.min.js');
-    await loadPublicScript('/katex/contrib/auto-render.min.js');
+    await loadPublicScript('/katex/auto-render.min.js');
     return Boolean(w.renderMathInElement);
   } catch {
     return false;

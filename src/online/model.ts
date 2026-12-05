@@ -1,5 +1,6 @@
 // Kiểu dữ liệu và hàm thuần cho chức năng "Giao bài online" (không phụ thuộc Firebase để dễ kiểm thử).
 import type { DifferentiatedLesson, Question, StationTier } from '../types/education';
+import { resolveStationLeveledQuestions } from '../utils/classroomWorkflow';
 
 export const STATIONS: StationTier[] = ['khoi-hanh', 'tang-toc', 'but-pha'];
 export const STATION_LABEL: Record<StationTier, string> = {
@@ -100,6 +101,55 @@ export interface EssayItem {
 
 export type StationQuestions = Record<StationTier, McqItem[]>;
 
+/** Chế độ tổ chức bài giao online:
+ *  - 'per-student-station': mỗi HS làm bộ câu theo trạm được phân công (BTVN Biện pháp 5).
+ *  - 'all-stations-core-plus-ext': 100% HS đi qua đủ 3 trạm — mỗi trạm có Câu 1 SGK bắt buộc
+ *    (làm xong là chuyển sang trạm tiếp) và Câu 2, Câu 3 mở rộng tự chọn cho HS khá, giỏi.
+ */
+export type AssignmentMode = 'per-student-station' | 'all-stations-core-plus-ext';
+export type FlowQuestionKind = 'mcq' | 'text';
+
+export interface FlowQuestionItem {
+  id: string;
+  kind: FlowQuestionKind;
+  text: string;
+  options?: string[];
+  correct: string;
+  explanation: string;
+  hint?: string;
+  source?: 'lesson' | 'teacher' | 'ai';
+}
+
+export interface PublicFlowQuestion {
+  id: string;
+  kind: FlowQuestionKind;
+  text: string;
+  options?: string[];
+  hint?: string;
+}
+
+export interface StationFlowDraft {
+  id: string;
+  tier: StationTier;
+  title: string;
+  sgkImageUrl?: string;
+  sgkImageCaption?: string;
+  coreQuestion: FlowQuestionItem;
+  extensionQuestions: FlowQuestionItem[];
+}
+
+export interface PublicStationFlow {
+  id: string;
+  tier: StationTier;
+  title: string;
+  sgkImageUrl?: string;
+  sgkImageCaption?: string;
+  coreQuestion: PublicFlowQuestion;
+  extensionQuestions: PublicFlowQuestion[];
+}
+
+export const ALL_FLOW_KEY = 'all-flow';
+
 export interface AssignmentDraft {
   title: string;
   lessonTitle: string;
@@ -107,7 +157,9 @@ export interface AssignmentDraft {
   classId: string;
   dueAt: Date;
   passingScore: number;
+  mode?: AssignmentMode;
   stations: StationQuestions;
+  allStationFlow?: StationFlowDraft[];
   essays: EssayItem[];
 }
 
@@ -173,6 +225,63 @@ export function homeworkEssaysFromLesson(lesson: DifferentiatedLesson): EssayIte
   }));
 }
 
+/** Chuyển 3 trạm của bài học (mỗi bài tập SGK = 1 trạm + câu mở rộng) sang cấu trúc giao bài 100% HS qua 3 trạm. */
+export function stationFlowFromLesson(lesson: DifferentiatedLesson): StationFlowDraft[] {
+  return STATIONS.map((tier, idx) => {
+    const task = lesson.stationTasks[tier];
+    const leveled = resolveStationLeveledQuestions(task);
+    const q1 = leveled.find((q) => q.level === 1) ?? leveled[0];
+    const q2 = leveled.find((q) => q.level === 2) ?? leveled[1];
+    const q3 = leveled.find((q) => q.level === 3) ?? leveled[2];
+
+    const buildFlowQ = (
+      lq: typeof q1 | undefined,
+      suffix: string,
+      fallbackText: string,
+    ): FlowQuestionItem => ({
+      id: `flow-${tier}-${suffix}`,
+      kind: 'text',
+      text: (lq?.prompt ?? fallbackText).trim(),
+      options: ['', '', '', ''],
+      correct: (lq?.expectedAnswer ?? '').trim(),
+      explanation: (lq?.expectedAnswer ?? '').trim(),
+      hint: lq?.hint?.trim() || '',
+      source: 'lesson',
+    });
+
+    return {
+      id: `st-${idx + 1}-${tier}`,
+      tier,
+      title: `Trạm ${idx + 1} · ${STATION_LABEL[tier].replace(/^Trạm\s+/i, '')}${task.subtitle ? ` — ${task.subtitle}` : ''}`,
+      sgkImageUrl: task.sgkImageUrl,
+      sgkImageCaption: task.sgkImageCaption,
+      coreQuestion: buildFlowQ(q1, 'core', task.corePrompt || ''),
+      extensionQuestions: [
+        buildFlowQ(q2, 'ext1', ''),
+        buildFlowQ(q3, 'ext2', ''),
+      ],
+    };
+  });
+}
+
+function validateFlowQuestion(where: string, q: FlowQuestionItem, required: boolean): string[] {
+  const errs: string[] = [];
+  if (!q.text.trim()) {
+    if (required) errs.push(`${where}: chưa có nội dung câu hỏi.`);
+    return errs;
+  }
+  if (q.kind === 'mcq') {
+    const opts = (q.options ?? []).map((o) => o.trim());
+    const nonEmpty = opts.filter(Boolean);
+    if (nonEmpty.length < 2) errs.push(`${where}: cần ít nhất 2 phương án trắc nghiệm.`);
+    if (new Set(nonEmpty).size !== nonEmpty.length) errs.push(`${where}: có phương án trùng nhau.`);
+    if (!q.correct.trim() || !nonEmpty.includes(q.correct.trim())) {
+      errs.push(`${where}: chưa chọn đáp án đúng.`);
+    }
+  }
+  return errs;
+}
+
 /** Kiểm tra bài giao trước khi phát; trả về danh sách lỗi (rỗng = hợp lệ). */
 export function validateDraft(d: AssignmentDraft, now: Date = new Date()): string[] {
   const errs: string[] = [];
@@ -181,23 +290,169 @@ export function validateDraft(d: AssignmentDraft, now: Date = new Date()): strin
   if (!(d.dueAt instanceof Date) || Number.isNaN(d.dueAt.getTime())) errs.push('Hạn nộp không hợp lệ.');
   else if (d.dueAt.getTime() <= now.getTime()) errs.push('Hạn nộp phải sau thời điểm hiện tại.');
   if (d.passingScore < 0 || d.passingScore > 100) errs.push('Ngưỡng đạt phải từ 0 đến 100%.');
-  const total = STATIONS.reduce((n, s) => n + d.stations[s].length, 0);
-  if (total === 0 && d.essays.length === 0) errs.push('Bài giao chưa có câu hỏi nào.');
-  for (const s of STATIONS) {
-    d.stations[s].forEach((q, i) => {
-      const where = `${STATION_LABEL[s]}, câu ${i + 1}`;
-      if (!q.text.trim()) errs.push(`${where}: chưa có nội dung câu hỏi.`);
-      const opts = q.options.map((o) => o.trim());
-      if (opts.filter(Boolean).length < 2) errs.push(`${where}: cần ít nhất 2 phương án.`);
-      if (new Set(opts.filter(Boolean)).size !== opts.filter(Boolean).length) errs.push(`${where}: có phương án trùng nhau.`);
-      if (!opts.includes(q.correct.trim()) || !q.correct.trim()) errs.push(`${where}: chưa chọn đáp án đúng.`);
+
+  if (d.mode === 'all-stations-core-plus-ext') {
+    const flow = d.allStationFlow ?? [];
+    if (flow.length === 0) {
+      errs.push('Bài giao chế độ 3 trạm cần ít nhất 1 trạm học tập.');
+    }
+    flow.forEach((st, idx) => {
+      const stName = st.title.trim() || `Trạm ${idx + 1}`;
+      errs.push(...validateFlowQuestion(`${stName} — Câu 1 SGK (bắt buộc)`, st.coreQuestion, true));
+      st.extensionQuestions.forEach((eq, ei) => {
+        if (eq.text.trim()) {
+          errs.push(...validateFlowQuestion(`${stName} — Câu mở rộng ${ei + 1}`, eq, false));
+        }
+      });
     });
+  } else {
+    const total = STATIONS.reduce((n, s) => n + d.stations[s].length, 0);
+    if (total === 0 && d.essays.length === 0) errs.push('Bài giao chưa có câu hỏi nào.');
+    for (const s of STATIONS) {
+      d.stations[s].forEach((q, i) => {
+        const where = `${STATION_LABEL[s]}, câu ${i + 1}`;
+        if (!q.text.trim()) errs.push(`${where}: chưa có nội dung câu hỏi.`);
+        const opts = q.options.map((o) => o.trim());
+        if (opts.filter(Boolean).length < 2) errs.push(`${where}: cần ít nhất 2 phương án.`);
+        if (new Set(opts.filter(Boolean)).size !== opts.filter(Boolean).length) errs.push(`${where}: có phương án trùng nhau.`);
+        if (!opts.includes(q.correct.trim()) || !q.correct.trim()) errs.push(`${where}: chưa chọn đáp án đúng.`);
+      });
+    }
   }
+
   d.essays.forEach((e, i) => {
     if (!e.prompt.trim()) errs.push(`Câu tự luận ${i + 1}: chưa có đề bài.`);
     if (!(e.maxScore > 0)) errs.push(`Câu tự luận ${i + 1}: điểm tối đa phải lớn hơn 0.`);
   });
   return errs;
+}
+
+function toPublicFlowQuestion(q: FlowQuestionItem): PublicFlowQuestion {
+  const base: PublicFlowQuestion = {
+    id: q.id,
+    kind: q.kind,
+    text: q.text.trim(),
+  };
+  if (q.kind === 'mcq') {
+    base.options = (q.options ?? []).map((o) => o.trim()).filter(Boolean);
+  }
+  if (q.hint?.trim()) {
+    base.hint = q.hint.trim();
+  }
+  return base;
+}
+
+/** Tách chế độ 100% HS qua 3 trạm thành phần công khai (không chứa undefined để hợp chuẩn Firestore) và khóa đáp án. */
+export function splitStationFlowForPublish(flow: StationFlowDraft[]): {
+  publicFlow: PublicStationFlow[];
+  flowKey: Record<string, { correct: string; explanation: string }>;
+} {
+  const flowKey: Record<string, { correct: string; explanation: string }> = {};
+  const publicFlow: PublicStationFlow[] = flow.map((st, idx) => {
+    flowKey[st.coreQuestion.id] = {
+      correct: st.coreQuestion.correct.trim(),
+      explanation: st.coreQuestion.explanation.trim(),
+    };
+    const activeExts = st.extensionQuestions.filter((eq) => eq.text.trim().length > 0);
+    for (const eq of activeExts) {
+      flowKey[eq.id] = {
+        correct: eq.correct.trim(),
+        explanation: eq.explanation.trim(),
+      };
+    }
+    const pub: PublicStationFlow = {
+      id: st.id || `st-${idx + 1}`,
+      tier: st.tier,
+      title: st.title.trim() || `Trạm ${idx + 1}`,
+      coreQuestion: toPublicFlowQuestion(st.coreQuestion),
+      extensionQuestions: activeExts.map(toPublicFlowQuestion),
+    };
+    if (st.sgkImageUrl) pub.sgkImageUrl = st.sgkImageUrl;
+    if (st.sgkImageCaption?.trim()) pub.sgkImageCaption = st.sgkImageCaption.trim();
+    return pub;
+  });
+  return { publicFlow, flowKey };
+}
+
+export interface StationFlowSummary {
+  coreCompleted: number;
+  coreTotal: number;
+  coreMcqCorrect: number;
+  coreMcqTotal: number;
+  extAttempted: number;
+  extTotal: number;
+  extMcqCorrect: number;
+  extMcqTotal: number;
+  corePercent: number;
+  perQuestion: Record<string, { answered: boolean; correct?: boolean; isCore: boolean }>;
+}
+
+/** Đánh giá bài làm ở chế độ 100% HS qua 3 trạm: tách rõ phần bắt buộc (SGK) và phần mở rộng tự chọn. */
+export function evaluateAllStationsFlow(
+  flow: PublicStationFlow[],
+  answers: Record<string, string>,
+  key: AnswerKey,
+): StationFlowSummary {
+  const k = key[ALL_FLOW_KEY] ?? {};
+  const perQuestion: Record<string, { answered: boolean; correct?: boolean; isCore: boolean }> = {};
+  let coreCompleted = 0;
+  let coreMcqCorrect = 0;
+  let coreMcqTotal = 0;
+  let extAttempted = 0;
+  let extTotal = 0;
+  let extMcqCorrect = 0;
+  let extMcqTotal = 0;
+
+  for (const st of flow) {
+    const cq = st.coreQuestion;
+    const cAns = (answers[cq.id] ?? '').trim();
+    const cAnswered = cAns.length > 0;
+    if (cAnswered) coreCompleted += 1;
+    if (cq.kind === 'mcq') {
+      coreMcqTotal += 1;
+      const ok = cAnswered && k[cq.id] !== undefined && cAns === k[cq.id].correct;
+      if (ok) coreMcqCorrect += 1;
+      perQuestion[cq.id] = { answered: cAnswered, correct: ok, isCore: true };
+    } else {
+      perQuestion[cq.id] = { answered: cAnswered, isCore: true };
+    }
+
+    for (const eq of st.extensionQuestions) {
+      extTotal += 1;
+      const eAns = (answers[eq.id] ?? '').trim();
+      const eAnswered = eAns.length > 0;
+      if (eAnswered) extAttempted += 1;
+      if (eq.kind === 'mcq') {
+        extMcqTotal += 1;
+        const ok = eAnswered && k[eq.id] !== undefined && eAns === k[eq.id].correct;
+        if (ok) extMcqCorrect += 1;
+        perQuestion[eq.id] = { answered: eAnswered, correct: ok, isCore: false };
+      } else {
+        perQuestion[eq.id] = { answered: eAnswered, isCore: false };
+      }
+    }
+  }
+
+  const coreTotal = flow.length;
+  const corePercent =
+    coreTotal === 0
+      ? 0
+      : coreMcqTotal === coreTotal
+        ? Math.round((coreMcqCorrect / coreTotal) * 100)
+        : Math.round((coreCompleted / coreTotal) * 100);
+
+  return {
+    coreCompleted,
+    coreTotal,
+    coreMcqCorrect,
+    coreMcqTotal,
+    extAttempted,
+    extTotal,
+    extMcqCorrect,
+    extMcqTotal,
+    corePercent,
+    perQuestion,
+  };
 }
 
 /** Tách bài giao thành phần công khai (HS đọc) và khoá đáp án (chỉ GV, hoặc HS sau khi đã nộp). */

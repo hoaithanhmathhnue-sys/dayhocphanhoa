@@ -1,11 +1,12 @@
 import React, { useRef, useState } from 'react';
 import { ArrowLeft, ChevronDown, FileUp, ImagePlus, Plus, Save, Trash2 } from 'lucide-react';
-import type { DifferentiatedLesson, Question, SituationItem, SolutionPost, StationLevelQuestion, StationTier } from '../types/education';
+import type { DifferentiatedLesson, Question, SituationItem, SolutionPost, StationTier } from '../types/education';
+import { apiKeyManager } from '../services/apiKeyManager';
 import { checkLesson, compressImage, finalizeLesson, genId } from '../services/lessonStore';
 import { importDocxQuestionsFile } from '../utils/docxLoader';
-import { resolveStationLeveledQuestions } from '../utils/classroomWorkflow';
 import { STATIONS, STATION_EMOJI, STATION_LABEL } from '../online/model';
 import { btn, inputCls } from '../online/ui';
+import { StationAuthoringPanel } from '../components/StationAuthoringPanel';
 
 const label = 'block text-xs font-bold text-slate-600';
 const lines = (v: string[]) => v.join('\n');
@@ -51,23 +52,6 @@ export const LessonEditor: React.FC<Props> = ({ initial, isNew, onSave, onCancel
   const set = <K extends keyof DifferentiatedLesson>(k: K, v: DifferentiatedLesson[K]) => setL((p) => ({ ...p, [k]: v }));
   const setItem = (i: number, p: Partial<SituationItem>) =>
     set('situationItems', l.situationItems.map((x, j) => (j === i ? { ...x, ...p } : x)));
-  const setTask = (s: StationTier, p: Partial<DifferentiatedLesson['stationTasks'][StationTier]>) =>
-    set('stationTasks', { ...l.stationTasks, [s]: { ...l.stationTasks[s], ...p } });
-  const setLevelQ = (s: StationTier, level: 1 | 2 | 3, patch: Partial<StationLevelQuestion>) => {
-    const current = resolveStationLeveledQuestions(l.stationTasks[s]);
-    const updated = current.map((q) => (q.level === level ? { ...q, ...patch } : q));
-    setTask(s, { leveledQuestions: updated });
-  };
-  const uploadStationSgkImage = async (s: StationTier, file?: File) => {
-    if (!file) return;
-    try {
-      const data = await compressImage(file, 900, 0.82);
-      if (data.length > 480_000) return setErr('Ảnh đề SGK quá lớn sau khi nén. Hãy chọn ảnh nhẹ hơn.');
-      setTask(s, { sgkImageUrl: data });
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : String(e));
-    }
-  };
   const handleImportDocx = async (file?: File) => {
     if (!file) return;
     setErr(null);
@@ -247,70 +231,16 @@ export const LessonEditor: React.FC<Props> = ({ initial, isNew, onSave, onCancel
         )}
       </Section>
 
-      <Section title="3. Nhiệm vụ 3 mức độ (SGK → MR1 → MR2), ảnh SGK & gợi ý của ba trạm (Bước 3)">
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-          {STATIONS.map((s) => {
-            const t = l.stationTasks[s];
-            const leveled = resolveStationLeveledQuestions(t);
-            return (
-              <div key={s} className="space-y-2 rounded-xl border border-slate-200 p-3">
-                <p className="text-sm font-extrabold">
-                  {STATION_EMOJI[s]} {STATION_LABEL[s]}
-                </p>
-                <input className={inputCls} placeholder="Phụ đề ngắn" value={t.subtitle} onChange={(e) => setTask(s, { subtitle: e.target.value })} />
-                <textarea className={inputCls} rows={2} placeholder="Nhiệm vụ tổng quát của trạm" value={t.corePrompt} onChange={(e) => setTask(s, { corePrompt: e.target.value })} aria-label={`Nhiệm vụ ${STATION_LABEL[s]}`} />
-
-                {/* Ảnh bài tập SGK của Trạm */}
-                {t.sgkImageUrl ? (
-                  <div className="relative">
-                    <img src={t.sgkImageUrl} alt="" className="max-h-28 w-full rounded-lg border border-slate-200 bg-slate-50 object-contain" />
-                    <button
-                      type="button"
-                      className="absolute top-1 right-1 rounded bg-white/90 px-2 py-0.5 text-xs font-bold text-rose-700"
-                      onClick={() => setTask(s, { sgkImageUrl: undefined })}
-                    >
-                      Bỏ ảnh SGK
-                    </button>
-                  </div>
-                ) : (
-                  <label className={`${btn.small} w-full cursor-pointer`}>
-                    <ImagePlus className="h-3.5 w-3.5" /> Thêm ảnh đề bài SGK cho trạm
-                    <input type="file" accept="image/*" className="hidden" onChange={(e) => void uploadStationSgkImage(s, e.target.files?.[0])} />
-                  </label>
-                )}
-
-                {/* 3 câu hỏi phân hóa trong trạm */}
-                <div className="space-y-2 border-t border-slate-100 pt-2">
-                  <p className="text-[11px] font-extrabold text-indigo-800">
-                    3 câu hỏi phân hóa trong trạm (SGK · MR1 · MR2):
-                  </p>
-                  {leveled.map((lq) => (
-                    <div key={lq.level} className="space-y-1 rounded-lg border border-indigo-100 bg-indigo-50/40 p-2">
-                      <span className="text-[11px] font-bold text-indigo-900">{lq.label}</span>
-                      <textarea
-                        className={`${inputCls} text-xs`}
-                        rows={2}
-                        placeholder={`Nội dung ${lq.label}`}
-                        value={lq.prompt}
-                        onChange={(e) => setLevelQ(s, lq.level, { prompt: e.target.value })}
-                      />
-                      <input
-                        className={`${inputCls} text-xs`}
-                        placeholder="Đáp án / hướng dẫn chữa bài"
-                        value={lq.expectedAnswer}
-                        onChange={(e) => setLevelQ(s, lq.level, { expectedAnswer: e.target.value })}
-                      />
-                    </div>
-                  ))}
-                </div>
-
-                <textarea className={inputCls} rows={2} placeholder="Gợi ý mở từng bước (mỗi dòng một gợi ý, không lộ đáp án)" value={lines(t.progressiveHints)} onChange={(e) => setTask(s, { progressiveHints: e.target.value.split('\n') })} />
-                <input className={inputCls} placeholder="Sản phẩm mong đợi" value={t.expectedProduct} onChange={(e) => setTask(s, { expectedProduct: e.target.value })} />
-                <input className={inputCls} placeholder="Lưu ý cho giáo viên" value={t.teacherGuidance} onChange={(e) => setTask(s, { teacherGuidance: e.target.value })} />
-              </div>
-            );
-          })}
-        </div>
+      <Section
+        title="3. Chia bài tập SGK vào 3 trạm & câu mở rộng cho HS khá, giỏi (Bước 3)"
+        hint="Mỗi bài SGK là Câu 1 bắt buộc của 1 trạm; Câu 2 và Câu 3 là mở rộng tự chọn"
+      >
+        <StationAuthoringPanel
+          lesson={l}
+          onChangeLesson={(next) => setL(next)}
+          hasApiKey={apiKeyManager.hasAnyConfiguredKey()}
+          provider={apiKeyManager.getProvider()}
+        />
       </Section>
 
       <Section title="4. Cách giải mẫu và tình huống nhầm lẫn (Bước 4)" open={false}>

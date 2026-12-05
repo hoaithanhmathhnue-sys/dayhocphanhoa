@@ -22,11 +22,11 @@
 1. **Bước 1 — Lớp & phân nhóm**:
    - Hỗ trợ **thêm nhiều lớp khác nhau**, xóa từng học sinh hoặc xóa cả danh sách để nhập lớp thật (từ Excel/Word/CSV).
    - Chế độ **nhóm hỗn hợp (Giỏi – Khá – TB)** chia ngẫu nhiên cân bằng & gắn `⭐ HSG hỗ trợ` + **AI 2**, song song với chế độ **3 trạm năng lượng** (🌱 Trạm Khởi hành, 🚀 Trạm Tăng tốc, 🌟 Trạm Bứt phá).
-2. **Bước 2 — Xưởng AI soạn bài, AI 1 & nhập file Word (`.docx`)**:
-   - Tích hợp `gemini-3.8-flash` (tự động chuyển model dự phòng chống lỗi quá tải `503`), **AI 1** tự tạo câu hỏi theo yêu cầu, và **nhập câu hỏi trực tiếp từ file Word `.docx`** hỗ trợ MathType / Equation / OMML / hình ảnh + hiển thị **KaTeX offline** 100% trên trình duyệt.
-3. **Bước 3 — Chạy trạm tuần tự 3 mức, học cụ cảm ứng & trình chiếu kết quả các nhóm**:
-   - Nạp sẵn trọn bộ dữ liệu kèm **10 ảnh SGK** và **3 câu hỏi phân hóa ở mỗi trạm** (`Câu 1: bài tập SGK`, `Câu 2: mở rộng mức 1`, `Câu 3: mở rộng mức 2`) cho **Bài 10 (Tiết 1, 2, 3)**, **Bài 14 (Luyện tập chung)**, **Bài 21**, Bài 19, Bài 22.
-   - Tích hợp **bảng kết quả các nhóm hỗn hợp** (ghi nhanh hoặc chụp ảnh phiếu), nút **Hiển thị kết quả tất cả các nhóm (Tivi)**, **chọn 1 nhóm chữa bài** (thủ công hoặc ngẫu nhiên + **AI 5**), rồi mới bấm **Chốt trạm → Sang trạm tiếp theo**.
+2. **Bước 2 — Xưởng AI soạn bài, khung soạn 3 trạm SGK + mở rộng & đẩy file Word (`.docx`)**:
+   - Tích hợp `gemini-3.8-flash` (tự động chuyển model dự phòng chống lỗi quá tải `503`), **tải file Word mẫu 3 trạm (`Mau_soan_3_tram_MathDiff5.docx`)**, **đẩy 1 file `.docx` chia thẳng mỗi bài tập SGK vào 1 trạm** (kèm ảnh đề bài SGK + MathType/Equation/OMML sang KaTeX offline), và nút **AI 1: Tự tạo câu mở rộng 1 & 2 từ Câu 1 SGK** trong 1 lần bấm.
+3. **Bước 3 — 100% HS đi qua đủ 3 trạm (Câu 1 SGK bắt buộc + Câu 2, 3 mở rộng tự chọn), học cụ cảm ứng & trình chiếu kết quả các nhóm**:
+   - Nạp sẵn trọn bộ dữ liệu kèm **10 ảnh SGK** và **3 câu hỏi phân hóa ở mỗi trạm** (`★ Câu 1: bài tập SGK bắt buộc` để HS yếu hoàn thành là đạt chuẩn chuyển trạm; `+ Câu 2 & Câu 3: mở rộng tự chọn` cho HS khá, giỏi làm nhanh xong trước) cho **Bài 10 (Tiết 1, 2, 3)**, **Bài 14 (Luyện tập chung)**, **Bài 21**, Bài 19, Bài 22.
+   - Tích hợp **bảng kết quả các nhóm hỗn hợp** (tự gắn huy hiệu `✅ Đạt chuẩn trạm (xong SGK)` và `⭐ +1/+2 mở rộng`, hỗ trợ chụp ảnh phiếu), nút **Hiển thị kết quả tất cả các nhóm (Tivi)**, **chọn 1 nhóm chữa bài** (thủ công hoặc ngẫu nhiên + **AI 5**), rồi mới bấm **Chốt trạm → Sang trạm tiếp theo**.
 4. **Bước 4 — Bức tường đa cách giải**:
    - Ghi nhận các hướng giải khác nhau (hoặc ghim trực tiếp từ nhóm vừa chữa bài ở Bước 3) và nhờ AI gợi ý câu hỏi thảo luận sâu.
 5. **Bước 5 — Trợ lý "AI ứng biến nóng", luyện tập 3 trạm & trung tâm AI 3–4–5–6**:
@@ -38,8 +38,11 @@
 
 Ngoài phần dạy trên lớp (không cần đăng nhập), ứng dụng có thêm chức năng **giao bài tập về nhà**:
 
-- **Giáo viên** (`#/giao-bai`) đăng nhập Google → tạo nhiều lớp (mã lớp 6 kí tự) hoặc tạo nhanh tài khoản nhóm → cấp **mã PIN 6 số** và in phiếu đăng nhập → giao bài trắc nghiệm **theo trạm** (nạp sẵn phiếu BTVN Biện pháp 5, nhập từ Word `.docx`, tự soạn hoặc nhờ AI 1 tạo rồi duyệt) kèm câu tự luận → xem bảng điểm, hiển thị kết quả tất cả các nhóm trên Tivi, chạy **AI 3–4–5–6**, xuất CSV và đồng bộ **Google Sheets**.
-- **Học sinh** (`#/hoc-sinh`) đăng nhập bằng mã lớp + số thứ tự + PIN, chỉ thấy bộ câu của trạm mình, nộp một lần, xem đáp án và lời giải thích sau khi nộp, xem nhận xét của giáo viên.
+- **Giáo viên** (`#/giao-bai`) đăng nhập Google → tạo nhiều lớp (mã lớp 6 kí tự) hoặc tạo nhanh tài khoản nhóm → cấp **mã PIN 6 số** và in phiếu đăng nhập → chọn **2 chế độ giao bài**:
+  1. **100% HS đi qua đủ 3 trạm (SGK bắt buộc + mở rộng tự chọn):** mỗi bài tập SGK đặt vào 1 trạm (hỗ trợ đẩy file Word `.docx` 3 trạm + ảnh SGK + AI 1 tự tạo câu mở rộng), HS yếu xong Câu 1 SGK là chuyển trạm ngay, HS khá, giỏi làm thêm câu mở rộng.
+  2. **Phiếu phân hóa theo trạm cố định (BTVN Biện pháp 5):** mỗi em chỉ thấy bộ câu trắc nghiệm trạm mình + tự luận.
+  - Xem bảng điểm (`SGK: 3/3 trạm` + `⭐ +MR`), hiển thị kết quả tất cả các nhóm trên Tivi, chạy **AI 3–4–5–6**, xuất CSV và đồng bộ **Google Sheets**.
+- **Học sinh** (`#/hoc-sinh`) đăng nhập bằng mã lớp + số thứ tự + PIN → đi qua từng trạm tuần tự (với chế độ 3 trạm) hoặc làm phiếu trạm mình (với chế độ BTVN), nộp một lần, xem đáp án và lời giải thích sau khi nộp, xem nhận xét của giáo viên.
 - Dữ liệu lưu trên **Firebase (Authentication + Firestore, gói Spark miễn phí)**; phân quyền bằng [`firestore.rules`](firestore.rules).
 
 ## 📚 Thư viện bài học (`#/bai-hoc`)

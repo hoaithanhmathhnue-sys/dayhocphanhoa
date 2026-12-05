@@ -25,16 +25,20 @@ import {
 import type { StationTier } from '../types/education';
 import { createStudentAccount, fb } from './firebase';
 import {
+  ALL_FLOW_KEY,
   generateClassCode,
   generatePin,
   loginKey,
   normalizeClassCode,
   splitForPublish,
+  splitStationFlowForPublish,
   studentEmail,
   type AnswerKey,
   type AssignmentDraft,
+  type AssignmentMode,
   type EssayItem,
   type PublicMcq,
+  type PublicStationFlow,
 } from './model';
 
 // ----------------------------- Kiểu dữ liệu lưu trên Firestore -----------------------------
@@ -72,6 +76,8 @@ export interface AssignmentDoc {
   createdAt?: Date;
   isOpen: boolean;
   passingScore: number;
+  mode?: AssignmentMode;
+  allStationFlow?: PublicStationFlow[];
   stations: Record<StationTier, PublicMcq[]>;
   essays: EssayItem[];
 }
@@ -257,7 +263,22 @@ const assignmentFrom = (id: string, d: Record<string, unknown>): AssignmentDoc =
 
 export async function publishAssignment(teacherUid: string, className: string, draft: AssignmentDraft): Promise<string> {
   const { db } = fb();
-  const { publicStations, key } = splitForPublish(draft.stations);
+  const isAllFlow = draft.mode === 'all-stations-core-plus-ext' && Boolean(draft.allStationFlow?.length);
+  const { publicStations, key } = isAllFlow
+    ? { publicStations: { 'khoi-hanh': [], 'tang-toc': [], 'but-pha': [] } as Record<StationTier, PublicMcq[]>, key: {} as AnswerKey }
+    : splitForPublish(draft.stations);
+
+  let extraDocFields: Record<string, unknown> = {};
+  let finalKey: AnswerKey = key;
+  if (isAllFlow && draft.allStationFlow) {
+    const { publicFlow, flowKey } = splitStationFlowForPublish(draft.allStationFlow);
+    extraDocFields = {
+      mode: 'all-stations-core-plus-ext',
+      allStationFlow: publicFlow,
+    };
+    finalKey = { ...key, [ALL_FLOW_KEY]: flowKey };
+  }
+
   const ref = doc(collection(db, 'assignments'));
   await setDoc(ref, {
     teacherUid,
@@ -272,8 +293,9 @@ export async function publishAssignment(teacherUid: string, className: string, d
     passingScore: draft.passingScore,
     stations: publicStations,
     essays: draft.essays.map((e) => ({ id: e.id, prompt: e.prompt.trim(), maxScore: e.maxScore })),
+    ...extraDocFields,
   });
-  await setDoc(doc(db, 'assignments', ref.id, 'private', 'key'), { answers: key });
+  await setDoc(doc(db, 'assignments', ref.id, 'private', 'key'), { answers: finalKey });
   return ref.id;
 }
 
