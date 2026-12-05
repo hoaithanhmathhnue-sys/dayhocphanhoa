@@ -15,6 +15,7 @@ import {
   getDoc,
   getDocs,
   increment,
+  onSnapshot,
   query,
   serverTimestamp,
   setDoc,
@@ -107,7 +108,14 @@ export interface PinSlip {
   pin: string;
 }
 
-const toDate = (v: unknown): Date | undefined => (v instanceof Timestamp ? v.toDate() : undefined);
+const toDate = (v: unknown): Date | undefined => {
+  if (v instanceof Timestamp) return v.toDate();
+  if (v && typeof v === 'object' && 'toDate' in v && typeof (v as { toDate: unknown }).toDate === 'function') {
+    return (v as { toDate: () => Date }).toDate();
+  }
+  if (v instanceof Date) return v;
+  return undefined;
+};
 
 // ----------------------------- Phiên đăng nhập -----------------------------
 
@@ -371,14 +379,70 @@ export async function getMyProfile(uid: string): Promise<StudentDoc | null> {
   return { ...(s.data() as Omit<StudentDoc, 'uid'>), uid: s.id };
 }
 
+/** Lắng nghe hồ sơ học sinh theo thời gian thực (khi GV chuyển trạm hoặc khóa/mở quyền đăng nhập). */
+export function watchMyProfile(
+  uid: string,
+  onData: (profile: StudentDoc | null) => void,
+  onError: (err: unknown) => void,
+): () => void {
+  return onSnapshot(
+    doc(fb().db, 'studentProfiles', uid),
+    (snap) => {
+      if (!snap.exists()) {
+        onData(null);
+        return;
+      }
+      onData({ ...(snap.data() as Omit<StudentDoc, 'uid'>), uid: snap.id });
+    },
+    onError,
+  );
+}
+
 export async function listClassAssignments(classId: string): Promise<AssignmentDoc[]> {
   const snap = await getDocs(query(collection(fb().db, 'assignments'), where('classId', '==', classId)));
-  return snap.docs.map((d) => assignmentFrom(d.id, d.data())).sort((a, b) => a.dueAt.getTime() - b.dueAt.getTime());
+  return snap.docs
+    .map((d) => assignmentFrom(d.id, d.data()))
+    .sort((a, b) => (b.createdAt?.getTime() ?? b.dueAt.getTime()) - (a.createdAt?.getTime() ?? a.dueAt.getTime()));
+}
+
+/** Lắng nghe danh sách bài giao của lớp theo thời gian thực: GV vừa bấm Giao bài, HS nhận được ngay lập tức không cần F5. */
+export function watchClassAssignments(
+  classId: string,
+  onData: (items: AssignmentDoc[]) => void,
+  onError: (err: unknown) => void,
+): () => void {
+  const q = query(collection(fb().db, 'assignments'), where('classId', '==', classId));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list = snap.docs
+        .map((d) => assignmentFrom(d.id, d.data()))
+        .sort((a, b) => (b.createdAt?.getTime() ?? b.dueAt.getTime()) - (a.createdAt?.getTime() ?? a.dueAt.getTime()));
+      onData(list);
+    },
+    onError,
+  );
 }
 
 export async function listMySubmissions(uid: string): Promise<SubmissionDoc[]> {
   const snap = await getDocs(query(collection(fb().db, 'submissions'), where('studentUid', '==', uid)));
   return snap.docs.map((d) => submissionFrom(d.id, d.data()));
+}
+
+/** Lắng nghe bài nộp & điểm/nhận xét thầy/cô chấm theo thời gian thực. */
+export function watchMySubmissions(
+  uid: string,
+  onData: (items: SubmissionDoc[]) => void,
+  onError: (err: unknown) => void,
+): () => void {
+  const q = query(collection(fb().db, 'submissions'), where('studentUid', '==', uid));
+  return onSnapshot(
+    q,
+    (snap) => {
+      onData(snap.docs.map((d) => submissionFrom(d.id, d.data())));
+    },
+    onError,
+  );
 }
 
 export async function submitAssignment(

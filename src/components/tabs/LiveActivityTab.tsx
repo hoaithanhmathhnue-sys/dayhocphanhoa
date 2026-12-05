@@ -604,16 +604,18 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                                     {isHintOpen ? 'Ẩn gợi ý' : 'Gợi ý'}
                                   </button>
                                 )}
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setShownLvAns((p) => ({ ...p, [lq.id]: !p[lq.id] }))
-                                  }
-                                  className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-50"
-                                >
-                                  <Eye className="h-3.5 w-3.5 text-teal-600" />
-                                  {isAnsOpen ? 'Ẩn đáp án' : 'Chữa bài / đáp án'}
-                                </button>
+                                {!tvMode && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setShownLvAns((p) => ({ ...p, [lq.id]: !p[lq.id] }))
+                                    }
+                                    className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-50"
+                                  >
+                                    <Eye className="h-3.5 w-3.5 text-teal-600" />
+                                    {isAnsOpen ? 'Ẩn đáp án' : 'Chữa bài / đáp án'}
+                                  </button>
+                                )}
                               </div>
 
                               {isHintOpen && lq.hint && (
@@ -621,7 +623,7 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                                   <MathRichText content={`💡 ${lq.hint}`} />
                                 </div>
                               )}
-                              {isAnsOpen && (
+                              {!tvMode && isAnsOpen && (
                                 <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-2.5 text-xs font-semibold text-emerald-950">
                                   <MathRichText content={`✅ ${lq.expectedAnswer}`} />
                                 </div>

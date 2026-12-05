@@ -58,7 +58,8 @@ export const OnlineShell: React.FC<{
   right?: React.ReactNode;
   children: React.ReactNode;
   requireFirebase?: boolean;
-}> = ({ title, subtitle, right, children, requireFirebase = true }) => (
+  hideBackToClass?: boolean;
+}> = ({ title, subtitle, right, children, requireFirebase = true, hideBackToClass = false }) => (
   <div className="min-h-screen bg-gradient-to-b from-teal-50/60 via-slate-50 to-emerald-50/40 text-slate-900">
     <header className="border-b border-teal-200/80 bg-white/95 shadow-xs no-print">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-6">
@@ -73,9 +74,11 @@ export const OnlineShell: React.FC<{
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {right}
-          <a href="#/" className={btn.secondary}>
-            <ArrowLeft className="h-4 w-4" /> Về trang dạy trên lớp
-          </a>
+          {!hideBackToClass && (
+            <a href="#/" className={btn.secondary}>
+              <ArrowLeft className="h-4 w-4" /> Về trang dạy trên lớp
+            </a>
+          )}
         </div>
       </div>
     </header>

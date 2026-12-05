@@ -83,14 +83,16 @@ export interface McqItem {
   options: string[];
   correct: string; // trùng với một phần tử trong options
   explanation: string;
+  hint?: string;
   source?: 'lesson' | 'teacher' | 'ai';
 }
 
-/** Phần câu hỏi HS được đọc trước khi nộp (không có đáp án). */
+/** Phần câu hỏi HS được đọc trước khi nộp (chỉ có gợi ý, không có đáp án). */
 export interface PublicMcq {
   id: string;
   text: string;
   options: string[];
+  hint?: string;
 }
 
 export interface EssayItem {
@@ -188,6 +190,7 @@ export function questionToMcq(q: Question): McqItem | null {
     options,
     correct: q.correctAnswer,
     explanation: q.explanation,
+    hint: q.hint,
     source: 'lesson',
   };
 }
@@ -466,7 +469,9 @@ export function splitForPublish(stations: StationQuestions): {
     key[s] = {};
     for (const q of stations[s]) {
       const options = q.options.map((o) => o.trim()).filter(Boolean);
-      publicStations[s].push({ id: q.id, text: q.text.trim(), options });
+      const pub: PublicMcq = { id: q.id, text: q.text.trim(), options };
+      if (q.hint?.trim()) pub.hint = q.hint.trim();
+      publicStations[s].push(pub);
       key[s][q.id] = { correct: q.correct.trim(), explanation: q.explanation.trim() };
     }
   }

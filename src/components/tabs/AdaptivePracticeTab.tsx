@@ -579,7 +579,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
                   <div className="text-base font-extrabold text-slate-900 md:text-lg">
                     <MathRichText content={`Câu ${idx + 1}: ${q.text}`} />
                   </div>
-                  {q.hint && !isRevealed && (
+                  {q.hint && (!isRevealed || (tvMode && chosen !== q.correctAnswer)) && (
                     <button
                       type="button"
                       onClick={() =>
@@ -592,7 +592,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
                   )}
                 </div>
 
-                {hintShown && !isRevealed && q.hint && (
+                {hintShown && (!isRevealed || (tvMode && chosen !== q.correctAnswer)) && q.hint && (
                   <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-950">
                     <MathRichText content={`💡 ${q.hint}`} />
                   </div>
@@ -606,7 +606,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
                     let btnStyle =
                       'border-slate-300 bg-white text-slate-900 hover:border-teal-500 hover:bg-teal-50/40';
                     if (isRevealed) {
-                      if (isCorrectOpt) {
+                      if (isCorrectOpt && (!tvMode || isSelectedOpt)) {
                         btnStyle =
                           'border-emerald-500 bg-emerald-100 text-emerald-950 ring-2 ring-emerald-400/40';
                       } else if (isSelectedOpt) {
@@ -633,7 +633,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
                           </strong>
                           <MathRichText content={opt} />
                         </span>
-                        {isRevealed && isCorrectOpt && (
+                        {isRevealed && isCorrectOpt && (!tvMode || isSelectedOpt) && (
                           <span aria-label="Đáp án đúng" className="text-lg font-extrabold text-emerald-700">
                             ✓
                           </span>
@@ -648,7 +648,7 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
                   })}
                 </div>
 
-                {/* Giải thích đáp án bắt buộc sau khi chọn */}
+                {/* Chế độ giáo viên: hiện giải thích đáp án; chế độ Tivi/HS: chỉ hiện gợi ý, không lộ đáp án */}
                 {isRevealed && (
                   <div
                     role="status"
@@ -662,9 +662,23 @@ export const AdaptivePracticeTab: React.FC<AdaptivePracticeTabProps> = ({
                     <strong>
                       {chosen === q.correctAnswer
                         ? '✅ Chính xác! Giỏi lắm!'
-                        : '💡 Cùng xem lại cách suy luận đúng nhé:'}
+                        : tvMode
+                          ? '💡 Chưa đúng — em xem gợi ý để tự suy nghĩ kiểm tra lại nhé:'
+                          : '💡 Cùng xem lại cách suy luận đúng nhé:'}
                     </strong>
-                    <MathRichText content={q.explanation} className="mt-1 leading-relaxed" />
+                    {tvMode ? (
+                      chosen !== q.correctAnswer && (
+                        <MathRichText
+                          content={
+                            q.hint ||
+                            'Em hãy đọc kĩ lại yêu cầu đề bài và đối chiếu từng bước đã học nhé (thầy/cô sẽ chữa đáp án chung trên lớp).'
+                          }
+                          className="mt-1 leading-relaxed"
+                        />
+                      )
+                    ) : (
+                      <MathRichText content={q.explanation} className="mt-1 leading-relaxed" />
+                    )}
                   </div>
                 )}
               </div>

@@ -5,6 +5,8 @@ import {
   generateClassCode,
   generatePin,
   gradeMcq,
+  homeworkEssaysFromLesson,
+  homeworkStationsFromLesson,
   isPassed,
   isValidPin,
   loginKey,
@@ -13,6 +15,7 @@ import {
   questionToMcq,
   resultsToCsv,
   splitForPublish,
+  stationFlowFromLesson,
   stationsFromLesson,
   studentEmail,
   validateDraft,
@@ -105,12 +108,41 @@ describe('Câu hỏi và bài giao', () => {
     expect(errs).toContain('Câu tự luận 1: chưa có đề bài.');
   });
 
-  it('phần công khai gửi cho HS KHÔNG chứa đáp án và lời giải thích', () => {
-    const { publicStations, key } = splitForPublish(stationsFromLesson(b21));
+  it('phần công khai gửi cho HS giữ gợi ý (hint) nhưng KHÔNG chứa đáp án và lời giải thích', () => {
+    const stations = stationsFromLesson(b21);
+    stations['khoi-hanh'][0] = { ...stations['khoi-hanh'][0], hint: 'So sánh phần nguyên trước nhé.' };
+    const { publicStations, key } = splitForPublish(stations);
     const json = JSON.stringify(publicStations);
     expect(json).not.toContain('correct');
     expect(json).not.toContain('explanation');
+    expect(publicStations['khoi-hanh'][0].hint).toBe('So sánh phần nguyên trước nhé.');
     expect(key['khoi-hanh']['b21-kh-1'].correct).toBe('4,8 > 3,95');
+  });
+
+  it('tất cả bài học mẫu đều hợp lệ để giao online ở cả 2 chế độ (3 trạm & theo trạm HS)', () => {
+    const now = new Date('2029-12-31T10:00:00');
+    const due = new Date('2030-01-02T20:00:00');
+    for (const lesson of SAMPLE_LESSONS) {
+      const flowDraft: AssignmentDraft = {
+        title: `Luyện tập 3 trạm: ${lesson.lessonCode}`,
+        lessonTitle: `${lesson.lessonCode}: ${lesson.title}`,
+        instructions: 'Hoàn thành Câu 1 SGK ở mỗi trạm.',
+        classId: 'c1',
+        dueAt: due,
+        passingScore: lesson.passingScore ?? 75,
+        mode: 'all-stations-core-plus-ext',
+        stations: homeworkStationsFromLesson(lesson),
+        allStationFlow: stationFlowFromLesson(lesson),
+        essays: homeworkEssaysFromLesson(lesson),
+      };
+      expect(validateDraft(flowDraft, now), `Lỗi chế độ 3 trạm ở ${lesson.id}`).toEqual([]);
+
+      const perStationDraft: AssignmentDraft = {
+        ...flowDraft,
+        mode: 'per-student-station',
+      };
+      expect(validateDraft(perStationDraft, now), `Lỗi chế độ theo trạm ở ${lesson.id}`).toEqual([]);
+    }
   });
 
   it('chấm trắc nghiệm theo trạm và ngưỡng đạt 75%', () => {

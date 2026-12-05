@@ -2,6 +2,7 @@ import { act } from 'react';
 import ReactDOM from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import App from '../App';
+import { OnlineShell } from '../online/ui';
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -143,5 +144,46 @@ describe('App Integration Render & 5-Step Navigation', () => {
       navButtons[4].click();
     });
     expect(container.textContent).toContain('37,364');
+  });
+
+  it('chế độ Tivi/HS chỉ cho xem gợi ý và ẩn nút Chữa bài / đáp án ở Bước 3', () => {
+    act(() => {
+      root.render(<App />);
+    });
+
+    // Mặc định (chế độ GV): thấy nút Chữa bài / đáp án
+    expect(container.textContent).toContain('Chữa bài / đáp án');
+    expect(container.textContent).toContain('Gợi ý');
+
+    // Bật Chế độ Tivi (chiếu cho HS): ẩn nút Chữa bài / đáp án, vẫn còn Gợi ý
+    const tvBtn = Array.from(container.querySelectorAll<HTMLButtonElement>('button')).find(
+      (b) => b.textContent?.includes('Chế độ Tivi'),
+    );
+    expect(tvBtn).toBeDefined();
+    act(() => {
+      tvBtn!.click();
+    });
+
+    expect(container.textContent).not.toContain('Chữa bài / đáp án');
+    expect(container.textContent).toContain('Gợi ý');
+  });
+
+  it('OnlineShell ẩn hoàn toàn nút Về trang dạy trên lớp khi bật hideBackToClass cho chế độ học sinh', () => {
+    act(() => {
+      root.render(
+        <OnlineShell
+          title="MathDiff 5 AI · Học sinh làm bài"
+          subtitle="Bài tập về nhà môn Toán lớp 5"
+          requireFirebase={false}
+          hideBackToClass
+        >
+          <div>Nội dung học sinh</div>
+        </OnlineShell>,
+      );
+    });
+
+    expect(container.textContent).toContain('Nội dung học sinh');
+    expect(container.textContent).not.toContain('Về trang dạy trên lớp');
+    expect(container.querySelector('a[href="#/"]')).toBeNull();
   });
 });

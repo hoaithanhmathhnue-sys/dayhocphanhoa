@@ -67,18 +67,38 @@ const blankQuestion = (): McqItem => ({
   options: ['', '', '', ''],
   correct: '',
   explanation: '',
+  hint: '',
   source: 'teacher',
 });
 
 interface Props {
   user: User;
   classes: ClassDoc[];
-  onPublished: (aid: string) => void;
+  defaultClassId?: string;
+  onPublished: (aid: string, targetClass?: ClassDoc) => void;
 }
 
-export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }) => {
+export const AssignmentEditor: React.FC<Props> = ({ user, classes, defaultClassId, onPublished }) => {
   const lessons = useMemo(loadLessons, []);
-  const [classId, setClassId] = useState(classes[0]?.id ?? '');
+  const [classId, setClassId] = useState(
+    () => (defaultClassId && classes.some((c) => c.id === defaultClassId) ? defaultClassId : classes[0]?.id ?? ''),
+  );
+  const prevDefaultRef = useRef(defaultClassId);
+
+  useEffect(() => {
+    if (defaultClassId && defaultClassId !== prevDefaultRef.current && classes.some((c) => c.id === defaultClassId)) {
+      prevDefaultRef.current = defaultClassId;
+      setClassId(defaultClassId);
+      return;
+    }
+    if (!classId && defaultClassId && classes.some((c) => c.id === defaultClassId)) {
+      setClassId(defaultClassId);
+      return;
+    }
+    if (!classes.some((c) => c.id === classId) && classes[0]) {
+      setClassId(classes[0].id);
+    }
+  }, [defaultClassId, classes, classId]);
   const [lessonId, setLessonId] = useState(lessons[0]?.id ?? '');
   const lesson = lessons.find((l) => l.id === lessonId) ?? lessons[0];
   const [title, setTitle] = useState(lesson ? `Bài tập về nhà: ${lesson.lessonCode} – ${lesson.title}` : '');
@@ -125,7 +145,7 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
       setMode('per-student-station');
       setTitle(`Bài tập tiếp nối (AI 6): ${payload.proposal.focusSummary || payload.sourceTitle || 'Ôn tập phân hóa'}`);
       setInstructions(
-        `Bài tập củng cố được AI đề xuất dựa trên kết quả bài trước (${payload.proposal.focusSummary}). Em làm cẩn thận và xem lời giải thích sau khi nộp nhé!`,
+        `Bài tập củng cố được AI đề xuất dựa trên kết quả bài trước (${payload.proposal.focusSummary}). Em làm cẩn thận và mở gợi ý nếu cần suy nghĩ thêm nhé!`,
       );
       const nextSt: StationQuestions = emptyStations();
       for (const s of STATIONS) {
@@ -450,7 +470,7 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
     try {
       const cls = classes.find((c) => c.id === classId);
       const aid = await publishAssignment(user.uid, cls?.name ?? '', draft);
-      onPublished(aid);
+      onPublished(aid, cls);
     } catch (e) {
       setErr(friendlyError(e));
     } finally {
@@ -719,7 +739,7 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
                       className={`${inputCls} bg-white`}
                       value={q.correct}
                       onChange={(e) => onPatch({ correct: e.target.value, explanation: e.target.value })}
-                      placeholder="Đáp án mẫu / hướng dẫn chữa bài (hiện cho HS tham khảo sau khi nộp)"
+                      placeholder="Đáp án mẫu / hướng dẫn chữa bài (chỉ giáo viên xem khi chấm và chữa bài)"
                     />
                   )}
 
@@ -728,13 +748,13 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
                       className={`${inputCls} bg-white`}
                       value={q.hint ?? ''}
                       onChange={(e) => onPatch({ hint: e.target.value })}
-                      placeholder="Gợi ý nhẹ (không lộ đáp án — tùy chọn)"
+                      placeholder="Gợi ý nhẹ giúp HS suy nghĩ (HS xem được gợi ý, không lộ đáp án)"
                     />
                     <input
                       className={`${inputCls} bg-white`}
                       value={q.explanation}
                       onChange={(e) => onPatch({ explanation: e.target.value })}
-                      placeholder="Lời giải thích sau khi nộp bài"
+                      placeholder="Ghi chú giải thích (chỉ giáo viên xem khi chữa bài)"
                     />
                   </div>
                 </div>
@@ -931,7 +951,14 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
               </div>
               <input
                 className={`${inputCls} mt-2`}
-                placeholder="Lời giải thích hiện cho học sinh sau khi nộp"
+                placeholder="Gợi ý giúp học sinh suy nghĩ (HS xem được gợi ý, không lộ đáp án)"
+                value={q.hint ?? ''}
+                onChange={(e) => updateQ(tab, q.id, { hint: e.target.value })}
+                aria-label={`Gợi ý câu ${i + 1}`}
+              />
+              <input
+                className={`${inputCls} mt-2`}
+                placeholder="Ghi chú giải thích (chỉ giáo viên xem khi chữa bài)"
                 value={q.explanation}
                 onChange={(e) => updateQ(tab, q.id, { explanation: e.target.value })}
                 aria-label={`Lời giải thích câu ${i + 1}`}
@@ -978,6 +1005,7 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
         </div>
       </div>
 
+      <ErrorBox msg={err} onClose={() => setErr(null)} />
       {errors.length > 0 && (
         <div role="alert" className="rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-900">
           <p className="font-bold">Cần sửa trước khi giao:</p>
@@ -988,9 +1016,31 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
           </ul>
         </div>
       )}
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-200 bg-teal-50/50 p-3.5">
+        <p className="text-xs font-semibold text-teal-950">
+          {(() => {
+            const targetCls = classes.find((c) => c.id === classId);
+            return targetCls ? (
+              <>
+                Bài sẽ được giao ngay tới lớp <strong>{targetCls.name}</strong> (mã lớp{' '}
+                <strong className="font-mono">{targetCls.code}</strong>) — học sinh lớp này mở trang{' '}
+                <span className="font-mono">#/hoc-sinh</span> sẽ nhận được ngay.
+              </>
+            ) : (
+              'Vui lòng chọn lớp nhận bài phía trên.'
+            );
+          })()}
+        </p>
         <button type="button" className={btn.primary} onClick={publish} disabled={publishing}>
-          <Send className="h-4 w-4" /> {publishing ? 'Đang giao…' : 'Giao bài cho lớp'}
+          <Send className="h-4 w-4" />{' '}
+          {publishing
+            ? 'Đang giao…'
+            : (() => {
+                const targetCls = classes.find((c) => c.id === classId);
+                return targetCls
+                  ? `Giao bài cho lớp ${targetCls.name} (${targetCls.code})`
+                  : 'Giao bài cho lớp';
+              })()}
         </button>
       </div>
     </div>

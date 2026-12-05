@@ -148,6 +148,34 @@ const LessonLibrary: React.FC = () => {
     }
   };
 
+  if (user && !google) {
+    return (
+      <OnlineShell
+        title="MathDiff 5 AI · Học sinh làm bài"
+        subtitle="Trang này chỉ dành cho giáo viên"
+        requireFirebase={false}
+        hideBackToClass
+      >
+        <div className="mx-auto max-w-lg space-y-3 rounded-2xl border border-amber-300 bg-amber-50 p-6 text-center text-sm">
+          <p className="font-bold text-slate-900">Tài khoản học sinh chỉ sử dụng trang làm bài của học sinh.</p>
+          <p className="text-slate-700">Thư viện bài học và chức năng dạy học trên lớp chỉ dành riêng cho giáo viên.</p>
+          <div className="flex flex-wrap justify-center gap-2">
+            <a href="#/hoc-sinh" className={btn.primary}>
+              Về trang làm bài của em
+            </a>
+            <button
+              type="button"
+              className={btn.secondary}
+              onClick={() => void import('../online/api').then((m) => m.logout())}
+            >
+              <LogOut className="h-4 w-4" /> Đăng xuất
+            </button>
+          </div>
+        </div>
+      </OnlineShell>
+    );
+  }
+
   if (editing)
     return (
       <OnlineShell title="MathDiff 5 AI · Thư viện bài học" subtitle="Soạn và sửa bài dạy phân hóa theo 3 trạm" requireFirebase={false}>

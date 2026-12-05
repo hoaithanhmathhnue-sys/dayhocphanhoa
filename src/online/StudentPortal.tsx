@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Lightbulb, LogIn, LogOut, Send, Sparkles, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Lightbulb, LogIn, LogOut, RefreshCw, Send, Sparkles, XCircle } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
 import {
   StudentLoginError,
@@ -12,13 +12,15 @@ import {
   studentSignIn,
   submitAssignment,
   watchAuth,
+  watchClassAssignments,
+  watchMyProfile,
+  watchMySubmissions,
   type AssignmentDoc,
   type StudentDoc,
   type SubmissionDoc,
 } from './api';
 import { fb, isFirebaseConfigured } from './firebase';
 import {
-  ALL_FLOW_KEY,
   STATION_EMOJI,
   STATION_LABEL,
   evaluateAllStationsFlow,
@@ -44,6 +46,7 @@ const StudentPortal: React.FC = () => {
     <OnlineShell
       title="MathDiff 5 AI · Học sinh làm bài"
       subtitle="Bài tập về nhà môn Toán lớp 5"
+      hideBackToClass
       right={
         user ? (
           <button type="button" className={btn.secondary} onClick={() => void logout()}>
@@ -60,7 +63,15 @@ const StudentPortal: React.FC = () => {
         <div className="mx-auto max-w-lg space-y-3 rounded-2xl border border-amber-300 bg-amber-50 p-6 text-center text-sm">
           <p className="font-bold">Trình duyệt đang đăng nhập tài khoản giáo viên.</p>
           <p>
-            Đây là trang của học sinh. Thầy/cô có thể vào <a className="font-bold underline" href="#/giao-bai">trang giáo viên</a> hoặc đăng xuất để học sinh đăng nhập.
+            Đây là trang của học sinh. Thầy/cô có thể vào{' '}
+            <a className="font-bold underline" href="#/giao-bai">
+              trang giao bài online
+            </a>
+            , quay lại{' '}
+            <a className="font-bold underline" href="#/">
+              trang dạy trên lớp
+            </a>{' '}
+            hoặc đăng xuất để học sinh đăng nhập.
           </p>
           <button type="button" className={btn.primary} onClick={() => void logout()}>
             Đăng xuất
@@ -146,23 +157,87 @@ const StudentHome: React.FC<{ user: User }> = ({ user }) => {
   const [subs, setSubs] = useState<SubmissionDoc[]>([]);
   const [view, setView] = useState<View>({ kind: 'list' });
   const [err, setErr] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
+    setRefreshing(true);
+    setErr(null);
     try {
       const p = await getMyProfile(user.uid);
       setMe(p);
       if (!p || !p.active) return;
-      const [as, ss] = await Promise.all([listClassAssignments(p.classId), listMySubmissions(user.uid)]);
-      setAssignments(as);
-      setSubs(ss);
+      const [asRes, ssRes] = await Promise.allSettled([
+        listClassAssignments(p.classId),
+        listMySubmissions(user.uid),
+      ]);
+      if (asRes.status === 'fulfilled') {
+        setAssignments(asRes.value);
+      } else {
+        setErr(friendlyError(asRes.reason));
+        setAssignments([]);
+      }
+      if (ssRes.status === 'fulfilled') {
+        setSubs(ssRes.value);
+      }
     } catch (e) {
       setErr(friendlyError(e));
       setAssignments([]);
+    } finally {
+      setRefreshing(false);
     }
   }, [user.uid]);
 
   useEffect(() => {
     void load();
+  }, [load]);
+
+  // Lắng nghe hồ sơ học sinh theo thời gian thực (khi GV đổi trạm hoặc khóa/mở tài khoản)
+  useEffect(() => {
+    return watchMyProfile(
+      user.uid,
+      (profile) => setMe(profile),
+      (e) => setErr(friendlyError(e)),
+    );
+  }, [user.uid]);
+
+  // Lắng nghe bài giao & bài nộp theo thời gian thực: GV vừa bấm Giao bài hoặc chấm điểm, màn hình HS cập nhật ngay
+  const activeClassId = me?.active ? me.classId : '';
+  useEffect(() => {
+    if (!activeClassId) return;
+    const unsubAssignments = watchClassAssignments(
+      activeClassId,
+      (list) => {
+        setAssignments(list);
+        setErr(null);
+      },
+      (e) => setErr(friendlyError(e)),
+    );
+    const unsubSubs = watchMySubmissions(
+      user.uid,
+      (list) => setSubs(list),
+      () => {
+        // Không làm mất danh sách bài nếu chỉ lỗi phụ ở bài nộp
+      },
+    );
+    return () => {
+      unsubAssignments();
+      unsubSubs();
+    };
+  }, [activeClassId, user.uid]);
+
+  // Khi học sinh chuyển quay lại tab trình duyệt, tự kiểm tra bài mới một lần nữa
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void load();
+      }
+    };
+    window.addEventListener('focus', onVisible);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('focus', onVisible);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [load]);
 
   if (me === undefined) return <Spinner />;
@@ -197,20 +272,44 @@ const StudentHome: React.FC<{ user: User }> = ({ user }) => {
   }
 
   const now = Date.now();
+  const classCodeFromKey = me.loginKey.split('-')[0] || '';
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-teal-200 bg-white p-5 shadow-xs">
-        <p className="text-sm text-slate-600">Chào em</p>
-        <p className="text-2xl font-extrabold text-slate-900">{me.name}</p>
-        <p className="mt-1 text-sm font-semibold text-teal-800">
-          {STATION_EMOJI[me.station]} {STATION_LABEL[me.station]}
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-200 bg-white p-5 shadow-xs">
+        <div>
+          <p className="text-sm text-slate-600">Chào em</p>
+          <p className="text-2xl font-extrabold text-slate-900">{me.name}</p>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs font-semibold text-teal-800 sm:text-sm">
+            <span>
+              {STATION_EMOJI[me.station]} {STATION_LABEL[me.station]}
+            </span>
+            {classCodeFromKey && (
+              <span className="rounded-lg bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold text-slate-700">
+                Mã lớp: {classCodeFromKey} · STT {String(me.number).padStart(2, '0')}
+              </span>
+            )}
+          </div>
+        </div>
+        <button
+          type="button"
+          className={btn.secondary}
+          disabled={refreshing}
+          onClick={() => void load()}
+        >
+          <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
+          {refreshing ? 'Đang kiểm tra bài mới…' : 'Tải lại bài mới'}
+        </button>
       </div>
       <ErrorBox msg={err} onClose={() => setErr(null)} />
       {assignments === null ? (
         <Spinner />
       ) : assignments.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">Hiện chưa có bài tập nào.</p>
+        <div className="space-y-2 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
+          <p className="font-bold text-slate-800">Hiện chưa có bài tập nào cho mã lớp {classCodeFromKey || 'này'}.</p>
+          <p className="text-xs text-slate-500">
+            Khi thầy/cô bấm "Giao bài cho lớp" đúng lớp có mã <strong className="font-mono">{classCodeFromKey}</strong>, bài sẽ tự hiện lên ngay tại đây (hoặc bấm nút "Tải lại bài mới").
+          </p>
+        </div>
       ) : (
         <div className="space-y-3">
           {assignments.map((a) => {
@@ -263,6 +362,7 @@ const DoAssignment: React.FC<{ a: AssignmentDoc; me: StudentDoc; onBack: () => v
   const qs = a.stations[me.station] ?? [];
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [essays, setEssays] = useState<Record<string, string>>({});
+  const [openHints, setOpenHints] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const answered = qs.filter((q) => answers[q.id] !== undefined).length;
@@ -300,6 +400,23 @@ const DoAssignment: React.FC<{ a: AssignmentDoc; me: StudentDoc; onBack: () => v
         <fieldset key={q.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
           <legend className="px-1 text-xs font-bold text-teal-700">Câu {i + 1}</legend>
           <MathRichText content={q.text} className="text-lg font-bold text-slate-900" />
+          {q.hint && (
+            <div className="mt-2">
+              <button
+                type="button"
+                onClick={() => setOpenHints((p) => ({ ...p, [q.id]: !p[q.id] }))}
+                className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-900 hover:bg-amber-100"
+              >
+                <Lightbulb className="h-3.5 w-3.5 text-amber-600" />
+                {openHints[q.id] ? 'Ẩn gợi ý' : 'Xem gợi ý giúp em suy nghĩ'}
+              </button>
+              {openHints[q.id] && (
+                <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50/90 p-3 text-sm text-amber-950">
+                  <MathRichText content={`💡 ${q.hint}`} />
+                </div>
+              )}
+            </div>
+          )}
           <div className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2">
             {q.options.map((o, oi) => {
               const chosen = answers[q.id] === o;
@@ -660,11 +777,9 @@ const ResultView: React.FC<{ a: AssignmentDoc; sub: SubmissionDoc; onBack: () =>
     isAllFlow && key && a.allStationFlow
       ? evaluateAllStationsFlow(a.allStationFlow, sub.answers ?? {}, key)
       : null;
-  const flowKey = key?.[ALL_FLOW_KEY] ?? {};
 
   const qs = a.stations[sub.station] ?? [];
   const g = !isAllFlow && key ? gradeMcq(sub.station, qs, sub.answers ?? {}, key) : null;
-  const k = key?.[sub.station] ?? {};
   const essayMax = a.essays.reduce((n, e) => n + e.maxScore, 0);
   const essayTotal = sub.essayScores ? Object.values(sub.essayScores).reduce((n, v) => n + (Number(v) || 0), 0) : undefined;
 
@@ -693,7 +808,7 @@ const ResultView: React.FC<{ a: AssignmentDoc; sub: SubmissionDoc; onBack: () =>
         {g && g.total > 0 && (
           <p className={`mt-3 text-lg font-extrabold ${isPassed(g.percent, a.passingScore) ? 'text-emerald-700' : 'text-amber-700'}`}>
             Trắc nghiệm: đúng {g.correct}/{g.total} câu ({g.percent}%) —{' '}
-            {isPassed(g.percent, a.passingScore) ? 'Đạt yêu cầu. Giỏi lắm!' : 'Chưa đạt, em xem lại lời giải thích nhé.'}
+            {isPassed(g.percent, a.passingScore) ? 'Đạt yêu cầu. Giỏi lắm!' : 'Chưa đạt, em xem gợi ý để tự kiểm tra lại nhé.'}
           </p>
         )}
         {essayMax > 0 && (
@@ -707,9 +822,12 @@ const ResultView: React.FC<{ a: AssignmentDoc; sub: SubmissionDoc; onBack: () =>
             <p className="mt-1 whitespace-pre-line leading-relaxed font-medium">{sub.feedback}</p>
           </div>
         )}
+        <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs font-semibold text-amber-900">
+          💡 Chế độ học sinh chỉ hiển thị gợi ý giúp em tự kiểm tra lại bài làm — đáp án chi tiết sẽ được thầy/cô chữa chung trên lớp.
+        </p>
       </div>
       <ErrorBox msg={err} />
-      {!key && !err && <Spinner label="Đang tải đáp án…" />}
+      {!key && !err && <Spinner label="Đang tải kết quả…" />}
       {key &&
         isAllFlow &&
         a.allStationFlow?.map((st, sIdx) => {
@@ -726,15 +844,12 @@ const ResultView: React.FC<{ a: AssignmentDoc; sub: SubmissionDoc; onBack: () =>
                 <MathRichText content={cq.text} className="mt-1 font-bold text-slate-900" />
                 <p className="mt-1.5">
                   Bài làm của em: <strong>{cAns?.trim() || '(bỏ trống)'}</strong>
-                  {cInfo?.correct !== undefined && (cInfo.correct ? ' ✅' : ' ❌')}
+                  {cInfo?.correct !== undefined && (cInfo.correct ? ' ✅ Chính xác' : ' ❌ Chưa đúng')}
                 </p>
-                {flowKey[cq.id]?.correct && (
-                  <p className="mt-1 text-emerald-900">
-                    Đáp án / hướng dẫn chữa bài: <strong>{flowKey[cq.id].correct}</strong>
-                  </p>
-                )}
-                {flowKey[cq.id]?.explanation && flowKey[cq.id].explanation !== flowKey[cq.id].correct && (
-                  <MathRichText content={flowKey[cq.id].explanation} className="mt-1 text-xs text-slate-700" />
+                {cq.hint && (
+                  <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-950">
+                    <MathRichText content={`💡 Gợi ý giúp em kiểm tra lại: ${cq.hint}`} />
+                  </div>
                 )}
               </div>
 
@@ -749,12 +864,12 @@ const ResultView: React.FC<{ a: AssignmentDoc; sub: SubmissionDoc; onBack: () =>
                     <MathRichText content={eq.text} className="mt-1 font-semibold text-slate-900" />
                     <p className="mt-1">
                       Bài làm của em: <strong>{eAns?.trim() || '(em chưa làm — không bắt buộc)'}</strong>
-                      {eInfo?.correct !== undefined && eAns?.trim() && (eInfo.correct ? ' ✅' : ' ❌')}
+                      {eInfo?.correct !== undefined && eAns?.trim() && (eInfo.correct ? ' ✅ Chính xác' : ' ❌ Chưa đúng')}
                     </p>
-                    {flowKey[eq.id]?.correct && (
-                      <p className="mt-1 text-teal-900">
-                        Gợi ý / đáp án tham khảo: <strong>{flowKey[eq.id].correct}</strong>
-                      </p>
+                    {eq.hint && (
+                      <div className="mt-2 rounded-lg border border-amber-200 bg-white p-2.5 text-xs text-amber-950">
+                        <MathRichText content={`💡 Gợi ý: ${eq.hint}`} />
+                      </div>
                     )}
                   </div>
                 );
@@ -774,15 +889,16 @@ const ResultView: React.FC<{ a: AssignmentDoc; sub: SubmissionDoc; onBack: () =>
                 <MathRichText content={`Câu ${i + 1}: ${q.text}`} />
               </div>
               <p className="mt-1 text-sm">
-                Em chọn: <strong>{ans ?? '(bỏ trống)'}</strong>
-                {!ok && (
-                  <>
-                    {' '}
-                    · Đáp án đúng: <strong>{k[q.id]?.correct}</strong>
-                  </>
-                )}
+                Em chọn: <strong>{ans ?? '(bỏ trống)'}</strong>{' '}
+                <span className={ok ? 'font-bold text-emerald-700' : 'font-bold text-rose-700'}>
+                  {ok ? '— Chính xác!' : '— Chưa đúng, em hãy suy nghĩ kiểm tra lại nhé.'}
+                </span>
               </p>
-              {k[q.id]?.explanation && <MathRichText content={k[q.id].explanation} className="mt-1 text-sm text-slate-700" />}
+              {!ok && q.hint && (
+                <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-950">
+                  <MathRichText content={`💡 Gợi ý: ${q.hint}`} />
+                </div>
+              )}
             </div>
           );
         })}

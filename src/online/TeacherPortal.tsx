@@ -42,6 +42,7 @@ const TeacherPortal: React.FC = () => {
     <OnlineShell
       title="MathDiff 5 AI · Giao bài online"
       subtitle="Dành cho giáo viên: quản lý lớp, giao bài về nhà theo trạm, xem kết quả"
+      hideBackToClass={Boolean(user && !isGoogleUser(user))}
       right={
         user ? (
           <button type="button" className={btn.secondary} onClick={() => void logout()}>
@@ -68,11 +69,16 @@ const TeacherPortal: React.FC = () => {
         </div>
       ) : !isGoogleUser(user) ? (
         <div className="mx-auto max-w-lg space-y-3 rounded-2xl border border-amber-300 bg-amber-50 p-6 text-center text-sm">
-          <p className="font-bold">Trình duyệt đang đăng nhập bằng tài khoản học sinh.</p>
-          <p>Trang giáo viên cần đăng nhập Google. Hãy đăng xuất rồi đăng nhập lại.</p>
-          <button type="button" className={btn.primary} onClick={() => void logout()}>
-            Đăng xuất
-          </button>
+          <p className="font-bold">Đây là trang dành riêng cho giáo viên.</p>
+          <p>Tài khoản học sinh chỉ sử dụng trang làm bài của học sinh.</p>
+          <div className="flex flex-wrap justify-center gap-2">
+            <a href="#/hoc-sinh" className={btn.primary}>
+              Về trang làm bài của em
+            </a>
+            <button type="button" className={btn.secondary} onClick={() => void logout()}>
+              Đăng xuất
+            </button>
+          </div>
         </div>
       ) : (
         <TeacherHome user={user} />
@@ -88,6 +94,7 @@ const TeacherHome: React.FC<{ user: User }> = ({ user }) => {
   const [assignments, setAssignments] = useState<AssignmentDoc[] | null>(null);
   const [openAid, setOpenAid] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [publishedNotice, setPublishedNotice] = useState<string | null>(null);
 
   const reloadClasses = useCallback(
     async (select?: string) => {
@@ -146,6 +153,14 @@ const TeacherHome: React.FC<{ user: User }> = ({ user }) => {
         ))}
       </nav>
       <ErrorBox msg={err} onClose={() => setErr(null)} />
+      {publishedNotice && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-950">
+          <span>{publishedNotice}</span>
+          <button type="button" onClick={() => setPublishedNotice(null)} className="text-xs font-bold text-emerald-800 underline">
+            Đóng
+          </button>
+        </div>
+      )}
 
       {classes === null ? (
         <Spinner />
@@ -155,8 +170,14 @@ const TeacherHome: React.FC<{ user: User }> = ({ user }) => {
         <AssignmentEditor
           user={user}
           classes={classes}
-          onPublished={async (aid) => {
+          defaultClassId={selectedClass}
+          onPublished={async (aid, targetClass) => {
             await reloadAssignments();
+            setPublishedNotice(
+              targetClass
+                ? `✅ Đã giao bài thành công cho lớp ${targetClass.name} (mã lớp: ${targetClass.code}). Học sinh lớp này mở trang #/hoc-sinh sẽ nhận được bài ngay (lưu ý: nếu thầy/cô thử tài khoản HS trên cùng máy tính, hãy mở bằng cửa sổ ẩn danh).`
+                : '✅ Đã giao bài thành công cho lớp!',
+            );
             setOpenAid(aid);
             setTab('list');
           }}
@@ -180,6 +201,7 @@ const TeacherHome: React.FC<{ user: User }> = ({ user }) => {
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {assignments.map((a) => {
             const overdue = a.dueAt.getTime() < Date.now();
+            const clsInfo = classes.find((c) => c.id === a.classId);
             return (
               <button
                 key={a.id}
@@ -187,7 +209,10 @@ const TeacherHome: React.FC<{ user: User }> = ({ user }) => {
                 onClick={() => setOpenAid(a.id)}
                 className="rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-xs transition hover:border-teal-400"
               >
-                <p className="text-xs font-bold text-slate-500">Lớp {a.className}</p>
+                <p className="text-xs font-bold text-slate-500">
+                  Lớp {a.className}
+                  {clsInfo ? ` · Mã lớp: ${clsInfo.code}` : ''}
+                </p>
                 <p className="mt-0.5 font-extrabold text-slate-900">{a.title}</p>
                 <p className="mt-1 text-xs text-slate-600">
                   Hạn nộp: {formatViDateTime(a.dueAt)}{' '}
