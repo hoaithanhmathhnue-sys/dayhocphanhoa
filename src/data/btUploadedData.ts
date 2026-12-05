@@ -178,6 +178,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           correctAnswer:
             'Phần nguyên là 8; phần thập phân là 35; chữ số 3 thuộc hàng phần mười; chữ số 5 thuộc hàng phần trăm',
           explanation: 'Trong 8,35: bên trái dấu phẩy là phần nguyên (8), bên phải là phần thập phân (35) gồm chữ số 3 ở hàng phần mười và chữ số 5 ở hàng phần trăm.',
+          hint: 'Bên trái dấu phẩy là phần nguyên; bên phải dấu phẩy lần lượt từ trái sang phải là hàng phần mười rồi hàng phần trăm.',
           difficulty: 1,
         },
         {
@@ -194,6 +195,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           correctAnswer:
             '0,4: Không phẩy bốn · 0,04: Không phẩy không bốn · 1,18: Một phẩy mười tám · 2,05: Hai phẩy không năm',
           explanation: 'Chú ý đọc đủ chữ số 0 đứng sau dấu phẩy: 0,04 là "Không phẩy không bốn" và 2,05 là "Hai phẩy không năm".',
+          hint: 'Khi phần thập phân có chữ số 0 đứng ngay sau dấu phẩy (như 0,04 và 2,05), nhớ đọc đầy đủ tiếng "không" nhé.',
           difficulty: 1,
         },
       ],
@@ -206,6 +208,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           options: ['6,25 ; 4,083 ; 9,701', '6,25 ; 4,83 ; 9,71', '6,25 ; 4,083 ; 9,71', '6,025 ; 4,083 ; 9,701'],
           correctAnswer: '6,25 ; 4,083 ; 9,701',
           explanation: 'Số thứ 3 khuyết hàng phần trăm nên phải viết chữ số 0 giữ chỗ: 9,701 (không phải 9,71).',
+          hint: 'Kiểm tra đủ 3 hàng sau dấu phẩy (phần mười – phần trăm – phần nghìn): hàng nào bị khuyết thì ghi chữ số 0 giữ chỗ!',
           difficulty: 2,
         },
         {
@@ -221,6 +224,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           ],
           correctAnswer: '3 200 mm ; 4 500 g ; 0,148 l ; 0,564 km',
           explanation: 'Vì 1 m = 1 000 mm, 1 kg = 1 000 g, 1 l = 1 000 ml, 1 km = 1 000 m nên kết quả lần lượt là 3 200 mm; 4 500 g; 0,148 l; 0,564 km.',
+          hint: 'Cả 4 cặp đơn vị (m–mm, kg–g, l–ml, km–m) đều hơn kém nhau 1 000 lần!',
           difficulty: 2,
         },
         {
@@ -236,6 +240,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           ],
           correctAnswer: '300 (3 trăm) và 0,03 (3 phần trăm)',
           explanation: 'Chữ số 3 ở phần nguyên đứng hàng trăm nên có giá trị 300; chữ số 3 ở phần thập phân đứng hàng thứ hai sau dấu phẩy (hàng phần trăm) nên có giá trị $\\frac{3}{100} = 0,03$.',
+          hint: 'Xác định hàng của từng chữ số 3: bên trái dấu phẩy là hàng trăm; bên phải dấu phẩy là vị trí thứ mấy sau dấu phẩy?',
           difficulty: 2,
         },
       ],
@@ -248,6 +253,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           options: ['0,132 m và 13,2 cm', '1,32 m và 13,2 cm', '0,132 m và 1,32 cm', '0,0132 m và 13,2 cm'],
           correctAnswer: '0,132 m và 13,2 cm',
           explanation: '1 m = 1 000 mm nên 132 mm = 0,132 m; 1 cm = 10 mm nên 132 mm = 13,2 cm.',
+          hint: 'Chú ý thứ tự đề hỏi: viết theo mét (1 m = 1 000 mm) trước, rồi mới đến xăng-ti-mét (1 cm = 10 mm).',
           difficulty: 3,
         },
         {
@@ -263,6 +269,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           ],
           correctAnswer: 'Ý kiến (1) đúng; ý kiến (2) sai vì 1 m = 100 cm nên 5 cm = 0,05 m',
           explanation: '1 m = 10 dm nên 5 dm = $\\frac{5}{10}$ m = 0,5 m (đúng). Còn 1 m = 100 cm nên 5 cm = $\\frac{5}{100}$ m = 0,05 m (không phải 0,5 m).',
+          hint: 'Kiểm tra 1 m bằng bao nhiêu dm và 1 m bằng bao nhiêu cm rồi viết dưới dạng phân số thập phân.',
           difficulty: 3,
         },
         {
@@ -278,6 +285,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           ],
           correctAnswer: '6 số: 0,25 ; 0,52 ; 2,05 ; 2,50 ; 5,02 ; 5,20',
           explanation: 'Cố định lần lượt chữ số 0, 2, 5 ở phần nguyên, mỗi trường hợp có 2 cách xếp hai chữ số còn lại → 3 × 2 = 6 số.',
+          hint: 'Chữ số 0 hoàn toàn có thể đứng ở phần nguyên (dạng 0,..) hoặc cuối phần thập phân; hãy cố định từng chữ số làm phần nguyên rồi đổi chỗ 2 chữ số còn lại.',
           difficulty: 3,
         },
       ],
@@ -440,6 +448,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           options: ['2,38', '2,308', '2,83', '23,8'],
           correctAnswer: '2,38',
           explanation: 'Phần nguyên là 2, phần thập phân gồm 3 phần mười và 8 phần trăm → viết là 2,38.',
+          hint: 'Viết phần nguyên trước dấu phẩy, rồi viết liền hàng phần mười và hàng phần trăm sau dấu phẩy.',
           difficulty: 1,
         },
         {
@@ -450,6 +459,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           options: ['4', '5', '05', '40'],
           correctAnswer: '4',
           explanation: 'Phần nguyên nằm bên trái dấu phẩy nên phần nguyên của 4,05 là 4.',
+          hint: 'Phần nguyên là những chữ số đứng ở bên trái dấu phẩy.',
           difficulty: 1,
         },
         {
@@ -465,6 +475,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           ],
           correctAnswer: 'Mười hai phẩy không không bốn',
           explanation: 'Sau dấu phẩy có hai chữ số 0 và chữ số 4 nên phải đọc đầy đủ: Mười hai phẩy không không bốn.',
+          hint: 'Đếm kĩ có mấy chữ số 0 ngay sau dấu phẩy để đọc đủ từng chữ số 0 nhé.',
           difficulty: 1,
         },
         {
@@ -480,6 +491,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           ],
           correctAnswer: '6 đơn vị, 2 phần mười, 7 phần trăm · và 15,42',
           explanation: '6,27 gồm 6 đơn vị, 2 phần mười và 7 phần trăm. Số gồm 15 đơn vị, 4 phần mười, 2 phần trăm viết là 15,42.',
+          hint: 'Thứ tự các hàng từ trái sang phải: đơn vị , phần mười – phần trăm.',
           difficulty: 1,
         },
       ],
@@ -497,6 +509,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           ],
           correctAnswer: '(325 và 431) · (7 và 06) · (0 và 125)',
           explanation: 'Phần thập phân của 7,06 phải giữ nguyên chữ số 0 ở hàng phần mười là 06 (tức 6 phần trăm).',
+          hint: 'Đừng làm mất chữ số 0 ở đầu phần thập phân của số 7,06!',
           difficulty: 2,
         },
         {
@@ -507,6 +520,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           options: ['8,502 ; 26,408 ; 325,431', '8,52 ; 26,408 ; 325,431', '8,502 ; 26,048 ; 325,431', '8,052 ; 26,408 ; 325,431'],
           correctAnswer: '8,502 ; 26,408 ; 325,431',
           explanation: 'Số thứ nhất khuyết hàng phần trăm nên phải ghi 0 ở hàng phần trăm → 8,502.',
+          hint: 'Ở số (1) có hàng phần mười và phần nghìn nhưng khuyết hàng phần trăm — cần điền số mấy ở giữa?',
           difficulty: 2,
         },
         {
@@ -517,6 +531,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           options: ['4,5 ; 3,06 ; 0,027', '4,5 ; 3,06 ; 0,27', '0,45 ; 3,06 ; 0,027', '4,5 ; 30,6 ; 0,027'],
           correctAnswer: '4,5 ; 3,06 ; 0,027',
           explanation: '$\\frac{45}{10} = 4,5$; $\\frac{306}{100} = 3,06$; $\\frac{27}{1000} = 0,027$ (mẫu 1 000 nên phần thập phân có đủ 3 chữ số).',
+          hint: 'Đếm số chữ số 0 ở mẫu số để đặt dấu phẩy từ phải sang trái; với $\\frac{27}{1\\,000}$ cần đủ 3 chữ số sau dấu phẩy.',
           difficulty: 2,
         },
       ],
@@ -529,6 +544,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           options: ['3,508 và 24,603', '3,58 và 24,63', '3,508 và 24,63', '3,058 và 24,603'],
           correctAnswer: '3,508 và 24,603',
           explanation: 'Cả hai số đều có hàng phần trăm bằng 0 nên phải viết chữ số 0 giữ chỗ: 3,508 và 24,603.',
+          hint: 'Kiểm tra hàng phần trăm ở cả hai câu (a) và (b) xem có chữ số 0 giữ chỗ hay không.',
           difficulty: 3,
         },
         {
@@ -544,6 +560,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           ],
           correctAnswer: '6 số (0,25 ; 0,52 ; 2,05 ; 2,50 ; 5,02 ; 5,20)',
           explanation: 'Mỗi chữ số trong {0, 2, 5} làm phần nguyên sẽ tạo ra 2 số → 3 × 2 = 6 số.',
+          hint: 'Thử chọn lần lượt 0, 2, 5 làm chữ số phần nguyên rồi hoán đổi 2 chữ số còn lại.',
           difficulty: 3,
         },
         {
@@ -560,6 +577,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           correctAnswer:
             'Sai — số đúng là 4,25 vì 2 ở hàng phần mười, 5 ở hàng phần trăm (không có chữ số 0 ở hàng phần mười)',
           explanation: 'Trong 4,025 thì chữ số 2 bị đẩy sang hàng phần trăm và 5 sang hàng phần nghìn. Số đúng là 4,25.',
+          hint: 'So sánh hàng của chữ số 2 và chữ số 5 trong số 4,025 với yêu cầu đề bài.',
           difficulty: 3,
         },
       ],
@@ -697,6 +715,144 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
         ],
       },
     },
+    // Phiếu BTVN Biện pháp 5: Bài 10 (Tiết 3) — Luyện tập chuyển phân số & lập số thập phân
+    homeworkStations: {
+      'khoi-hanh': [
+        {
+          id: 'hw-b10t3-kh-1',
+          station: 'khoi-hanh',
+          text: '[Nhiệm vụ 1] Chuyển các phân số $\\frac{7}{20}$ và $\\frac{12}{25}$ thành phân số thập phân có mẫu số 100 ta được:',
+          type: 'multiple-choice',
+          options: [
+            '$\\frac{35}{100}$ và $\\frac{48}{100}$',
+            '$\\frac{14}{100}$ và $\\frac{24}{100}$',
+            '$\\frac{35}{100}$ và $\\frac{36}{100}$',
+            '$\\frac{70}{100}$ và $\\frac{48}{100}$',
+          ],
+          correctAnswer: '$\\frac{35}{100}$ và $\\frac{48}{100}$',
+          explanation: 'Nhân cả tử và mẫu của $\\frac{7}{20}$ với 5 được $\\frac{35}{100}$; nhân cả tử và mẫu của $\\frac{12}{25}$ với 4 được $\\frac{48}{100}$.',
+          hint: 'Tìm thừa số phụ: 20 × ? = 100 và 25 × ? = 100 rồi nhân cả tử số và mẫu số với số đó.',
+          difficulty: 1,
+        },
+        {
+          id: 'hw-b10t3-kh-2',
+          station: 'khoi-hanh',
+          text: '[Nhiệm vụ 2] Chuyển các phân số thập phân $\\frac{48}{10}$ và $\\frac{125}{100}$ thành số thập phân ta được:',
+          type: 'multiple-choice',
+          options: ['4,8 và 1,25', '0,48 và 1,25', '4,8 và 12,5', '48,0 và 1,25'],
+          correctAnswer: '4,8 và 1,25',
+          explanation: '$\\frac{48}{10} = 4,8$ (1 chữ số sau dấu phẩy) và $\\frac{125}{100} = 1,25$ (2 chữ số sau dấu phẩy).',
+          hint: 'Đếm số chữ số 0 ở mẫu số để tách phần thập phân từ phải sang trái.',
+          difficulty: 1,
+        },
+        {
+          id: 'hw-b10t3-kh-3',
+          station: 'khoi-hanh',
+          text: '[Nhiệm vụ 3] Điền mẫu số thích hợp: $\\frac{4}{125} = \\frac{32}{?}$:',
+          type: 'multiple-choice',
+          options: ['1 000', '100', '10', '500'],
+          correctAnswer: '1 000',
+          explanation: 'Vì 4 × 8 = 32 nên nhân mẫu số 125 × 8 = 1 000.',
+          hint: 'Tử số 4 nhân mấy để bằng 32? Hãy nhân mẫu số 125 với đúng số đó.',
+          difficulty: 1,
+        },
+      ],
+      'tang-toc': [
+        {
+          id: 'hw-b10t3-tt-1',
+          station: 'tang-toc',
+          text: '[Nhiệm vụ 1] Chuyển $\\frac{7}{20}$ thành phân số thập phân có mẫu số 1 000 ta được:',
+          type: 'multiple-choice',
+          options: ['$\\frac{350}{1\\,000}$', '$\\frac{35}{1\\,000}$', '$\\frac{70}{1\\,000}$', '$\\frac{700}{1\\,000}$'],
+          correctAnswer: '$\\frac{350}{1\\,000}$',
+          explanation: '$\\frac{7}{20} = \\frac{7 \\times 50}{20 \\times 50} = \\frac{350}{1\\,000}$.',
+          hint: 'Từ $\\frac{7}{20} = \\frac{35}{100}$, nhân tiếp cả tử và mẫu với 10 để được mẫu 1 000.',
+          difficulty: 2,
+        },
+        {
+          id: 'hw-b10t3-tt-2',
+          station: 'tang-toc',
+          text: '[Nhiệm vụ 2] Chuyển $\\frac{39}{1\\,000}$ thành số thập phân và chuyển $\\frac{2}{5}$ thành số thập phân ta lần lượt được:',
+          type: 'multiple-choice',
+          options: ['0,039 và 0,4', '0,39 và 0,4', '0,039 và 0,25', '0,0039 và 0,4'],
+          correctAnswer: '0,039 và 0,4',
+          explanation: '$\\frac{39}{1\\,000} = 0,039$ (mẫu 1 000 cần 3 chữ số thập phân); $\\frac{2}{5} = \\frac{4}{10} = 0,4$.',
+          hint: 'Với $\\frac{39}{1\\,000}$ nhớ điền chữ số 0 ở hàng phần mười; với $\\frac{2}{5}$ đưa về mẫu số 10 trước.',
+          difficulty: 2,
+        },
+        {
+          id: 'hw-b10t3-tt-3',
+          station: 'tang-toc',
+          text: '[Nhiệm vụ 3] Hỗn số tương ứng với hai phân số $\\frac{48}{10}$ và $\\frac{125}{100}$ là:',
+          type: 'multiple-choice',
+          options: [
+            '$4\\frac{8}{10}$ và $1\\frac{25}{100}$',
+            '$4\\frac{8}{100}$ và $1\\frac{25}{100}$',
+            '$4\\frac{8}{10}$ và $12\\frac{5}{100}$',
+            '$8\\frac{4}{10}$ và $1\\frac{25}{100}$',
+          ],
+          correctAnswer: '$4\\frac{8}{10}$ và $1\\frac{25}{100}$',
+          explanation: 'Chia tử cho mẫu: 48 : 10 = 4 dư 8 → $4\\frac{8}{10}$; 125 : 100 = 1 dư 25 → $1\\frac{25}{100}$.',
+          hint: 'Lấy tử số chia cho mẫu số để tìm phần nguyên (thương) và tử số phần phân số (số dư).',
+          difficulty: 2,
+        },
+      ],
+      'but-pha': [
+        {
+          id: 'hw-b10t3-bp-1',
+          station: 'but-pha',
+          text: '[Nhiệm vụ 1] Từ bốn thẻ `[7]`, `[0]`, `[2]`, `[,]`, lập được tất cả bao nhiêu số thập phân có phần nguyên 1 chữ số và phần thập phân 2 chữ số?',
+          type: 'multiple-choice',
+          options: [
+            '6 số: 0,27 ; 0,72 ; 2,07 ; 2,70 ; 7,02 ; 7,20',
+            '4 số: 2,07 ; 2,70 ; 7,02 ; 7,20',
+            '4 số: 0,27 ; 0,72 ; 2,07 ; 7,02',
+            '8 số',
+          ],
+          correctAnswer: '6 số: 0,27 ; 0,72 ; 2,07 ; 2,70 ; 7,02 ; 7,20',
+          explanation: 'Cố định lần lượt 0, 2, 7 ở phần nguyên, mỗi trường hợp có 2 cách sắp xếp 2 chữ số còn lại → 6 số.',
+          hint: 'Xét lần lượt chữ số phần nguyên là 0, 2, 7 để liệt kê không bị sót.',
+          difficulty: 3,
+        },
+        {
+          id: 'hw-b10t3-bp-2',
+          station: 'but-pha',
+          text: '[Nhiệm vụ 2] Từ bốn thẻ `[7]`, `[0]`, `[2]`, `[,]`, lập được bao nhiêu số thập phân có phần nguyên gồm HAI chữ số?',
+          type: 'multiple-choice',
+          options: [
+            '4 số: 20,7 ; 27,0 ; 70,2 ; 72,0',
+            '6 số (gồm cả 02,7 và 07,2)',
+            '3 số: 20,7 ; 70,2 ; 72,0',
+            '2 số: 27,0 và 72,0',
+          ],
+          correctAnswer: '4 số: 20,7 ; 27,0 ; 70,2 ; 72,0',
+          explanation: 'Phần nguyên có 2 chữ số thì chữ số hàng chục phải khác 0 (chỉ chọn 2 hoặc 7) → có đúng 4 số.',
+          hint: 'Số có dạng ab,c — kiểm tra xem chữ số hàng chục a có thể bằng 0 được không nhé.',
+          difficulty: 3,
+        },
+        {
+          id: 'hw-b10t3-bp-3',
+          station: 'but-pha',
+          text: '[Nhiệm vụ 3] Trong các số lập được ở Nhiệm vụ 1 (`0,27; 0,72; 2,07; 2,70; 7,02; 7,20`), những số nào có chữ số `2` mang giá trị $\\frac{2}{100}$?',
+          type: 'multiple-choice',
+          options: ['0,72 và 7,02', '0,27 và 7,20', '2,07 và 2,70', '0,27 và 0,72'],
+          correctAnswer: '0,72 và 7,02',
+          explanation: 'Chữ số 2 mang giá trị $\\frac{2}{100}$ khi đứng ở hàng phần trăm (vị trí thứ hai sau dấu phẩy): đó là 0,72 và 7,02.',
+          hint: 'Giá trị $\\frac{2}{100}$ ứng với hàng phần trăm (chữ số thứ hai đứng sau dấu phẩy).',
+          difficulty: 3,
+        },
+      ],
+    },
+    homeworkEssays: [
+      {
+        id: 'hw-b10t3-e1',
+        prompt:
+          'Hãy nêu quy tắc chuyển một phân số thành phân số thập phân và giải thích vì sao khi chuyển $\\frac{39}{1\\,000}$ sang số thập phân lại viết là 0,039 chứ không phải 0,39.',
+        maxScore: 5,
+        suggestedAnswer:
+          'Nhân (hoặc chia) cả tử số và mẫu số với cùng một số tự nhiên khác 0 để mẫu số bằng 10, 100, 1 000,... Phân số $\\frac{39}{1\\,000}$ có mẫu số 1 000 (3 chữ số 0) nên phần thập phân phải đủ 3 chữ số, phải viết chữ số 0 ở hàng phần mười là 0,039.',
+      },
+    ],
   },
 
   // =========================================================================
@@ -837,6 +993,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           options: ['3,5 ; 7,02 ; 4,06', '3,5 ; 7,2 ; 4,06', '3,5 ; 7,02 ; 4,6', '3,05 ; 7,02 ; 4,06'],
           correctAnswer: '3,5 ; 7,02 ; 4,06',
           explanation: '7 đơn vị, 2 phần trăm khuyết hàng phần mười nên viết 7,02; 4 đơn vị, 0 phần mười, 6 phần trăm viết 4,06.',
+          hint: 'Chú ý số thứ 2 và thứ 3 đều có hàng phần mười bằng 0 — nhớ viết chữ số 0 sau dấu phẩy.',
           difficulty: 1,
         },
         {
@@ -847,6 +1004,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           options: ['< ; > ; = ; <', '< ; > ; < ; <', '< ; < ; = ; <', '< ; > ; = ; >'],
           correctAnswer: '< ; > ; = ; <',
           explanation: '3,5 < 3,8; 4,25 > 4,20; 0,7 = 0,70; 5,09 < 5,90 (hàng phần mười 0 < 9).',
+          hint: 'So sánh phần nguyên trước, rồi so sánh từng hàng phần thập phân từ trái sang phải (có thể viết thêm 0 bên phải: 4,2 = 4,20; 5,9 = 5,90).',
           difficulty: 1,
         },
         {
@@ -857,6 +1015,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           options: ['3 ; 8 ; 13', '3 ; 8 ; 12', '4 ; 8 ; 13', '3 ; 7 ; 13'],
           correctAnswer: '3 ; 8 ; 13',
           explanation: '3,4 (4 < 5) → 3; 7,8 (8 ≥ 5) → 8; 12,5 (5 ≥ 5) → 13.',
+          hint: 'Xét chữ số hàng phần mười: bé hơn 5 thì giữ nguyên phần nguyên; từ 5 trở lên thì cộng thêm 1.',
           difficulty: 1,
         },
         {
@@ -867,6 +1026,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           options: ['2,35 m và 3,25 kg', '2,35 m và 3,025 kg', '23,5 m và 3,25 kg', '2,035 m và 3,25 kg'],
           correctAnswer: '2,35 m và 3,25 kg',
           explanation: '2 m 35 cm = 2,35 m; 3 kg 250 g = 3,250 kg = 3,25 kg.',
+          hint: 'Nhớ 1 m = 100 cm và 1 kg = 1 000 g (chữ số 0 tận cùng bên phải phần thập phân có thể viết gọn).',
           difficulty: 1,
         },
       ],
@@ -879,6 +1039,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           options: ['32,76 ; 505,023 ; 0,45', '32,76 ; 505,23 ; 0,45', '32,76 ; 55,023 ; 0,45', '32,76 ; 505,023 ; 0,045'],
           correctAnswer: '32,76 ; 505,023 ; 0,45',
           explanation: '23 phần nghìn phải có 3 chữ số ở phần thập phân là 023 → 505,023.',
+          hint: 'Chú ý cụm "hai mươi ba phần nghìn" cần đủ 3 chữ số ở phần thập phân.',
           difficulty: 2,
         },
         {
@@ -894,6 +1055,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           ],
           correctAnswer: '4,08 ; 4,1 ; 4,18 ; 4,8 ; 4,801',
           explanation: 'Viết cùng 3 chữ số thập phân: 4,080 < 4,100 < 4,180 < 4,800 < 4,801.',
+          hint: 'Viết thêm chữ số 0 ở cuối để cả 5 số đều có 3 chữ số phần thập phân rồi so sánh lần lượt từ hàng phần mười.',
           difficulty: 2,
         },
         {
@@ -904,6 +1066,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           options: ['6,4 ; 12,8 · và · 3,15 ; 8,28', '6,3 ; 12,8 · và · 3,15 ; 8,28', '6,4 ; 12,9 · và · 3,15 ; 8,27', '6,4 ; 12,8 · và · 3,14 ; 8,28'],
           correctAnswer: '6,4 ; 12,8 · và · 3,15 ; 8,28',
           explanation: '6,37 → 6,4; 12,84 → 12,8; 3,146 → 3,15; 8,275 → 8,28 (vì 5 ≥ 5).',
+          hint: 'Gạch chân hàng cần làm tròn, đối chiếu chữ số ngay bên phải với mốc 5.',
           difficulty: 2,
         },
         {
@@ -919,6 +1082,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           ],
           correctAnswer: '4,08 m ; 5,256 kg ; 0,518 l ; 4,06 cm²',
           explanation: '1 m = 100 cm nên 4 m 8 cm = 4,08 m; 1 cm² = 100 mm² nên 4 cm² 6 mm² = 4,06 cm².',
+          hint: 'Cẩn thận hai đơn vị hơn kém 100 lần (m–cm và cm²–mm²): số đo có 1 chữ số nhỏ như 8 cm hay 6 mm² cần chữ số 0 giữ chỗ!',
           difficulty: 2,
         },
       ],
@@ -936,6 +1100,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           ],
           correctAnswer: '6 số: 0,157 ; 0,175 ; 0,517 ; 0,571 ; 0,715 ; 0,751',
           explanation: 'Số bé hơn 1 có phần nguyên bằng 0; hoán vị 3 chữ số 1, 5, 7 ở phần thập phân được 6 số.',
+          hint: 'Số thập phân bé hơn 1 phải có phần nguyên bằng 0; hãy cố định chữ số phần mười là 1, 5 hoặc 7 rồi đổi chỗ 2 chữ số còn lại.',
           difficulty: 3,
         },
         {
@@ -946,6 +1111,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           options: ['< ; = ; <', '> ; = ; >', '< ; > ; <', '< ; = ; >'],
           correctAnswer: '< ; = ; <',
           explanation: '6,305 < 6,350 (phần trăm 0 < 5); 8,090 = 8,09; 12,099 < 12,100 (phần mười 0 < 1).',
+          hint: 'So sánh lần lượt từng hàng từ trái sang phải (chú ý 12,099 và 12,1 xét ngay ở hàng phần mười!).',
           difficulty: 3,
         },
         {
@@ -961,6 +1127,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           ],
           correctAnswer: '10,0 đúng; 9,99 sai (kết quả đúng khi làm tròn đến hàng phần trăm là 10,00)',
           explanation: 'Khi làm tròn 9,996 đến hàng phần trăm, chữ số hàng phần nghìn là 6 ≥ 5 nên phải tăng hàng phần trăm thêm 1 → 10,00.',
+          hint: 'Xét chữ số hàng phần nghìn (6) so với 5; khi cộng thêm 1 vào 9,99 có nhớ liên tiếp sang các hàng trước.',
           difficulty: 3,
         },
         {
@@ -976,6 +1143,7 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
           ],
           correctAnswer: 'Chai B lớn nhất · A: 1,26 kg; B: 1,30 kg; C: 1,28 kg',
           explanation: 'Viết cùng 3 chữ số thập phân: 1,300 > 1,275 > 1,256 nên chai B nặng nhất. Làm tròn đến hàng phần trăm: A → 1,26; B → 1,30; C → 1,28.',
+          hint: 'Viết 1,3 = 1,300 để so sánh trước, rồi nhìn chữ số hàng phần nghìn của từng chai để làm tròn đến hàng phần trăm.',
           difficulty: 3,
         },
       ],
