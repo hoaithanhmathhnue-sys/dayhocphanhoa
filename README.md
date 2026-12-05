@@ -22,8 +22,9 @@
 1. **Bước 1 — Lớp & phân nhóm**:
    - Hỗ trợ **thêm nhiều lớp khác nhau**, xóa từng học sinh hoặc xóa cả danh sách để nhập lớp thật (từ Excel/Word/CSV).
    - Chế độ **nhóm hỗn hợp (Giỏi – Khá – TB)** chia ngẫu nhiên cân bằng & gắn `⭐ HSG hỗ trợ` + **AI 2**, song song với chế độ **3 trạm năng lượng** (🌱 Trạm Khởi hành, 🚀 Trạm Tăng tốc, 🌟 Trạm Bứt phá).
-2. **Bước 2 — Xưởng AI soạn bài, khung soạn 3 trạm SGK + mở rộng & đẩy file Word (`.docx`)**:
-   - Tích hợp `gemini-3.8-flash` (tự động chuyển model dự phòng chống lỗi quá tải `503`), **tải file Word mẫu 3 trạm (`Mau_soan_3_tram_MathDiff5.docx`)**, **đẩy 1 file `.docx` chia thẳng mỗi bài tập SGK vào 1 trạm** (kèm ảnh đề bài SGK + MathType/Equation/OMML sang KaTeX offline), và nút **AI 1: Tự tạo câu mở rộng 1 & 2 từ Câu 1 SGK** trong 1 lần bấm.
+2. **Bước 2 — Xưởng AI phân tích giáo án (`.docx`, `.pdf`), khung soạn 3 trạm SGK + mở rộng & đẩy file Word**:
+   - Cho phép giáo viên **kéo-thả hoặc tải trực tiếp file giáo án Word (`.docx`) hoặc PDF (`.pdf`, kể cả bản scan)** để Gemini AI (`gemini-3.8-flash`, tự động fallback chống quá tải `503`) đọc trực tiếp, rút yêu cầu cần đạt và tự chia bài tập SGK vào 3 trạm phân hóa.
+   - Tích hợp **tải file Word mẫu 3 trạm (`Mau_soan_3_tram_MathDiff5.docx`)**, **đẩy 1 file `.docx` chia thẳng mỗi bài tập SGK vào 1 trạm** (kèm ảnh đề bài SGK + MathType/Equation/OMML sang KaTeX offline), và nút **AI 1: Tự tạo câu mở rộng 1 & 2 từ Câu 1 SGK** trong 1 lần bấm.
 3. **Bước 3 — 100% HS đi qua đủ 3 trạm (Câu 1 SGK bắt buộc + Câu 2, 3 mở rộng tự chọn), học cụ cảm ứng & trình chiếu kết quả các nhóm**:
    - Nạp sẵn trọn bộ dữ liệu kèm **10 ảnh SGK** và **3 câu hỏi phân hóa ở mỗi trạm** (`★ Câu 1: bài tập SGK bắt buộc` để HS yếu hoàn thành là đạt chuẩn chuyển trạm; `+ Câu 2 & Câu 3: mở rộng tự chọn` cho HS khá, giỏi làm nhanh xong trước) cho **Bài 10 (Tiết 1, 2, 3)**, **Bài 14 (Luyện tập chung)**, **Bài 21**, Bài 19, Bài 22.
    - Tích hợp **bảng kết quả các nhóm hỗn hợp** (tự gắn huy hiệu `✅ Đạt chuẩn trạm (xong SGK)` và `⭐ +1/+2 mở rộng`, hỗ trợ chụp ảnh phiếu), nút **Hiển thị kết quả tất cả các nhóm (Tivi)**, **chọn 1 nhóm chữa bài** (thủ công hoặc ngẫu nhiên + **AI 5**), rồi mới bấm **Chốt trạm → Sang trạm tiếp theo**.

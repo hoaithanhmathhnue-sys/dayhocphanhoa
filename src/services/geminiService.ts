@@ -1,4 +1,4 @@
-import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel, type ContentListUnion } from '@google/genai';
 import type {
   AiErrorAndReviewReport,
   AiGroupSuggestion,
@@ -13,6 +13,7 @@ import type {
   Student,
 } from '../types/education';
 import { inferAbilityLevel } from '../utils/classroomWorkflow';
+import type { LessonPlanAttachment } from '../utils/lessonPlanFileLoader';
 import { apiKeyManager, type ApiErrorCategory } from './apiKeyManager';
 
 export const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
@@ -307,7 +308,7 @@ export const generateContentWithModelFallback = async ({
   maxOutputTokens = 8192,
 }: {
   label: string;
-  contents: string;
+  contents: ContentListUnion;
   provider?: AiProvider;
   selectedModel?: string;
   thinkingLevel?: ThinkingLevel;
@@ -479,40 +480,69 @@ Nguyên tắc bắt buộc:
 
 /**
  * Tạo trọn bộ kịch bản dạy học phân hóa 3 Trạm mới bằng Gemini AI.
- * Áp dụng bước planning non-blocking (ThinkingLevel.LOW) + bước generation chính (ThinkingLevel.MEDIUM).
+ * Hỗ trợ cả nhập yêu cầu ngắn lẫn đẩy trực tiếp file giáo án (.docx hoặc .pdf multimodal).
  */
 export const generateDifferentiatedLessonAI = async (params: {
   lessonCode: string;
   title: string;
   objectivesInput: string;
   contextIdea: string;
+  lessonPlanDoc?: LessonPlanAttachment | null;
 }): Promise<DifferentiatedLesson> => {
+  const planDoc = params.lessonPlanDoc ?? null;
   let contentMap = '';
-  try {
-    const planRes = await generateContentWithModelFallback({
-      label: 'planning-lesson',
-      thinkingLevel: ThinkingLevel.LOW,
-      maxOutputTokens: 2048,
-      systemInstruction: SYSTEM_PEDAGOGY_TOAN5,
-      contents: `Lập dàn ý ngắn gọn (tối đa 150 từ) cho tiết dạy học phân hóa Toán 5: ${params.lessonCode} - ${params.title}. Yêu cầu cần đạt: ${params.objectivesInput}. Ý tưởng tình huống: ${params.contextIdea || 'Tình huống thực tiễn Việt Nam gần gũi học sinh lớp 5'}.`,
-    });
-    contentMap = planRes.text;
-  } catch (planErr) {
-    console.warn('[Gemini] Tạm bỏ qua bước lập bản đồ nội dung để ưu tiên bước chính:', planErr);
-    contentMap = '';
+
+  // Chỉ chạy bước planning nhẹ khi không đính kèm file giáo án (khi có file giáo án gửi thẳng 1 lượt multimodal để nhanh và giữ trọn ngữ cảnh)
+  if (!planDoc) {
+    try {
+      const planRes = await generateContentWithModelFallback({
+        label: 'planning-lesson',
+        thinkingLevel: ThinkingLevel.LOW,
+        maxOutputTokens: 2048,
+        systemInstruction: SYSTEM_PEDAGOGY_TOAN5,
+        contents: `Lập dàn ý ngắn gọn (tối đa 150 từ) cho tiết dạy học phân hóa Toán 5: ${params.lessonCode} - ${params.title}. Yêu cầu cần đạt: ${params.objectivesInput}. Ý tưởng tình huống: ${params.contextIdea || 'Tình huống thực tiễn Việt Nam gần gũi học sinh lớp 5'}.`,
+      });
+      contentMap = planRes.text;
+    } catch (planErr) {
+      console.warn('[Gemini] Tạm bỏ qua bước lập bản đồ nội dung để ưu tiên bước chính:', planErr);
+      contentMap = '';
+    }
   }
 
+  const planSourceBlock = planDoc
+    ? planDoc.fileType === 'pdf'
+      ? `\nTÀI LIỆU GIÁO ÁN ĐÍNH KÈM (file PDF "${planDoc.fileName}"):
+- Hãy đọc trực tiếp toàn bộ nội dung chữ, bảng, công thức toán và bài tập trong file PDF đính kèm.
+- Tự trích xuất chính xác số hiệu bài (lessonCode), tên bài (title), chủ đề (topic), yêu cầu cần đạt (objectives), tình huống khởi động/khám phá (contextStory, centralQuestion, situationItems) và các bài tập trong SGK/luyện tập từ giáo án.
+- Nếu người dùng có ghi thêm gợi ý bổ sung bên dưới, ưu tiên kết hợp hài hòa với giáo án gốc.\n`
+      : `\nTÀI LIỆU GIÁO ÁN ĐÍNH KÈM (trích xuất từ file Word "${planDoc.fileName}"):
+"""
+${planDoc.extractedText || ''}
+"""
+- Hãy đọc kỹ toàn bộ giáo án trên để trích xuất chính xác số hiệu bài, tên bài, yêu cầu cần đạt, tình huống khám phá và từng bài tập SGK/luyện tập.\n`
+    : '';
+
   const prompt = `Hãy thiết kế trọn bộ kịch bản dạy học phân hóa trên lớp môn Toán lớp 5 (Kết nối tri thức) ở định dạng JSON thuần túy (không thêm văn bản ngoài JSON).
-Thông tin đầu vào:
-- Bài học: "${params.lessonCode}: ${params.title}"
-- Yêu cầu cần đạt: "${params.objectivesInput}"
-- Ý tưởng tình huống thực tế: "${params.contextIdea || 'Chọn tình huống thực tế sinh động tại Việt Nam có 3 đại lượng số học để học sinh khám phá'}"
+${planSourceBlock}
+Thông tin giáo viên cung cấp (nếu trống hoặc chung chung thì tự trích xuất chính xác từ giáo án đính kèm):
+- Số hiệu bài: "${params.lessonCode || '(tự rút từ giáo án)'}"
+- Tên bài học: "${params.title || '(tự rút từ giáo án)'}"
+- Yêu cầu cần đạt: "${params.objectivesInput || '(tự rút từ giáo án)'}"
+- Ý tưởng tình huống thực tế: "${params.contextIdea || 'Bám sát tình huống khởi động/khám phá trong giáo án hoặc chọn tình huống thực tế Việt Nam có 3 đại lượng số học để HS khám phá'}"
 ${contentMap ? `- Dàn ý định hướng: ${contentMap}` : ''}
+
+YÊU CẦU ĐẶC BIỆT CHO CẤU TRÚC 3 TRẠM (Biện pháp 3 — đảm bảo 100% HS đi qua đủ 3 trạm):
+- Chia hệ thống bài tập trong giáo án/SGK thành 3 trạm lần lượt: "khoi-hanh" (Trạm 1 / Bài 1 SGK), "tang-toc" (Trạm 2 / Bài 2 SGK), "but-pha" (Trạm 3 / Bài 3 SGK).
+- Trong MỖI trạm, BẮT BUỘC có mảng "leveledQuestions" gồm đúng 3 câu hỏi:
+  + level 1 ("Câu 1 — Bài tập SGK (bắt buộc)"): giữ đúng bài tập cốt lõi trong giáo án/SGK để 100% HS (kể cả HS yếu) chỉ cần hoàn thành là đạt chuẩn chuyển sang trạm tiếp theo.
+  + level 2 ("Câu 2 — Mở rộng mức 1 (tự chọn)"): câu hỏi mở rộng bám sát Câu 1 dành cho HS làm nhanh xong trước.
+  + level 3 ("Câu 3 — Mở rộng mức 2 (tự chọn)"): câu hỏi thử thách tư duy sâu, nhiều cách giải hoặc tình huống thực tế cho HS khá, giỏi.
+- Gợi ý (hint & progressiveHints) tuyệt đối KHÔNG lộ đáp án cuối cùng; dùng dấu phẩy cho số thập phân (ví dụ 2,29; 0,5).
 
 Cấu trúc JSON bắt buộc khớp chính xác schema sau:
 {
-  "lessonCode": "${params.lessonCode}",
-  "title": "${params.title}",
+  "lessonCode": "${params.lessonCode || 'Bài ...'}",
+  "title": "${params.title || 'Tên bài rút từ giáo án'}",
   "topic": "Chủ đề Toán 5",
   "objectives": ["Mục tiêu 1", "Mục tiêu 2", "Mục tiêu 3"],
   "centralQuestion": "Câu hỏi lớn trung tâm chiếu trên Tivi cho cả lớp",
@@ -550,33 +580,71 @@ Cấu trúc JSON bắt buộc khớp chính xác schema sau:
     "khoi-hanh": {
       "station": "khoi-hanh",
       "stationName": "Trạm Khởi hành",
-      "subtitle": "Hướng dẫn trực quan từng bước",
-      "corePrompt": "Nhiệm vụ vừa sức cho nhóm cần hỗ trợ",
+      "subtitle": "Bài 1 SGK — Củng cố nền tảng & trực quan",
+      "corePrompt": "Nội dung bài tập 1 SGK của trạm",
       "progressiveHints": [
         "Gợi ý bước 1 (câu hỏi dẫn dắt, KHÔNG lộ đáp án)",
-        "Gợi ý bước 2 (câu hỏi dẫn dắt tiếp theo, KHÔNG lộ đáp án)",
-        "Gợi ý bước 3 (giúp HS tự chốt kết quả)"
+        "Gợi ý bước 2 (câu hỏi dẫn dắt tiếp theo, KHÔNG lộ đáp án)"
       ],
       "expectedProduct": "Sản phẩm mong đợi của nhóm",
-      "teacherGuidance": "Lưu ý cho GV khi hỗ trợ nhóm này"
+      "teacherGuidance": "Lưu ý cho GV khi hỗ trợ nhóm này",
+      "leveledQuestions": [
+        {
+          "id": "kh-lv1",
+          "level": 1,
+          "label": "Câu 1 — Bài tập SGK (bắt buộc)",
+          "prompt": "Đề bài tập 1 SGK bám sát giáo án",
+          "hint": "Gợi ý nhẹ không lộ đáp án",
+          "expectedAnswer": "Đáp án & hướng dẫn chữa bài Câu 1",
+          "peerSupportTip": "HSG hỗ trợ bạn đọc kĩ đề và hoàn thành chắc chắn Câu 1"
+        },
+        {
+          "id": "kh-lv2",
+          "level": 2,
+          "label": "Câu 2 — Mở rộng mức 1 (tự chọn)",
+          "prompt": "Câu mở rộng 1 cho HS làm xong sớm Câu 1",
+          "hint": "Gợi ý mở rộng 1",
+          "expectedAnswer": "Đáp án Câu 2",
+          "peerSupportTip": "HSG gợi mở cách giải thích (không làm hộ)"
+        },
+        {
+          "id": "kh-lv3",
+          "level": 3,
+          "label": "Câu 3 — Mở rộng mức 2 (tự chọn)",
+          "prompt": "Câu thử thách tư duy sâu cho HS khá, giỏi",
+          "hint": "Gợi ý mở rộng 2",
+          "expectedAnswer": "Đáp án Câu 3",
+          "peerSupportTip": "Nhóm thảo luận đối chiếu nhiều cách làm"
+        }
+      ]
     },
     "tang-toc": {
       "station": "tang-toc",
       "stationName": "Trạm Tăng tốc",
-      "subtitle": "Tự khám phá và giải thích quy tắc",
-      "corePrompt": "Nhiệm vụ cho nhóm đạt yêu cầu",
+      "subtitle": "Bài 2 SGK — Vận dụng & giải thích quy tắc",
+      "corePrompt": "Nội dung bài tập 2 SGK của trạm",
       "progressiveHints": ["Gợi ý mở 1", "Gợi ý mở 2"],
       "expectedProduct": "Sản phẩm mong đợi",
-      "teacherGuidance": "Lưu ý cho GV"
+      "teacherGuidance": "Lưu ý cho GV",
+      "leveledQuestions": [
+        { "id": "tt-lv1", "level": 1, "label": "Câu 1 — Bài tập SGK (bắt buộc)", "prompt": "Đề bài tập 2 SGK", "hint": "Gợi ý", "expectedAnswer": "Đáp án", "peerSupportTip": "Gợi ý HSG hỗ trợ" },
+        { "id": "tt-lv2", "level": 2, "label": "Câu 2 — Mở rộng mức 1 (tự chọn)", "prompt": "Câu mở rộng 1", "hint": "Gợi ý", "expectedAnswer": "Đáp án", "peerSupportTip": "Gợi ý HSG hỗ trợ" },
+        { "id": "tt-lv3", "level": 3, "label": "Câu 3 — Mở rộng mức 2 (tự chọn)", "prompt": "Câu mở rộng 2", "hint": "Gợi ý", "expectedAnswer": "Đáp án", "peerSupportTip": "Gợi ý HSG hỗ trợ" }
+      ]
     },
     "but-pha": {
       "station": "but-pha",
       "stationName": "Trạm Bứt phá",
-      "subtitle": "Đa cách giải & Mở rộng thực tiễn",
-      "corePrompt": "Nhiệm vụ thử thách tư duy cho nhóm năng lực tốt",
+      "subtitle": "Bài 3 SGK — Vận dụng thực tiễn & mở rộng",
+      "corePrompt": "Nội dung bài tập 3 SGK của trạm",
       "progressiveHints": ["Gợi ý hướng tiếp cận khác 1", "Gợi ý kiểm chứng 2"],
       "expectedProduct": "Sản phẩm mong đợi",
-      "teacherGuidance": "Lưu ý cho GV"
+      "teacherGuidance": "Lưu ý cho GV",
+      "leveledQuestions": [
+        { "id": "bp-lv1", "level": 1, "label": "Câu 1 — Bài tập SGK (bắt buộc)", "prompt": "Đề bài tập 3 SGK", "hint": "Gợi ý", "expectedAnswer": "Đáp án", "peerSupportTip": "Gợi ý HSG hỗ trợ" },
+        { "id": "bp-lv2", "level": 2, "label": "Câu 2 — Mở rộng mức 1 (tự chọn)", "prompt": "Câu mở rộng 1", "hint": "Gợi ý", "expectedAnswer": "Đáp án", "peerSupportTip": "Gợi ý HSG hỗ trợ" },
+        { "id": "bp-lv3", "level": 3, "label": "Câu 3 — Mở rộng mức 2 (tự chọn)", "prompt": "Câu mở rộng 2", "hint": "Gợi ý", "expectedAnswer": "Đáp án", "peerSupportTip": "Gợi ý HSG hỗ trợ" }
+      ]
     }
   },
   "coreRules": [
@@ -682,21 +750,36 @@ Cấu trúc JSON bắt buộc khớp chính xác schema sau:
   ]
 }`;
 
+  const requestContents: ContentListUnion =
+    planDoc?.fileType === 'pdf' && planDoc.pdfBase64
+      ? [
+          {
+            inlineData: {
+              mimeType: 'application/pdf',
+              data: planDoc.pdfBase64,
+            },
+          },
+          { text: prompt },
+        ]
+      : prompt;
+
   const result = await generateContentWithModelFallback({
-    label: 'generate-lesson',
+    label: planDoc ? 'analyze-lesson-plan' : 'generate-lesson',
     thinkingLevel: ThinkingLevel.MEDIUM,
     maxOutputTokens: 16384,
     responseMimeType: 'application/json',
     systemInstruction: SYSTEM_PEDAGOGY_TOAN5,
-    contents: prompt,
+    contents: requestContents,
   });
 
   const parsed = JSON.parse(cleanJsonText(result.text)) as Partial<DifferentiatedLesson>;
+  const docImages = planDoc?.extractedImages ?? [];
 
   const ensureStation = (
     tier: StationTier,
     fallbackName: string,
     widget: 'place-value-table' | 'symbol-compare' | 'number-line' | 'general',
+    imageIndex: number,
   ) => {
     const rawTask = parsed.stationTasks?.[tier];
     const leveled = Array.isArray(rawTask?.leveledQuestions)
@@ -706,7 +789,11 @@ Cấu trúc JSON bắt buộc khớp chính xác schema sau:
             level: (idx === 0 ? 1 : idx === 1 ? 2 : 3) as 1 | 2 | 3,
             label:
               q.label ||
-              (idx === 0 ? 'Câu 1 — Bài tập SGK / Cơ bản' : idx === 1 ? 'Câu 2 — Mở rộng mức 1' : 'Câu 3 — Mở rộng mức 2'),
+              (idx === 0
+                ? 'Câu 1 — Bài tập SGK (bắt buộc)'
+                : idx === 1
+                  ? 'Câu 2 — Mở rộng mức 1 (tự chọn)'
+                  : 'Câu 3 — Mở rộng mức 2 (tự chọn)'),
             prompt: String(q.prompt || '').trim(),
             hint: q.hint ? String(q.hint).trim() : undefined,
             expectedAnswer: String(q.expectedAnswer || '').trim(),
@@ -715,11 +802,16 @@ Cấu trúc JSON bắt buộc khớp chính xác schema sau:
           .filter((q) => q.prompt)
       : undefined;
 
+    const autoImg = rawTask?.sgkImageUrl || docImages[imageIndex];
+
     return {
       station: tier,
       stationName: rawTask?.stationName || fallbackName,
       subtitle: rawTask?.subtitle || 'Nhiệm vụ học tập phân hóa',
-      corePrompt: rawTask?.corePrompt || 'Quan sát tình huống và thực hiện yêu cầu của trạm.',
+      corePrompt:
+        rawTask?.corePrompt ||
+        leveled?.[0]?.prompt ||
+        'Quan sát tình huống và thực hiện yêu cầu của trạm.',
       progressiveHints:
         Array.isArray(rawTask?.progressiveHints) && rawTask.progressiveHints.length > 0
           ? rawTask.progressiveHints
@@ -727,28 +819,34 @@ Cấu trúc JSON bắt buộc khớp chính xác schema sau:
       expectedProduct: rawTask?.expectedProduct || 'Trình bày kết quả trên bảng nhóm.',
       teacherGuidance: rawTask?.teacherGuidance || 'Quan sát và khích lệ học sinh.',
       interactiveWidget: widget,
+      sgkImageUrl: autoImg,
+      sgkImageCaption: autoImg
+        ? rawTask?.sgkImageCaption || `Hình minh họa trích từ giáo án — ${fallbackName}`
+        : undefined,
       leveledQuestions: leveled && leveled.length > 0 ? leveled : undefined,
     };
   };
 
   return {
     id: `ai-lesson-${Date.now()}`,
-    lessonCode: parsed.lessonCode || params.lessonCode,
-    title: parsed.title || params.title,
+    lessonCode: parsed.lessonCode || params.lessonCode || 'Bài Toán 5',
+    title: parsed.title || params.title || planDoc?.detectedMeta.title || 'Bài học phân hóa Toán 5',
     textbook: 'Toán 5 — Kết nối tri thức với cuộc sống',
     topic: parsed.topic || 'Toán lớp 5',
     objectives:
       Array.isArray(parsed.objectives) && parsed.objectives.length > 0
         ? parsed.objectives
-        : [params.objectivesInput],
+        : params.objectivesInput.trim()
+          ? [params.objectivesInput.trim()]
+          : ['Thực hiện được yêu cầu cần đạt theo giáo án đã tải lên.'],
     centralQuestion:
       parsed.centralQuestion || 'Em hãy khám phá và giải quyết tình huống toán học sau!',
     contextStory: parsed.contextStory || params.contextIdea,
     situationItems: Array.isArray(parsed.situationItems) ? parsed.situationItems : [],
     stationTasks: {
-      'khoi-hanh': ensureStation('khoi-hanh', 'Trạm Khởi hành', 'general'),
-      'tang-toc': ensureStation('tang-toc', 'Trạm Tăng tốc', 'general'),
-      'but-pha': ensureStation('but-pha', 'Trạm Bứt phá', 'general'),
+      'khoi-hanh': ensureStation('khoi-hanh', 'Trạm Khởi hành', 'general', 0),
+      'tang-toc': ensureStation('tang-toc', 'Trạm Tăng tốc', 'general', 1),
+      'but-pha': ensureStation('but-pha', 'Trạm Bứt phá', 'general', 2),
     },
     coreRules: Array.isArray(parsed.coreRules) ? parsed.coreRules : [],
     initialBoardPosts: Array.isArray(parsed.initialBoardPosts)

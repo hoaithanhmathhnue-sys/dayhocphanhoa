@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   Edit3,
+  FileText,
   FileUp,
   Loader2,
   Plus,
@@ -10,6 +11,7 @@ import {
   ShieldAlert,
   Sparkles,
   Wand2,
+  X,
 } from 'lucide-react';
 import type {
   AiProvider,
@@ -25,6 +27,11 @@ import {
   getFriendlyErrorMessage,
 } from '../../services/geminiService';
 import { importDocxQuestionsFile } from '../../utils/docxLoader';
+import {
+  formatFileSizeVi,
+  loadLessonPlanFile,
+  type LessonPlanAttachment,
+} from '../../utils/lessonPlanFileLoader';
 import { STATION_META } from '../../utils/scoring';
 import { StationAuthoringPanel } from '../StationAuthoringPanel';
 
@@ -84,6 +91,13 @@ export const AiLessonStudioTab: React.FC<AiLessonStudioTabProps> = ({
   );
   const [isGenerating, setIsGenerating] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [genNotice, setGenNotice] = useState<string | null>(null);
+
+  // Tải lên file giáo án Word (.docx) hoặc PDF (.pdf) để AI đọc & phân tích trực tiếp
+  const planFileRef = useRef<HTMLInputElement>(null);
+  const [lessonPlanDoc, setLessonPlanDoc] = useState<LessonPlanAttachment | null>(null);
+  const [planLoading, setPlanLoading] = useState(false);
+  const [isDraggingPlan, setIsDraggingPlan] = useState(false);
 
   // AI 1: Tự tạo câu hỏi theo yêu cầu (cho từng Trạm 3 mức hoặc Quiz trắc nghiệm)
   const [customReq, setCustomReq] = useState(
@@ -102,26 +116,66 @@ export const AiLessonStudioTab: React.FC<AiLessonStudioTabProps> = ({
   const docxRef = useRef<HTMLInputElement>(null);
   const [docxNotice, setDocxNotice] = useState<string | null>(null);
 
+  const handleSelectLessonPlanFile = async (file?: File) => {
+    if (!file) return;
+    setPlanLoading(true);
+    setErrorMsg(null);
+    setGenNotice(null);
+    try {
+      const loaded = await loadLessonPlanFile(file);
+      setLessonPlanDoc(loaded);
+      // Tự điền sẵn thông tin bài học nếu phát hiện từ file giáo án (GV vẫn chỉnh sửa được)
+      if (loaded.detectedMeta.lessonCode) setLessonCode(loaded.detectedMeta.lessonCode);
+      if (loaded.detectedMeta.title) setTitle(loaded.detectedMeta.title);
+      if (loaded.detectedMeta.objectives) {
+        setObjectivesInput(loaded.detectedMeta.objectives);
+      } else if (loaded.fileType === 'pdf') {
+        setObjectivesInput('');
+      }
+      if (loaded.detectedMeta.contextIdea) {
+        setContextIdea(loaded.detectedMeta.contextIdea);
+      } else if (loaded.fileType === 'pdf') {
+        setContextIdea('');
+      }
+    } catch (e) {
+      setErrorMsg(e instanceof Error ? e.message : 'Không đọc được tệp giáo án.');
+    } finally {
+      setPlanLoading(false);
+    }
+  };
+
   const handleGenerate = async () => {
     if (!hasApiKey) {
       onOpenApiModal();
       return;
     }
-    if (!title.trim() || !objectivesInput.trim()) {
-      setErrorMsg('Vui lòng nhập tên bài học và yêu cầu cần đạt trước khi gọi AI.');
+    if (!lessonPlanDoc && (!title.trim() || !objectivesInput.trim())) {
+      setErrorMsg('Vui lòng tải file giáo án (.docx / .pdf) hoặc nhập tên bài học và yêu cầu cần đạt trước khi gọi AI.');
       return;
     }
 
     setIsGenerating(true);
     setErrorMsg(null);
+    setGenNotice(null);
     try {
       const newLesson = await generateDifferentiatedLessonAI({
-        lessonCode: lessonCode.trim() || 'Bài Toán 5',
+        lessonCode: lessonCode.trim(),
         title: title.trim(),
         objectivesInput: objectivesInput.trim(),
         contextIdea: contextIdea.trim(),
+        lessonPlanDoc,
       });
       onAddGeneratedLesson(newLesson);
+      setLessonCode(newLesson.lessonCode);
+      setTitle(newLesson.title);
+      if (newLesson.objectives.length > 0) {
+        setObjectivesInput(newLesson.objectives.join('\n'));
+      }
+      setGenNotice(
+        lessonPlanDoc
+          ? `✅ AI đã đọc xong giáo án "${lessonPlanDoc.fileName}" và tạo kịch bản "${newLesson.lessonCode}: ${newLesson.title}" với đủ 3 trạm phân hóa (Câu 1 SGK bắt buộc + Câu 2, Câu 3 mở rộng). Thầy/cô rà soát bên cột phải rồi bấm duyệt nhé!`
+          : `✅ AI đã thiết kế xong kịch bản "${newLesson.lessonCode}: ${newLesson.title}" với đủ 3 trạm phân hóa. Thầy/cô kiểm duyệt bên cột phải nhé!`,
+      );
     } catch (err) {
       if (err instanceof Error && err.message === 'MISSING_API_KEY') {
         onOpenApiModal();
@@ -292,9 +346,120 @@ export const AiLessonStudioTab: React.FC<AiLessonStudioTabProps> = ({
                   Bước 2: Xưởng AI thiết kế bài dạy phân hóa
                 </h2>
                 <p className="text-xs text-slate-600">
-                  Từ 1 yêu cầu cần đạt chung → Gemini sinh tình huống & 3 gói nhiệm vụ
+                  Đẩy file giáo án (.docx, .pdf) hoặc nhập yêu cầu → Gemini phân tích & tạo 3 trạm phân hóa
                 </p>
               </div>
+            </div>
+
+            {/* Khung đẩy file giáo án Word (.docx) hoặc PDF (.pdf) để AI đọc và phân tích trực tiếp */}
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDraggingPlan(true);
+              }}
+              onDragLeave={() => setIsDraggingPlan(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setIsDraggingPlan(false);
+                void handleSelectLessonPlanFile(e.dataTransfer.files?.[0]);
+              }}
+              className={`mt-4 rounded-2xl border-2 border-dashed p-3.5 transition ${
+                isDraggingPlan
+                  ? 'border-teal-600 bg-teal-50'
+                  : lessonPlanDoc
+                    ? 'border-emerald-400 bg-emerald-50/60'
+                    : 'border-teal-300 bg-teal-50/40'
+              }`}
+            >
+              <input
+                ref={planFileRef}
+                type="file"
+                accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                className="hidden"
+                onChange={(e) => {
+                  void handleSelectLessonPlanFile(e.target.files?.[0]);
+                  e.target.value = '';
+                }}
+              />
+
+              {!lessonPlanDoc ? (
+                <div className="flex flex-col items-start justify-between gap-2.5 sm:flex-row sm:items-center">
+                  <div className="space-y-0.5">
+                    <p className="flex items-center gap-1.5 text-xs font-extrabold text-teal-950">
+                      <FileText className="h-4 w-4 text-teal-700" />
+                      Đẩy file giáo án (.docx, .pdf) để AI đọc & phân tích luôn
+                    </p>
+                    <p className="text-[11px] leading-relaxed text-slate-600">
+                      Hỗ trợ giáo án Word (giữ công thức MathType/OMML & ảnh SGK) và giáo án PDF (kể cả bản scan). Kéo thả tệp vào đây hoặc bấm chọn tệp.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={planLoading}
+                    onClick={() => planFileRef.current?.click()}
+                    className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-2xs transition hover:bg-teal-700 disabled:opacity-60"
+                  >
+                    {planLoading ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <FileUp className="h-3.5 w-3.5" />
+                    )}
+                    {planLoading ? 'Đang đọc tệp...' : 'Chọn giáo án (.docx, .pdf)'}
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="rounded-md bg-emerald-700 px-1.5 py-0.5 text-[10px] font-extrabold text-white">
+                          {lessonPlanDoc.fileType === 'pdf' ? 'PDF' : 'Word .docx'}
+                        </span>
+                        <span className="truncate text-xs font-extrabold text-emerald-950">
+                          {lessonPlanDoc.fileName}
+                        </span>
+                        <span className="text-[11px] font-semibold text-slate-500">
+                          ({formatFileSizeVi(lessonPlanDoc.fileSizeBytes)})
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[11px] font-medium text-emerald-900">
+                        {lessonPlanDoc.fileType === 'pdf'
+                          ? '✅ Đã sẵn sàng gửi file PDF trực tiếp cho Gemini AI đọc chữ, công thức & hình vẽ (kể cả trang scan). Có thể bấm nút phân tích ngay!'
+                          : `✅ Đã đọc ${lessonPlanDoc.stats.charCount.toLocaleString('vi-VN')} ký tự · ${lessonPlanDoc.stats.imageCount} ảnh SGK · ${lessonPlanDoc.stats.mathtype + lessonPlanDoc.stats.omml} công thức toán.`}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => planFileRef.current?.click()}
+                        className="rounded-lg border border-emerald-300 bg-white px-2 py-1 text-[11px] font-bold text-emerald-900 hover:bg-emerald-50"
+                      >
+                        Đổi tệp
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setLessonPlanDoc(null)}
+                        aria-label="Bỏ file giáo án"
+                        className="rounded-lg border border-rose-200 bg-white p-1 text-rose-700 hover:bg-rose-50"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {lessonPlanDoc.extractedText && (
+                    <details className="rounded-xl border border-emerald-200 bg-white/90 px-3 py-2">
+                      <summary className="cursor-pointer text-[11px] font-bold text-slate-700">
+                        Xem trước nội dung giáo án đã trích xuất
+                      </summary>
+                      <pre className="mt-1.5 max-h-36 overflow-y-auto whitespace-pre-wrap font-sans text-[11px] leading-relaxed text-slate-600">
+                        {lessonPlanDoc.extractedText.slice(0, 1800)}
+                        {lessonPlanDoc.extractedText.length > 1800 ? '\n...' : ''}
+                      </pre>
+                    </details>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Gợi ý nhanh các bài Toán 5 KNTT */}
@@ -349,19 +514,24 @@ export const AiLessonStudioTab: React.FC<AiLessonStudioTabProps> = ({
 
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700">
-                  Yêu cầu cần đạt cốt lõi của tiết học
+                  Yêu cầu cần đạt cốt lõi của tiết học {lessonPlanDoc ? '(tùy chọn — AI tự đọc từ giáo án)' : ''}
                 </label>
                 <textarea
                   rows={3}
                   value={objectivesInput}
                   onChange={(e) => setObjectivesInput(e.target.value)}
+                  placeholder={
+                    lessonPlanDoc
+                      ? 'Để trống để AI tự rút yêu cầu cần đạt từ file giáo án, hoặc ghi thêm nhấn mạnh riêng của thầy/cô...'
+                      : 'Nhập yêu cầu cần đạt cốt lõi của tiết học...'
+                  }
                   className="w-full rounded-xl border border-slate-300 p-3 text-sm focus:border-teal-600 focus:outline-none"
                 />
               </div>
 
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700">
-                  Ý tưởng tình huống thực tế (để trống nếu muốn AI tự sáng tạo)
+                  Ý tưởng tình huống thực tế (để trống nếu muốn AI bám theo giáo án / tự sáng tạo)
                 </label>
                 <textarea
                   rows={2}
@@ -381,21 +551,31 @@ export const AiLessonStudioTab: React.FC<AiLessonStudioTabProps> = ({
                 </div>
               )}
 
+              {genNotice && (
+                <p className="rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs font-semibold text-emerald-950">
+                  {genNotice}
+                </p>
+              )}
+
               <button
                 type="button"
-                disabled={isGenerating}
+                disabled={isGenerating || planLoading}
                 onClick={handleGenerate}
                 className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 px-5 py-3 text-sm font-extrabold text-white shadow-md transition hover:from-teal-700 hover:to-emerald-700 disabled:opacity-60"
               >
                 {isGenerating ? (
                   <>
                     <Loader2 className="h-5 w-5 animate-spin" />
-                    Đang thiết kế tình huống & câu hỏi 3 trạm...
+                    {lessonPlanDoc
+                      ? 'AI đang đọc giáo án & thiết kế 3 trạm phân hóa...'
+                      : 'Đang thiết kế tình huống & câu hỏi 3 trạm...'}
                   </>
                 ) : (
                   <>
                     <Sparkles className="h-5 w-5" />
-                    Gemini AI thiết kế kịch bản phân hóa 3 trạm
+                    {lessonPlanDoc
+                      ? 'AI phân tích giáo án & tạo kịch bản 3 trạm phân hóa'
+                      : 'Gemini AI thiết kế kịch bản phân hóa 3 trạm'}
                   </>
                 )}
               </button>

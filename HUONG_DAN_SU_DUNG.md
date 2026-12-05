@@ -60,9 +60,13 @@ Chỉ cần chọn tên bài học ở thanh **Bài dạy** trên cùng (khi d�
 4. **Mẹo tiết kiệm thời gian:** Nếu thầy/cô mới chỉ có 3 bài tập SGK mà chưa kịp nghĩ câu mở rộng cho HS khá, giỏi, chỉ cần nhập hoặc dán **Câu 1 (bài tập SGK)** rồi bấm nút **✨ AI 1: Tự tạo câu mở rộng 1 & 2 từ Câu 1 SGK** — AI sẽ tự sinh 2 câu mở rộng bám sát đúng bài tập SGK đó kèm gợi ý và đáp án để thầy/cô duyệt.
 5. *(Ngoài ra, với các đề trắc nghiệm A/B/C/D truyền thống có đáp án tô đỏ/gạch chân, vẫn có nút **Nhập câu hỏi từ Word (.docx)** tại Bước 2, Mục 6 Thư viện bài học và chế độ Phiếu phân hóa theo trạm cố định.)*
 
-### Cách 3: Dùng **AI 1** tự tạo câu hỏi theo yêu cầu
-- Tại **Bước 2** (Xưởng AI): nhập yêu cầu cụ thể ở khung **AI 1: Tự tạo câu hỏi theo yêu cầu**, chọn tạo **3 câu 3 mức (SGK → MR1 → MR2)** cho một trạm bất kỳ hoặc tạo **3 câu trắc nghiệm + giải thích**, kiểm duyệt rồi bấm **Duyệt & gắn vào trạm**.
-- Tại **Giao bài online (`#/giao-bai`)**: ở màn hình soạn bài giao, nhập yêu cầu vào ô *AI 1 — Nhập yêu cầu tạo câu hỏi riêng* rồi bấm **AI tạo thêm 3 câu cho trạm**.
+### Cách 3: Đẩy thẳng file giáo án (`.docx`, `.pdf`) cho AI phân tích hoặc dùng **AI 1** tự tạo câu hỏi
+- **Đẩy file giáo án Word (`.docx`) hoặc PDF (`.pdf`) tại Bước 2 (Xưởng AI):**
+  1. Trong khung **Bước 2: Xưởng AI thiết kế bài dạy phân hóa** (cột trái), bấm **Chọn giáo án (.docx, .pdf)** hoặc kéo thả trực tiếp tệp giáo án (hỗ trợ cả giáo án Word có công thức MathType/OMML & ảnh SGK và giáo án PDF kể cả bản scan).
+  2. Bấm **AI phân tích giáo án & tạo kịch bản 3 trạm phân hóa** — Gemini AI tự rút yêu cầu cần đạt, tình huống khám phá, chia các bài tập SGK trong giáo án vào 3 trạm (`Câu 1 SGK bắt buộc` + `Câu 2, Câu 3 mở rộng tự chọn`) kèm câu hỏi luyện tập Bước 5 để thầy/cô thẩm định ở cột phải.
+- **Dùng AI 1 tạo thêm câu hỏi theo yêu cầu:**
+  - Tại **Bước 2** (Xưởng AI): nhập yêu cầu cụ thể ở khung **AI 1: Tự tạo câu hỏi theo yêu cầu**, chọn tạo **3 câu 3 mức (SGK → MR1 → MR2)** cho một trạm bất kỳ hoặc tạo **3 câu trắc nghiệm + giải thích**, kiểm duyệt rồi bấm **Duyệt & gắn vào trạm**.
+  - Tại **Giao bài online (`#/giao-bai`)**: ở màn hình soạn bài giao, nhập yêu cầu vào ô *AI 1 — Nhập yêu cầu tạo câu hỏi riêng* rồi bấm **AI tạo thêm 3 câu cho trạm**.
 
 ### Cách 4: Tự soạn hoặc chỉnh sửa trong Thư viện bài học (`#/bai-hoc`)
 1. Bấm **Thư viện bài học** trên thanh công cụ trên cùng.
