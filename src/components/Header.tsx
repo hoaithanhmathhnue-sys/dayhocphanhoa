@@ -73,11 +73,21 @@ export const Header: React.FC<HeaderProps> = ({
               onChange={(e) => onSelectLesson(e.target.value)}
               className="min-h-[38px] max-w-[240px] bg-transparent text-sm font-bold text-teal-900 focus:outline-none sm:max-w-[300px]"
             >
-              {lessons.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.lessonCode}: {l.title} {l.isApprovedByTeacher ? '✓' : '(chờ GV duyệt)'}
-                </option>
-              ))}
+              {lessons.map((l) => {
+                const hasSgk = Boolean(
+                  l.stationTasks['khoi-hanh'].sgkImageUrl ||
+                    l.stationTasks['tang-toc'].sgkImageUrl ||
+                    l.stationTasks['but-pha'].sgkImageUrl,
+                );
+                const hasHw = Boolean(l.homeworkStations);
+                const tag = hasSgk && hasHw ? ' ★ SGK + BTVN' : hasSgk ? ' ★ Ảnh SGK' : '';
+                return (
+                  <option key={l.id} value={l.id}>
+                    {l.lessonCode}: {l.title}
+                    {tag} {l.isApprovedByTeacher ? '✓' : '(chờ GV duyệt)'}
+                  </option>
+                );
+              })}
             </select>
           </div>
 

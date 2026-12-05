@@ -554,7 +554,7 @@ export const AssignmentEditor: React.FC<Props> = ({ user, classes, onPublished }
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-extrabold text-slate-900">
-              🌱 Phiếu phân hóa theo trạm cố định (BTVN Biện pháp 5)
+              🌱 Phiếu BTVN phân hóa theo trạm (Biện pháp 5 — đã nạp sẵn Bài 10 & Bài 14)
             </span>
             {mode === 'per-student-station' && (
               <span className="rounded-full bg-teal-700 px-2.5 py-0.5 text-[10px] font-extrabold text-white">

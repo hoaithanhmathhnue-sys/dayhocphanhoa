@@ -29,6 +29,10 @@ function toRichHtml(s: string, images: Record<string, string>): string {
       return nl;
     })
     .replace(/\[\[img:(\w+)\]\]/g, (_, id: string) => imgTag(id, ''))
+    .replace(
+      /`([^`\n]+)`/g,
+      '<span class="rounded bg-slate-100 px-1.5 py-0.5 font-extrabold text-teal-950">$1</span>',
+    )
     .replace(/\n{2,}/g, '\n')
     .replace(/^\n+|\n+$/g, '');
 

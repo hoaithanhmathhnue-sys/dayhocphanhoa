@@ -10,6 +10,7 @@ import type {
 export interface StationEnrichment {
   sgkImageUrl?: string;
   sgkImageCaption?: string;
+  teacherGuidance?: string;
   leveledQuestions: StationLevelQuestion[];
 }
 
@@ -346,6 +347,8 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
       'tang-toc': {
         sgkImageUrl: '/images/sgk/b10t2-bai2-doc-stp.png',
         sgkImageCaption: 'Bài 2 (SGK Toán 5 KNTT — Tiết 2): Xác định phần nguyên, phần thập phân & Đọc số có chữ số 0',
+        teacherGuidance:
+          'Thu thập lỗi sai phổ biến về giá trị chữ số và chữ số 0 ở giữa phần thập phân để phản hồi cụ thể cho từng nhóm học sinh ngay trong tiết học trước khi mở các câu hỏi mở rộng sau câu a và câu b.',
         leveledQuestions: [
           {
             id: 'b10t2-tt-lv1',
@@ -981,10 +984,18 @@ export const BT_LESSON_ENRICHMENTS: Record<string, LessonBtEnrichment> = {
       {
         id: 'hw-b14-e1',
         prompt:
-          'Giải thích vì sao 4,5 = 4,50 nhưng 4,5 không bằng 4,05. Sau đó viết 1 câu giải thích cách em so sánh khối lượng ba chai mật ong A (1,256 kg), B (1,3 kg), C (1,275 kg).',
+          '[Nhiệm vụ 2 & 3 — Trạm Bứt phá] Giải thích vì sao 4,5 = 4,50 nhưng 4,5 không bằng 4,05. Sau đó giải thích vì sao khi làm tròn số 9,996 đến hàng phần trăm kết quả 9,99 là sai và kết quả đúng là bao nhiêu.',
         maxScore: 5,
         suggestedAnswer:
-          '4,5 = 4,50 vì thêm chữ số 0 ở tận cùng bên phải phần thập phân không làm thay đổi giá trị; còn 4,5 khác 4,05 vì chữ số 5 ở hai số thuộc hai hàng khác nhau (phần mười và phần trăm). So sánh ba chai: cùng phần nguyên 1, xét hàng phần mười có 3 > 2 nên chai B (1,3 kg) nặng nhất.',
+          '4,5 = 4,50 vì thêm chữ số 0 ở tận cùng bên phải phần thập phân không làm thay đổi giá trị; 4,5 khác 4,05 vì chữ số 5 đứng ở hai hàng khác nhau (hàng phần mười và hàng phần trăm). Làm tròn 9,996 đến hàng phần trăm: chữ số hàng phần nghìn là 6 ≥ 5 nên tăng hàng phần trăm thêm 1 và nhớ liên tiếp → kết quả đúng là 10,00.',
+      },
+      {
+        id: 'hw-b14-e2',
+        prompt:
+          '[Nhiệm vụ 4 — Vận dụng thực tế] Một cửa hàng có ba chai mật ong: Chai A nặng 1,256 kg; Chai B nặng 1,3 kg; Chai C nặng 1,275 kg. Hãy nêu chai nào có khối lượng lớn nhất, làm tròn khối lượng mỗi chai đến hàng phần trăm và viết một câu giải thích cách em so sánh.',
+        maxScore: 5,
+        suggestedAnswer:
+          'Chai B (1,3 kg) nặng nhất. Làm tròn đến hàng phần trăm: Chai A → 1,26 kg; Chai B → 1,30 kg; Chai C → 1,28 kg. Giải thích: Ba số cùng phần nguyên là 1, so sánh hàng phần mười có 3 > 2 nên 1,3 kg lớn nhất.',
       },
     ],
   },
@@ -1103,6 +1114,7 @@ export function applyBtEnrichment<
       {
         sgkImageUrl?: string;
         sgkImageCaption?: string;
+        teacherGuidance?: string;
         leveledQuestions?: StationLevelQuestion[];
       }
     >;
@@ -1115,9 +1127,21 @@ export function applyBtEnrichment<
   return {
     ...lesson,
     stationTasks: {
-      'khoi-hanh': { ...lesson.stationTasks['khoi-hanh'], ...enrich.stations['khoi-hanh'] },
-      'tang-toc': { ...lesson.stationTasks['tang-toc'], ...enrich.stations['tang-toc'] },
-      'but-pha': { ...lesson.stationTasks['but-pha'], ...enrich.stations['but-pha'] },
+      'khoi-hanh': {
+        ...lesson.stationTasks['khoi-hanh'],
+        ...enrich.stations['khoi-hanh'],
+        teacherGuidance: enrich.stations['khoi-hanh'].teacherGuidance ?? lesson.stationTasks['khoi-hanh'].teacherGuidance,
+      },
+      'tang-toc': {
+        ...lesson.stationTasks['tang-toc'],
+        ...enrich.stations['tang-toc'],
+        teacherGuidance: enrich.stations['tang-toc'].teacherGuidance ?? lesson.stationTasks['tang-toc'].teacherGuidance,
+      },
+      'but-pha': {
+        ...lesson.stationTasks['but-pha'],
+        ...enrich.stations['but-pha'],
+        teacherGuidance: enrich.stations['but-pha'].teacherGuidance ?? lesson.stationTasks['but-pha'].teacherGuidance,
+      },
     },
     homeworkStations: enrich.homeworkStations ?? lesson.homeworkStations,
     homeworkEssays: enrich.homeworkEssays ?? lesson.homeworkEssays,
