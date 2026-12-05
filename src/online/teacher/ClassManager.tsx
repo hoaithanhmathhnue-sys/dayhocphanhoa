@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { KeyRound, Plus, Printer, Trash2, UserPlus, Users } from 'lucide-react';
+import { ArrowRight, KeyRound, Plus, Printer, Trash2, UserPlus, Users } from 'lucide-react';
 import type { Student, StationTier } from '../../types/education';
 import {
   addStudents,
@@ -51,10 +51,12 @@ export const ClassManager: React.FC<Props> = ({ user, classes, onClassesChanged,
   const [importLabel, setImportLabel] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
   const [slips, setSlips] = useState<PinSlip[] | null>(null);
+  const [selectedUids, setSelectedUids] = useState<string[]>([]);
 
   const cls = classes.find((c) => c.id === selectedId) ?? null;
 
   const reload = useCallback(async () => {
+    setSelectedUids([]);
     if (!cls) return setStudents(null);
     setStudents(null);
     try {
@@ -176,6 +178,63 @@ export const ClassManager: React.FC<Props> = ({ user, classes, onClassesChanged,
       setStudents((prev) => prev?.map((s) => (s.uid === st.uid ? { ...s, ...p } : s)) ?? prev);
     } catch (e) {
       setErr(friendlyError(e));
+    }
+  };
+
+  const toggleSelectUid = (uid: string) => {
+    setSelectedUids((prev) => (prev.includes(uid) ? prev.filter((x) => x !== uid) : [...prev, uid]));
+  };
+
+  const selectByStation = (tier: StationTier | 'all' | 'none') => {
+    if (!students || tier === 'none') {
+      setSelectedUids([]);
+      return;
+    }
+    if (tier === 'all') {
+      setSelectedUids(students.map((s) => s.uid));
+      return;
+    }
+    setSelectedUids(students.filter((s) => s.station === tier).map((s) => s.uid));
+  };
+
+  const bulkMoveStudents = async (mode: 'next' | StationTier) => {
+    if (!students || selectedUids.length === 0) return;
+    const targets = students.filter((s) => selectedUids.includes(s.uid));
+    if (targets.length === 0) return;
+    setBusy('bulk-move');
+    setErr(null);
+    const nextOf: Record<StationTier, StationTier> = {
+      'khoi-hanh': 'tang-toc',
+      'tang-toc': 'but-pha',
+      'but-pha': 'but-pha',
+    };
+    try {
+      let moved = 0;
+      const updatedMap = new Map<string, StationTier>();
+      for (const st of targets) {
+        const dest = mode === 'next' ? nextOf[st.station] : mode;
+        if (dest === st.station) continue;
+        await updateStudent(st.uid, { station: dest });
+        updatedMap.set(st.uid, dest);
+        moved += 1;
+      }
+      if (moved > 0) {
+        setStudents((prev) =>
+          prev?.map((s) => (updatedMap.has(s.uid) ? { ...s, station: updatedMap.get(s.uid)! } : s)) ?? prev,
+        );
+        setNotice(
+          mode === 'next'
+            ? `✅ Đã đưa ${moved} học sinh sang trạm kế tiếp!`
+            : `✅ Đã chuyển ${moved} học sinh sang ${STATION_LABEL[mode]}!`,
+        );
+      } else {
+        setNotice('Các học sinh được chọn đều đang ở trạm đích rồi.');
+      }
+      setSelectedUids([]);
+    } catch (e) {
+      setErr(friendlyError(e));
+    } finally {
+      setBusy(null);
     }
   };
 
@@ -351,55 +410,132 @@ export const ClassManager: React.FC<Props> = ({ user, classes, onClassesChanged,
               ) : students.length === 0 ? (
                 <p className="p-6 text-center text-sm text-slate-500">Lớp chưa có học sinh.</p>
               ) : (
-                <table className="w-full text-sm">
-                  <thead className="bg-slate-50 text-left text-xs font-bold text-slate-600">
-                    <tr>
-                      <th className="px-3 py-2">STT</th>
-                      <th className="px-3 py-2">Họ và tên</th>
-                      <th className="px-3 py-2">Trạm (bài giao về nhà)</th>
-                      <th className="px-3 py-2">Được đăng nhập</th>
-                      <th className="px-3 py-2"></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {students.map((s) => (
-                      <tr key={s.uid} className="border-t border-slate-100">
-                        <td className="px-3 py-2 font-mono font-bold">{formatStudentNumber(s.number)}</td>
-                        <td className="px-3 py-2 font-semibold">{s.name}</td>
-                        <td className="px-3 py-2">
-                          <select
-                            className="rounded-lg border border-slate-300 px-2 py-1 text-xs"
-                            value={s.station}
-                            onChange={(e) => void patch(s, { station: e.target.value as StationTier })}
-                            aria-label={`Trạm của ${s.name}`}
+                <>
+                  {/* Thanh chọn nhanh tất cả / theo từng trạm để đưa sang trạm kế tiếp */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2.5 text-xs">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-bold text-slate-600">Chọn nhanh:</span>
+                      <button
+                        type="button"
+                        className={btn.small}
+                        onClick={() =>
+                          selectByStation(selectedUids.length === students.length ? 'none' : 'all')
+                        }
+                      >
+                        {selectedUids.length === students.length ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
+                      </button>
+                      {STATIONS.map((t) => (
+                        <button
+                          key={t}
+                          type="button"
+                          className={btn.small}
+                          onClick={() => selectByStation(t)}
+                        >
+                          {STATION_EMOJI[t]} {STATION_LABEL[t].replace('Trạm ', '')} (
+                          {students.filter((s) => s.station === t).length})
+                        </button>
+                      ))}
+                    </div>
+
+                    {selectedUids.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={busy === 'bulk-move'}
+                          onClick={() => void bulkMoveStudents('next')}
+                          className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-teal-600 px-3 py-1 text-xs font-extrabold text-white hover:bg-teal-700 disabled:opacity-60"
+                        >
+                          Đưa {selectedUids.length} HS sang trạm kế tiếp <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                        {STATIONS.map((t) => (
+                          <button
+                            key={t}
+                            type="button"
+                            disabled={busy === 'bulk-move'}
+                            onClick={() => void bulkMoveStudents(t)}
+                            className={btn.small}
                           >
-                            {STATIONS.map((t) => (
-                              <option key={t} value={t}>
-                                {STATION_EMOJI[t]} {STATION_LABEL[t]}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-                        <td className="px-3 py-2">
+                            → {STATION_EMOJI[t]} {STATION_LABEL[t].replace('Trạm ', '')}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <table className="w-full text-sm">
+                    <thead className="bg-slate-50 text-left text-xs font-bold text-slate-600">
+                      <tr>
+                        <th className="w-10 px-3 py-2">
                           <input
                             type="checkbox"
-                            checked={s.active}
-                            onChange={(e) => void patch(s, { active: e.target.checked })}
-                            aria-label={`Cho phép ${s.name} đăng nhập`}
+                            checked={students.length > 0 && selectedUids.length === students.length}
+                            onChange={(e) => selectByStation(e.target.checked ? 'all' : 'none')}
+                            aria-label="Chọn tất cả học sinh trong lớp"
+                            className="h-4 w-4 cursor-pointer accent-teal-600"
                           />
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-2 text-right">
-                          <button type="button" className={btn.small} onClick={() => void handleReset(s)} disabled={Boolean(busy)}>
-                            <KeyRound className="h-3.5 w-3.5" /> Cấp lại PIN
-                          </button>{' '}
-                          <button type="button" className={btn.danger} onClick={() => void handleRemove(s)} disabled={Boolean(busy)}>
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        </td>
+                        </th>
+                        <th className="px-3 py-2">STT</th>
+                        <th className="px-3 py-2">Họ và tên</th>
+                        <th className="px-3 py-2">Trạm (bài giao về nhà)</th>
+                        <th className="px-3 py-2">Được đăng nhập</th>
+                        <th className="px-3 py-2"></th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {students.map((s) => {
+                        const checked = selectedUids.includes(s.uid);
+                        return (
+                          <tr
+                            key={s.uid}
+                            className={`border-t border-slate-100 ${checked ? 'bg-teal-50/50' : ''}`}
+                          >
+                            <td className="px-3 py-2">
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => toggleSelectUid(s.uid)}
+                                aria-label={`Chọn ${s.name}`}
+                                className="h-4 w-4 cursor-pointer accent-teal-600"
+                              />
+                            </td>
+                            <td className="px-3 py-2 font-mono font-bold">{formatStudentNumber(s.number)}</td>
+                            <td className="px-3 py-2 font-semibold">{s.name}</td>
+                            <td className="px-3 py-2">
+                              <select
+                                className="rounded-lg border border-slate-300 px-2 py-1 text-xs"
+                                value={s.station}
+                                onChange={(e) => void patch(s, { station: e.target.value as StationTier })}
+                                aria-label={`Trạm của ${s.name}`}
+                              >
+                                {STATIONS.map((t) => (
+                                  <option key={t} value={t}>
+                                    {STATION_EMOJI[t]} {STATION_LABEL[t]}
+                                  </option>
+                                ))}
+                              </select>
+                            </td>
+                            <td className="px-3 py-2">
+                              <input
+                                type="checkbox"
+                                checked={s.active}
+                                onChange={(e) => void patch(s, { active: e.target.checked })}
+                                aria-label={`Cho phép ${s.name} đăng nhập`}
+                              />
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-2 text-right">
+                              <button type="button" className={btn.small} onClick={() => void handleReset(s)} disabled={Boolean(busy)}>
+                                <KeyRound className="h-3.5 w-3.5" /> Cấp lại PIN
+                              </button>{' '}
+                              <button type="button" className={btn.danger} onClick={() => void handleRemove(s)} disabled={Boolean(busy)}>
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </>
               )}
             </div>
             <p className="flex items-center gap-1.5 text-xs text-slate-500">

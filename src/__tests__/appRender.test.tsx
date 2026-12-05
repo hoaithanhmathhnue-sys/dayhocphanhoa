@@ -47,6 +47,24 @@ describe('App Integration Render & 5-Step Navigation', () => {
       navButtons[0].click();
     });
     expect(container.textContent).toContain('Bước 1: Quản lý lớp 5A & phân trạm linh hoạt');
+    expect(container.textContent).toContain('Chọn tất cả');
+
+    // Chọn tất cả học sinh ở Trạm Khởi hành và đưa sang Trạm Tăng tốc
+    const selectAllBtn = Array.from(container.querySelectorAll<HTMLButtonElement>('button')).find(
+      (b) => b.textContent?.includes('Chọn tất cả'),
+    );
+    expect(selectAllBtn).toBeDefined();
+    act(() => {
+      selectAllBtn!.click();
+    });
+    expect(container.textContent).toContain('Đưa 6 HS sang Trạm Tăng tốc');
+    const moveNextBtn = Array.from(container.querySelectorAll<HTMLButtonElement>('button')).find(
+      (b) => b.textContent?.includes('Đưa 6 HS sang Trạm Tăng tốc'),
+    );
+    act(() => {
+      moveNextBtn!.click();
+    });
+    expect(container.textContent).toContain('Chưa có học sinh trong trạm này.');
 
     // Chuyển sang Bước 4: Bức tường đa cách giải
     act(() => {
@@ -86,7 +104,7 @@ describe('App Integration Render & 5-Step Navigation', () => {
     selectLessonById('bai-10-tiet-1-khai-niem-so-thap-phan');
     expect(container.textContent).toContain('Bài 10 (Tiết 1): Khái niệm số thập phân');
     expect(container.textContent).toContain('0,172 m');
-    expect(container.textContent).toContain('Phần nghìn');
+    expect(container.textContent).not.toContain('Bảng tách hàng trực quan');
 
     // Bài 10 (Tiết 2): Hàng của số thập phân. Đọc, viết số thập phân
     selectLessonById('bai-10-tiet-2-hang-doc-viet-so-thap-phan');
@@ -94,7 +112,7 @@ describe('App Integration Render & 5-Step Navigation', () => {
       'Bài 10 (Tiết 2): Hàng của số thập phân. Đọc, viết số thập phân',
     );
     expect(container.textContent).toContain('1,675 đơn vị');
-    expect(container.textContent).toContain('Phần nghìn');
+    expect(container.textContent).not.toContain('Bảng tách hàng trực quan');
 
     // Bài 10 (Tiết 3): Luyện tập (Góc vườn xanh)
     selectLessonById('bai-10-tiet-3-luyen-tap');
@@ -109,7 +127,7 @@ describe('App Integration Render & 5-Step Navigation', () => {
     expect(container.textContent).toContain('Bài 14: Luyện tập chung (Số thập phân)');
     expect(container.textContent).toContain('1,026 kg');
     expect(container.textContent).toContain('Mật ong (1 lít)');
-    expect(container.textContent).toContain('Phần nghìn');
+    expect(container.textContent).not.toContain('Bảng tách hàng trực quan');
 
     // Chuyển sang Bước 4 kiểm tra Bức tường Đa Cách Giải của Bài 14
     const navButtons = Array.from(

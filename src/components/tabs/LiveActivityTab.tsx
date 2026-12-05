@@ -25,7 +25,6 @@ import type {
   StudentLiveStatus,
 } from '../../types/education';
 import {
-  decomposeDecimal,
   STATION_META,
   STATUS_META,
 } from '../../utils/scoring';
@@ -120,9 +119,6 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
     'but-pha': 0,
   });
 
-  // Công cụ trực quan Trạm Khởi Hành: hiện tách hàng từng số
-  const [revealedRows, setRevealedRows] = useState<Record<string, boolean>>({});
-
   // Công cụ tương tác Trạm Tăng Tốc: sắp xếp thứ tự từ lớn nhất -> bé nhất
   const [selectedOrderIds, setSelectedOrderIds] = useState<string[]>([]);
   const [orderCheckResult, setOrderCheckResult] = useState<'correct' | 'wrong' | null>(null);
@@ -149,7 +145,6 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
     setShownLvHint({});
     setShownLvAns({});
     setRevealedHints({ 'khoi-hanh': 0, 'tang-toc': 0, 'but-pha': 0 });
-    setRevealedRows({});
     setSelectedOrderIds([]);
     setOrderCheckResult(null);
     setPinnedOnLineIds([]);
@@ -217,12 +212,6 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
   const minLine = Math.floor(Math.min(...(numericVals.length ? numericVals : [0])));
   const maxLine = Math.ceil(Math.max(...(numericVals.length ? numericVals : [4])));
   const safeSpan = Math.max(1, maxLine - minLine);
-
-  // Tự động hiển thị thêm cột Phần nghìn nếu tình huống có số có 3 chữ số thập phân (VD: Bài 10, Bài 14)
-  const hasThousandths = lesson.situationItems.some((item) => {
-    const dec = decomposeDecimal(String(item.numericValue));
-    return Boolean(dec && dec.thousandths !== '0');
-  });
 
   const getSmallerUnit = (unit: string) => {
     switch (unit.trim().toLowerCase()) {
@@ -643,109 +632,7 @@ export const LiveActivityTab: React.FC<LiveActivityTabProps> = ({
                       })}
                     </div>
 
-                    {/* HỌC CỤ TƯƠNG TÁC CẢM ỨNG RIÊNG THEO TỪNG TRẠM */}
-                    {tier === 'khoi-hanh' && lesson.situationItems.length > 0 && (
-                      <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5">
-                        <div className="mb-2 flex items-center justify-between">
-                          <span className="text-xs font-extrabold text-emerald-900">
-                            🧮 Bảng tách hàng trực quan (chạm để xem từng số):
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const allTrue: Record<string, boolean> = {};
-                              lesson.situationItems.forEach((i) => {
-                                allTrue[i.id] = true;
-                              });
-                              setRevealedRows(allTrue);
-                            }}
-                            className="text-xs font-bold text-emerald-700 hover:underline"
-                          >
-                            Hiện tất cả
-                          </button>
-                        </div>
-
-                        <div className="overflow-x-auto">
-                          <table className="w-full border-collapse text-center text-xs md:text-sm">
-                            <thead>
-                              <tr className="bg-emerald-100/80 text-emerald-950">
-                                <th className="border border-emerald-200 px-2 py-1.5 text-left">
-                                  Đối tượng
-                                </th>
-                                <th className="border border-emerald-200 px-2 py-1.5 font-extrabold">
-                                  Phần nguyên
-                                </th>
-                                <th className="border border-emerald-200 px-1.5 py-1.5">,</th>
-                                <th className="border border-emerald-200 px-2 py-1.5">
-                                  Phần mười
-                                </th>
-                                <th className="border border-emerald-200 px-2 py-1.5">
-                                  Phần trăm
-                                </th>
-                                {hasThousandths && (
-                                  <th className="border border-emerald-200 px-2 py-1.5">
-                                    Phần nghìn
-                                  </th>
-                                )}
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {lesson.situationItems.map((item) => {
-                                const dec = decomposeDecimal(String(item.numericValue));
-                                const isShown = Boolean(revealedRows[item.id]);
-                                return (
-                                  <tr key={item.id} className="bg-white">
-                                    <td className="border border-emerald-200 px-2 py-2 text-left font-semibold text-slate-800">
-                                      {item.title} ({item.valueLabel})
-                                    </td>
-                                    {isShown && dec ? (
-                                      <>
-                                        <td className="border border-emerald-200 bg-amber-50 px-2 py-2 text-base font-extrabold text-amber-900">
-                                          {dec.integerPart}
-                                        </td>
-                                        <td className="border border-emerald-200 px-1 py-2 font-bold">
-                                          ,
-                                        </td>
-                                        <td className="border border-emerald-200 px-2 py-2 font-bold text-teal-800">
-                                          {dec.tenths}
-                                        </td>
-                                        <td className="border border-emerald-200 px-2 py-2 font-bold text-slate-700">
-                                          {dec.hundredths}
-                                        </td>
-                                        {hasThousandths && (
-                                          <td className="border border-emerald-200 px-2 py-2 font-bold text-indigo-800">
-                                            {dec.thousandths}
-                                          </td>
-                                        )}
-                                      </>
-                                    ) : (
-                                      <td
-                                        colSpan={hasThousandths ? 5 : 4}
-                                        className="border border-emerald-200 px-2 py-1.5"
-                                      >
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            setRevealedRows((prev) => ({
-                                              ...prev,
-                                              [item.id]: true,
-                                            }))
-                                          }
-                                          className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1 text-xs font-bold text-white hover:bg-emerald-700"
-                                        >
-                                          <Eye className="h-3.5 w-3.5" /> Chạm tách số
-                                        </button>
-                                      </td>
-                                    )}
-                                  </tr>
-                                );
-                              })}
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-                    )}
-
+                    {/* Học cụ tương tác cảm ứng cho các trạm */}
                     {tier === 'tang-toc' && lesson.situationItems.length >= 2 && (
                       <div className="rounded-xl border border-sky-200 bg-sky-50/50 p-3.5">
                         <p className="mb-2 text-xs font-extrabold text-sky-900">

@@ -1,16 +1,19 @@
 import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowRight,
   ArrowRightLeft,
   Award,
   Brain,
   CheckCircle2,
+  CheckSquare,
   Dices,
   FolderPlus,
   Loader2,
   RotateCcw,
   Shuffle,
   Sparkles,
+  Square,
   Star,
   Trash2,
   UserPlus,
@@ -89,6 +92,7 @@ export const ClassStationTab: React.FC<ClassStationTabProps> = ({
   const [viewMode, setViewMode] = useState<'stations' | 'mixed-groups'>('stations');
   const [groupCount, setGroupCount] = useState<number>(4);
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
+  const [selectedStationIds, setSelectedStationIds] = useState<string[]>([]);
   const [pickedStudent, setPickedStudent] = useState<{
     student: Student;
     label: string;
@@ -114,7 +118,46 @@ export const ClassStationTab: React.FC<ClassStationTabProps> = ({
   const [aiSuggestion, setAiSuggestion] = useState<AiGroupSuggestion | null>(null);
 
   const stationsOrder: StationTier[] = ['khoi-hanh', 'tang-toc', 'but-pha'];
+  const nextStationOf: Record<StationTier, StationTier | null> = {
+    'khoi-hanh': 'tang-toc',
+    'tang-toc': 'but-pha',
+    'but-pha': null,
+  };
   const mixedGroupNames = useMemo(() => getDistinctGroupNames(students), [students]);
+
+  const toggleSelectStudent = (studentId: string) => {
+    setSelectedStationIds((prev) =>
+      prev.includes(studentId) ? prev.filter((id) => id !== studentId) : [...prev, studentId],
+    );
+  };
+
+  const toggleSelectAllInStation = (tier: StationTier) => {
+    const idsInTier = students.filter((s) => s.station === tier).map((s) => s.id);
+    if (idsInTier.length === 0) return;
+    const allSelected = idsInTier.every((id) => selectedStationIds.includes(id));
+    setSelectedStationIds((prev) => {
+      if (allSelected) {
+        return prev.filter((id) => !idsInTier.includes(id));
+      }
+      return Array.from(new Set([...prev, ...idsInTier]));
+    });
+  };
+
+  const moveSelectedInStationTo = (fromTier: StationTier, targetTier: StationTier) => {
+    const idsToMove = students
+      .filter((s) => s.station === fromTier && selectedStationIds.includes(s.id))
+      .map((s) => s.id);
+    if (idsToMove.length === 0) return;
+    const moveSet = new Set(idsToMove);
+    const updated = students.map((s) =>
+      moveSet.has(s.id) ? { ...s, station: targetTier } : s,
+    );
+    onReplaceAllStudents(
+      updated,
+      `🔄 Đã chuyển ${idsToMove.length} học sinh từ ${STATION_META[fromTier].name} sang ${STATION_META[targetTier].name}!`,
+    );
+    setSelectedStationIds((prev) => prev.filter((id) => !moveSet.has(id)));
+  };
 
   const handleRandomPickStation = (station: StationTier) => {
     const pool = students.filter((s) => s.station === station);
@@ -864,15 +907,91 @@ export const ClassStationTab: React.FC<ClassStationTabProps> = ({
                   </div>
                 </div>
 
+                {/* Thanh tùy chọn chọn tất cả / chọn từng học sinh đưa sang trạm kế tiếp */}
+                {!tvMode && stationStudents.length > 0 && (() => {
+                  const selectedInTier = stationStudents.filter((s) =>
+                    selectedStationIds.includes(s.id),
+                  );
+                  const allSelected = selectedInTier.length === stationStudents.length;
+                  const nextTier = nextStationOf[tier];
+                  const altTiers = stationsOrder.filter((t) => t !== tier && t !== nextTier);
+
+                  return (
+                    <div className="space-y-2 border-b border-slate-200 bg-slate-50 px-3.5 py-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => toggleSelectAllInStation(tier)}
+                          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-800 transition hover:border-teal-400 hover:bg-teal-50"
+                        >
+                          {allSelected ? (
+                            <CheckSquare className="h-3.5 w-3.5 text-teal-600" />
+                          ) : (
+                            <Square className="h-3.5 w-3.5 text-slate-400" />
+                          )}
+                          {allSelected ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
+                        </button>
+
+                        <span className="text-[11px] font-bold text-slate-600">
+                          Đã chọn{' '}
+                          <strong className="text-teal-800">
+                            {selectedInTier.length}/{stationStudents.length}
+                          </strong>{' '}
+                          HS
+                        </span>
+                      </div>
+
+                      {selectedInTier.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {nextTier && (
+                            <button
+                              type="button"
+                              onClick={() => moveSelectedInStationTo(tier, nextTier)}
+                              className="inline-flex min-h-[34px] flex-1 items-center justify-center gap-1 rounded-lg bg-teal-600 px-2.5 py-1 text-xs font-extrabold text-white shadow-2xs transition hover:bg-teal-700"
+                            >
+                              Đưa {selectedInTier.length} HS sang {STATION_META[nextTier].name}{' '}
+                              <ArrowRight className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                          {altTiers.map((alt) => (
+                            <button
+                              key={alt}
+                              type="button"
+                              onClick={() => moveSelectedInStationTo(tier, alt)}
+                              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-bold text-slate-700 transition hover:border-teal-400 hover:bg-teal-50"
+                            >
+                              → {STATION_META[alt].emoji} {STATION_META[alt].name.replace('Trạm ', '')}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+
                 {/* Danh sách Học sinh trong Trạm */}
                 <div className="flex-1 space-y-2.5 p-3.5">
                   {stationStudents.map((hs) => {
                     const otherTiers = stationsOrder.filter((t) => t !== tier);
+                    const isChecked = selectedStationIds.includes(hs.id);
                     return (
                       <div
                         key={hs.id}
-                        className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 transition hover:border-teal-300 hover:bg-white"
+                        className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 transition ${
+                          isChecked
+                            ? 'border-teal-500 bg-teal-50/70 shadow-2xs'
+                            : 'border-slate-200 bg-slate-50/70 hover:border-teal-300 hover:bg-white'
+                        }`}
                       >
+                        {!tvMode && (
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() => toggleSelectStudent(hs.id)}
+                            aria-label={`Chọn học sinh ${hs.name}`}
+                            className="h-4 w-4 shrink-0 cursor-pointer accent-teal-600"
+                          />
+                        )}
                         <button
                           type="button"
                           onClick={() => setSelectedStudent(hs)}
